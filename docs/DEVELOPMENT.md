@@ -1,6 +1,6 @@
 # พัฒนา YT-DW
 
-คู่มือนี้สำหรับผู้ที่ต้องการรันจาก source หรือสร้างชุด Windows เอง ผู้ใช้ทั่วไปดาวน์โหลด ZIP ได้จาก [Releases](https://github.com/Ntdpz/YT-DW/releases)
+คู่มือนี้สำหรับผู้ที่ต้องการรันจาก source หรือสร้างชุด Windows เอง ผู้ใช้ทั่วไปเลือกไฟล์เดียว ZIP หรือตัวติดตั้งได้จาก [Releases](https://github.com/Ntdpz/YT-DW/releases)
 
 ## เครื่องมือที่ใช้
 
@@ -38,6 +38,22 @@ powershell -ExecutionPolicy Bypass -File .\Build.ps1
 ผลลัพธ์: `dist\YT-DW\YT-DW.exe` ย้ายหรือแจกจ่ายทั้งโฟลเดอร์พร้อม `_internal`, `tools` และเอกสารลิขสิทธิ์ Build สำรอง `data` กับ `Downloads` ของ portable เดิมไว้ใน `build\user-data-วันเวลา` และนำกลับหลังสร้างสำเร็จ
 
 ชุดแจกจ่ายใหม่ต้องแยกข้อมูลใช้งานออกจากโปรแกรม: อย่ารวม `data`, `Downloads`, คิว ประวัติ หรืองานทดสอบของเครื่องผู้สร้าง การเปิดครั้งแรกจะสร้างข้อมูลของผู้ใช้ใหม่เอง
+
+### สร้างไฟล์เดียว ZIP และ Installer
+
+ติดตั้ง [Inno Setup](https://jrsoftware.org/isdl.php) ก่อน จากนั้นใช้:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Build-Release.ps1 -InnoCompiler 'C:\Program Files\Inno Setup 7\ISCC.exe'
+```
+
+ผลลัพธ์ใน `dist\release`: `YT-DW-Single-x64.exe`, `YT-DW-Windows-x64.zip`, `YT-DW-Setup-x64.exe` และ `SHA256SUMS.txt` เวอร์ชันอยู่ใน `packaging/version-info.txt` กับ `packaging/installer.iss`
+
+แบบไฟล์เดียวใช้ PyInstaller onefile รวม Qt และเครื่องมือทั้งหมดไว้ใน executable และแยกออกในโฟลเดอร์ชั่วคราวเมื่อเปิด ข้อมูลและไฟล์ดาวน์โหลดเก็บข้าง executable จึงควรวางไว้ในโฟลเดอร์ที่เขียนได้ การอัปเดต yt-dlp จะเก็บเครื่องมือที่อัปเดตไว้ใน `tools` ข้างโปรแกรม
+
+Installer ติดตั้งเฉพาะผู้ใช้ปัจจุบันใน `%LOCALAPPDATA%\Programs\YT-DW` พร้อม Start Menu shortcut ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ และไม่ลบ `data` หรือ `Downloads` เมื่อถอนการติดตั้ง
+
+ตรวจชุดแจกจ่ายด้วย `.\.venv\Scripts\python.exe packaging\verify_release.py` ซึ่งแตก ZIP เปิดทั้งสามแบบ อ่านเวอร์ชันเครื่องมือ และทดสอบติดตั้ง/ถอนการติดตั้งในโฟลเดอร์ทดสอบแยก
 
 ## ตรวจสอบ
 

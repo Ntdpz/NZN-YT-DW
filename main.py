@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
-from downloader import ROOT, RESOURCE, ProcessRunner, base_command, compact_metadata, compact_collection, collection_url, download_command, find_tool, parse_event, validate_url
+from downloader import ROOT, RESOURCE, FLAGS, ProcessRunner, base_command, compact_metadata, compact_collection, collection_url, download_command, find_tool, updatable_tool, parse_event, validate_url
 from queue_model import QueueState, ACTIVE, TERMINAL
 
 
@@ -37,7 +38,7 @@ class Worker(QThread):
             elif self.action == "collection":
                 args = [a for a in base_command() if a != "--no-playlist"] + ["--yes-playlist", "--flat-playlist", "--dump-single-json", "--skip-download", "--playlist-end", str(self.request["limit"]), "--", self.request["url"]]
             elif self.action == "update":
-                args = [find_tool("yt-dlp"), "--ignore-config", "-U", "--socket-timeout", "20"]
+                args = [updatable_tool("yt-dlp"), "--ignore-config", "-U", "--socket-timeout", "20"]
             else:
                 args = download_command(**self.request)
 
@@ -158,10 +159,33 @@ def main():
         destination = Path(sys.argv[sys.argv.index("--smoke-test") + 1])
         def inspect():
             def report(value):
+                result = json.loads(value or "{}")
+                result["tool_checks"] = {}
+                for name in ("yt-dlp", "ffmpeg", "ffprobe", "deno"):
+                    try:
+                        check = subprocess.run([find_tool(name), "-version" if name in ("ffmpeg", "ffprobe") else "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, creationflags=FLAGS)
+                        result["tool_checks"][name] = {"exit_code": check.returncode, "version": check.stdout.splitlines()[0] if check.stdout else ""}
+                    except Exception as exc:
+                        result["tool_checks"][name] = {"exit_code": -1, "error": str(exc)}
+                result["data_root"] = str(ROOT)
+                result["resource_root"] = str(RESOURCE)
+                if "--smoke-media" in sys.argv:
+                    try:
+                        media_url = sys.argv[sys.argv.index("--smoke-media") + 1]
+                        lines = []
+                        command = download_command(media_url, str(ROOT / "Downloads"), "mp3", "best", start="00:00:01", end="00:00:03")
+                        code = ProcessRunner().run(command, lines.append)
+                        files = [event[1] for line in lines if (event := parse_event(line))[0] == "file"]
+                        if code or not files:
+                            raise RuntimeError("Smoke download failed: " + "\n".join(lines[-6:]))
+                        probe = subprocess.run([find_tool("ffprobe"), "-v", "error", "-show_entries", "format=duration:stream=codec_name", "-of", "json", files[-1]], capture_output=True, timeout=30, creationflags=FLAGS, check=True)
+                        result["download_check"] = json.loads(probe.stdout)
+                    except Exception as exc:
+                        result["download_error"] = str(exc)
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_text(str(value), encoding="utf-8")
+                destination.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
                 window.view.grab().save(str(destination.with_suffix(".png")))
-                app.exit(0 if value and json.loads(value).get("connected") else 1)
+                app.exit(0 if result.get("connected") and result.get("ready") and not result.get("download_error") and all(check["exit_code"] == 0 for check in result["tool_checks"].values()) else 1)
             window.page.runJavaScript('JSON.stringify({connected:Boolean(backend),ready:!$("download").disabled,title:document.title,folder:$("folder").textContent,tools:$("tools-status").textContent})', report)
         QTimer.singleShot(3000, inspect)
         QTimer.singleShot(15000, lambda: app.exit(2))

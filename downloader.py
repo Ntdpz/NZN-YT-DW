@@ -18,8 +18,24 @@ FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
 def find_tool(name: str) -> str:
-    local = ROOT / "tools" / (name + (".exe" if os.name == "nt" else ""))
-    return str(local) if local.is_file() else shutil.which(name) or ""
+    filename = name + (".exe" if os.name == "nt" else "")
+    # One-file releases extract their bundled tools alongside the UI resources.
+    for directory in (ROOT, RESOURCE):
+        local = directory / "tools" / filename
+        if local.is_file():
+            return str(local)
+    return shutil.which(name) or ""
+
+
+def updatable_tool(name: str) -> str:
+    executable = Path(find_tool(name))
+    if RESOURCE != ROOT and executable.parent == RESOURCE / "tools":
+        # Keep updates made by the one-file app after its temporary bundle is removed.
+        destination = ROOT / "tools" / executable.name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(executable, destination)
+        return str(destination)
+    return str(executable)
 
 
 def validate_url(value: str) -> str:

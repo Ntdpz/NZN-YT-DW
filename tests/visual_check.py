@@ -48,9 +48,9 @@ def js(source):
 wait(2000)
 assert js('Boolean(backend)') is True, "QWebChannel failed to connect"
 assert js('$("download").disabled') is False
-assert js('options().start === "" && options().end === "" && $("range-end").value === "full"') is True
+assert js('options().start === "" && options().end === "" && $("range-end-value").textContent === "จนจบคลิป"') is True
 assert js('timeValue("start")') == "00:00:00"
-assert js('$("range-start").selectedOptions[0].textContent') == "00:00"
+assert js('$("range-start-value").textContent') == "00:00:00"
 contrast = json.loads(js('''JSON.stringify((()=>{
 const ctx=document.createElement("canvas").getContext("2d",{willReadFrequently:true});
 const root=getComputedStyle(document.documentElement);
@@ -111,14 +111,14 @@ window.resize(1180, 820)
 wait(250)
 js('$("advanced-open").click()')
 assert js('$("advanced-dialog").open') is True
-js('$("range-end").value="custom";$("range-end").dispatchEvent(new Event("change"))')
+js('$("range-end").click()')
 assert js('$("time-dialog").open') is True
-assert js('$("time-minutes").value') == "3", "Manual end should suggest clip duration"
+assert js('$("time-minutes").dataset.value') == "3", "Manual end should suggest clip duration"
 js('$("time-close").click()')
 assert js('$("time-dialog").open') is False
 wait(200)
 assert js('options().end') == "", "Closing the picker must preserve until-end"
-js('$("range-end").value="custom";$("range-end").dispatchEvent(new Event("change"));$("time-apply").click()')
+js('$("range-end").click();$("wheel-minutes-3").click();$("time-apply").click()')
 assert js('timeSeconds("end")') == 180
 assert js('$("time-dialog").open') is False
 wait(200)

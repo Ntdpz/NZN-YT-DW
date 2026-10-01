@@ -83,7 +83,7 @@ try:
     assert (root / "ui-settings.json").is_file()
     assert js('$("download").getBoundingClientRect().bottom <= innerHeight') is True
     # Select seconds through the real UI controls and verify the delivered cut.
-    cut = run_action('$("advanced-open").click();$("range-start").value="custom";$("range-start").dispatchEvent(new Event("change"));$("time-seconds").value="1";$("time-apply").click();$("range-end").value="custom";$("range-end").dispatchEvent(new Event("change"));$("time-hours").value="0";$("time-minutes").value="0";$("time-seconds").value="3";$("time-apply").click();$("advanced-close").click();$("download").click()', "download")
+    cut = run_action('$("advanced-open").click();$("range-start").click();$("wheel-seconds-1").click();$("time-apply").click();$("range-end").click();$("wheel-hours-0").click();$("wheel-minutes-0").click();$("wheel-seconds-3").click();$("time-apply").click();$("advanced-close").click();$("download").click()', "download")
     audio = next(path for path in cut["files"] if path.endswith(".mp3"))
     probe = subprocess.run([find_tool("ffprobe"), "-v", "error", "-show_format", "-of", "json", audio], capture_output=True, text=True, encoding="utf-8", check=True)
     seconds = float(json.loads(probe.stdout)["format"]["duration"])

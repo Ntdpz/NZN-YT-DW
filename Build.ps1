@@ -20,7 +20,7 @@ $taskQtDirectory = Join-Path $PSScriptRoot '.venv\Lib\site-packages\PySide6'
 try {
     # Keep unrelated native runtimes (for example Poppler ICU) out of DLL discovery.
     $env:PATH = (Join-Path $PSScriptRoot '.venv\Scripts')+';'+$taskQtDirectory+';'+(Join-Path $env:WINDIR 'System32')+';'+$env:WINDIR
-    & $taskPython -m PyInstaller --noconfirm --clean --windowed --onedir --name YT-DW --icon ui/app.ico --manifest app.manifest --add-data 'ui;ui' --add-data 'tokens.css;.' main.py
+    & $taskPython -m PyInstaller --noconfirm --clean --windowed --onedir --name YT-DW --icon ui/app.ico --manifest app.manifest --version-file packaging/version-info.txt --add-data 'ui;ui' --add-data 'tokens.css;.' main.py
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 } finally {
     $env:PATH = $taskOriginalPath

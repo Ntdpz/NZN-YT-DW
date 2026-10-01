@@ -1,5 +1,10 @@
 # YT-DW 3.0 friendly redesign — 2026-10-01
 
+HH/MM/SS wheel picker and settings reset:
+
+- Replaced the preset selects with clock fields opening three scrolling HH/MM/SS columns, exact-second selection, keyboard arrows/Home/End, a readonly summary, Apply and Cancel. No AM/PM. End supports until-clip-end, and cancel/close preserves prior values. A “ล้างค่า” button resets the current media type's format, quality, range, audio and thumbnail options while preserving type, folder and queued jobs.
+- `tests/time_picker_check.py` verifies real Qt DOM scroll/click/keyboard selection, 00:01:17 serialization, until-end retention and manual override, 59-second boundary, invalid-end feedback, cancel preservation, complete reset and disabled thumbnail mode. Screenshots and modal bounds pass at 320/375/414/540/768/1180 widths including 650px height, with exactly five visible rows and one selected option per column. Existing fixed-shell/contrast/dialog checks pass. Screenshot evidence: `tests/artifacts/time-wheel-*.png`. `ui/time-picker.preview.html` displays all eight field states.
+
 Inline YouTube player:
 
 - Dedicated Qt WebEngine child plays directly in the main page's measured player slot; no extra window or player dialog. Official YouTube iframe controls provide play/pause, seeking, volume, captions and quality. Expand/close stay in the same application window. Remote player has no download WebChannel; the local UI's CSP and navigation restrictions are retained. App identity is included in the executable manifest and local player base URL.
@@ -79,3 +84,13 @@ Previous v1 evidence (historical):
 - Final windowed portable executable smoke test passed with exit code 0, HTML resources loaded, QWebChannel connected, download controls ready and all four tools detected.
 
 Commands are recorded in README.md. Diagnostic screenshots and local test outputs are under tests/artifacts. Production download history was not filled with test files.
+# YT-DW 3.1 Windows distributables — 2026-10-01
+
+- `Build-Release.ps1` produced single EXE, portable ZIP and Thai/English Inno Setup installer with version metadata 3.1.0 and SHA256 checksums.
+- `packaging/verify_release.py` opened all three distributions from fresh Thai/space-containing folders, with PATH limited to Windows directories. Each loaded the UI, connected WebChannel, enabled download controls and ran all four bundled tools successfully.
+- Each packaged app downloaded a local HTTP MP4 fixture and converted its 1–3 second segment to MP3. ffprobe verified MP3 audio and 2.020136 seconds. This is a reproducible packaging check, not a guarantee that every remote site or restricted video works.
+- Single EXE contained UI/player/fonts/tools/notices, excluded user data, used a separate persistent data root and cleaned up its temporary extraction directory after exit.
+- Installer created a Start Menu shortcut and per-user uninstall entry, launched successfully, then uninstalled while preserving the downloaded MP3 and settings bytes.
+- 17 unit tests passed, including bundled-tool discovery and persistent yt-dlp updates. Time wheel/reset checks, actual UI MP3 download, and live inline YouTube playback checks passed.
+- Five pre-existing portable user files were restored unchanged from the build backup. Release packages exclude local queue/settings/downloads.
+- Evidence: `build/release-verification.log`, `build/release-verify-daaf6614/result.json` and per-form JSON/screenshots in that directory. Build/test artifacts are excluded from Git.

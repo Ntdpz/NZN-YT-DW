@@ -53,26 +53,17 @@ function urls(single = false) {
 function validUrl() { return Boolean(urls()); }
 function kind() { return document.querySelector('[name="mode"]:checked').value; }
 const timeSelections = { start: 0, end: null };
+const draftTime = { hours: 0, minutes: 0, seconds: 0 };
+const wheelLimits = { hours: 168, minutes: 60, seconds: 60 };
 let editingTime = "start";
 function timeSeconds(prefix) { return timeSelections[prefix] || 0; }
 function prettyTime(seconds) {
   const value = Number(seconds) || 0;
-  return value >= 3600 ? [Math.floor(value / 3600), Math.floor(value % 3600 / 60), value % 60].map(v => String(v).padStart(2, "0")).join(":") : `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+  return [Math.floor(value / 3600), Math.floor(value % 3600 / 60), value % 60].map(v => String(v).padStart(2, "0")).join(":");
 }
 function renderTimeChoices() {
-  const limit = Math.min(604799, Math.max(1, Math.floor(metadataDuration || 3600)));
-  const step = Math.max(15, Math.ceil(limit / 480 / 15) * 15);
-  const values = new Set([0, limit]);
-  for (let n = step; n < limit; n += step) values.add(n);
   for (const prefix of ["start", "end"]) {
-    const select = $(`range-${prefix}`), selected = timeSelections[prefix];
-    const choices = new Set(values);
-    if (selected !== null) choices.add(selected);
-    select.replaceChildren();
-    if (prefix === "end") { const full = element("option", "", "จนจบคลิป"); full.value = "full"; select.append(full); }
-    for (const value of [...choices].sort((a,b) => a-b)) { const option = element("option", "", prettyTime(value)); option.value = String(value); select.append(option); }
-    const custom = element("option", "", "เลือกเวลาเอง…"); custom.value = "custom"; select.append(custom);
-    select.value = selected === null ? "full" : String(selected);
+    setText(`range-${prefix}-value`, timeSelections[prefix] === null ? "จนจบคลิป" : timeValue(prefix));
   }
 }
 function setTime(prefix, seconds) {
@@ -88,17 +79,50 @@ function rangeStatus() {
   $("range-start").disabled = disabled; $("range-end").disabled = disabled;
   const invalid = !disabled && timeSelections.end !== null && timeSeconds("end") <= timeSeconds("start");
   $("range-end").setAttribute("aria-invalid", String(invalid));
+  $("range-start").dataset.state = timeSeconds("start") ? "success" : "";
+  $("range-end").dataset.state = invalid ? "error" : timeSelections.end !== null ? "success" : "";
   $("range-help").classList.toggle("error", invalid);
-  setText("range-help", disabled ? "ภาพปกไม่ใช้ช่วงเวลา" : invalid ? "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น" : !timeSeconds("start") && timeSelections.end === null ? "โหลดเต็มคลิปอัตโนมัติ ตั้งแต่ 00:00 จนจบ" : `โหลดตั้งแต่ ${prettyTime(timeSeconds("start"))} ${timeSelections.end === null ? "จนจบคลิป" : "ถึง " + prettyTime(timeSeconds("end"))}`);
+  setText("range-help", disabled ? "ภาพปกไม่ใช้ช่วงเวลา" : invalid ? "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น" : !timeSeconds("start") && timeSelections.end === null ? "โหลดเต็มคลิปอัตโนมัติ ตั้งแต่ 00:00:00 จนจบ" : `โหลดตั้งแต่ ${prettyTime(timeSeconds("start"))} ${timeSelections.end === null ? "จนจบคลิป" : "ถึง " + prettyTime(timeSeconds("end"))}`);
 }
 function openTimePicker(prefix) {
+  if ($(`range-${prefix}`).disabled) return;
+  $(`range-${prefix}`).setAttribute("aria-busy", "true");
+  $(`range-${prefix}`).setAttribute("aria-expanded", "true");
   editingTime = prefix;
   const value = Math.min(604799, timeSelections[prefix] ?? (metadataDuration > timeSeconds("start") ? Math.floor(metadataDuration) : timeSeconds("start") + 60));
-  $("time-hours").value = String(Math.floor(value / 3600));
-  $("time-minutes").value = String(Math.floor(value % 3600 / 60));
-  $("time-seconds").value = String(value % 60);
+  $("time-until-label").hidden = prefix !== "end";
+  $("time-until-end").checked = prefix === "end" && timeSelections.end === null;
   setText("time-heading", prefix === "start" ? "เลือกเวลาเริ่ม" : "เลือกเวลาสิ้นสุด");
-  $("time-dialog").showModal(); $("time-hours").focus();
+  $("time-dialog").showModal();
+  setWheelValue("hours", Math.floor(value / 3600));
+  setWheelValue("minutes", Math.floor(value % 3600 / 60));
+  setWheelValue("seconds", value % 60);
+  $("time-hours").focus({preventScroll:true});
+  requestAnimationFrame(() => $(`range-${prefix}`).setAttribute("aria-busy", "false"));
+}
+function updateTimePreview() {
+  setText("time-preview", editingTime === "end" && $("time-until-end").checked ? "จนจบคลิป" : Object.values(draftTime).map(n => String(n).padStart(2,"0")).join(":"));
+}
+function wheelRowHeight(unit) { return $(`time-${unit}`).firstElementChild.getBoundingClientRect().height || 44; }
+function setWheelValue(unit, value, user = false, align = true) {
+  const selected = Math.max(0, Math.min(wheelLimits[unit] - 1, Math.round(Number(value) || 0)));
+  draftTime[unit] = selected;
+  const wheel = $(`time-${unit}`);
+  wheel.dataset.value = String(selected);
+  wheel.setAttribute("aria-activedescendant", `wheel-${unit}-${selected}`);
+  for (const option of wheel.children) option.setAttribute("aria-selected", String(Number(option.dataset.value) === selected));
+  if (align) wheel.scrollTop = selected * wheelRowHeight(unit);
+  if (user) $("time-until-end").checked = false;
+  updateTimePreview();
+}
+function resetAdvanced() {
+  $("file-format").value = formats[kind()][0];
+  $("quality").value = "best";
+  $("audio-track").value = "";
+  $("save-thumbnail").checked = false;
+  setTime("start", 0); setTime("end", null);
+  rangeStatus(); qualityHelp(); advancedStatus(); downloadLabel();
+  setText("advanced-feedback", "คืนค่าเริ่มต้นแล้ว"); $("advanced-feedback").hidden = false;
 }
 function formatChanged() {
   const type = kind();
@@ -373,7 +397,10 @@ function advancedStatus() {
   const count = Number(settings.mode !== formats[kind()][0]) + Number(kind() === "video" && settings.quality !== "best") + Number(Boolean(settings.start || settings.end)) + Number(Boolean(settings.language || settings.track)) + Number(settings.thumbnail);
   $("advanced-count").hidden = !count;
   setText("advanced-count", `${count} ตัวเลือก`);
+  $("advanced-reset").disabled = count === 0 && $("quality").value === "best";
 }
+$("advanced-reset").addEventListener("click", resetAdvanced);
+$("advanced-dialog").querySelector(".advanced-content").addEventListener("change", () => { $("advanced-feedback").hidden = true; advancedStatus(); });
 $("advanced-dialog").addEventListener("close", advancedStatus);
 $("log-open").addEventListener("click", () => $("job-details").showModal());
 $("log-close").addEventListener("click", () => $("job-details").close());
@@ -425,20 +452,49 @@ $("command-close").addEventListener("click", () => $("commands").close());
 $("command-search").addEventListener("input", renderCommands);
 $("commands").addEventListener("keydown", event => { if (["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) { event.preventDefault(); if (event.key === "Enter") $("command-list").children[commandIndex]?.click(); else selectCommand(commandIndex + (event.key === "ArrowDown" ? 1 : -1)); } });
 document.addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if ($("commands").open) $("commands").close(); else if (!$("collection").open) openCommands(); } });
-for (const [unit, count] of [["hours", 168], ["minutes", 60], ["seconds", 60]]) {
-  const select = $(`time-${unit}`);
-  select.replaceChildren(...Array.from({ length: count }, (_, value) => { const option = element("option", "", String(value).padStart(2, "0")); option.value = String(value); return option; }));
+for (const [unit, count] of Object.entries(wheelLimits)) {
+  const wheel = $(`time-${unit}`);
+  wheel.replaceChildren(...Array.from({ length: count }, (_, value) => {
+    const option = element("button", "wheel-option", String(value).padStart(2, "0"));
+    option.type = "button"; option.tabIndex = -1; option.id = `wheel-${unit}-${value}`; option.dataset.value = String(value); option.setAttribute("role","option");
+    option.addEventListener("click", () => { setWheelValue(unit,value,true); wheel.focus({preventScroll:true}); });
+    return option;
+  }));
+  wheel.addEventListener("scroll", () => {
+    if (!$("time-dialog").open) return;
+    const value = Math.round(wheel.scrollTop / wheelRowHeight(unit));
+    if (value !== draftTime[unit]) setWheelValue(unit,value,true,false);
+  }, {passive:true});
+  wheel.addEventListener("keydown", event => {
+    const steps = {ArrowUp:-1,ArrowDown:1,PageUp:-10,PageDown:10};
+    if (Object.hasOwn(steps,event.key) || ["Home","End"].includes(event.key)) {
+      event.preventDefault(); setWheelValue(unit,event.key === "Home" ? 0 : event.key === "End" ? count-1 : draftTime[unit]+steps[event.key],true);
+    } else if (["ArrowLeft","ArrowRight"].includes(event.key)) {
+      event.preventDefault(); const units = Object.keys(wheelLimits), index = units.indexOf(unit);
+      $(`time-${units[Math.max(0,Math.min(2,index+(event.key === "ArrowLeft" ? -1 : 1)))]}`).focus({preventScroll:true});
+    }
+  });
 }
-for (const prefix of ["start", "end"]) $(`range-${prefix}`).addEventListener("change", () => {
-  const value = $(`range-${prefix}`).value;
-  if (value === "custom") { renderTimeChoices(); openTimePicker(prefix); return; }
-  timeSelections[prefix] = value === "full" ? null : Number(value);
-  rangeStatus(); advancedStatus();
+for (const prefix of ["start", "end"]) $(`range-${prefix}`).addEventListener("click", () => openTimePicker(prefix));
+$("time-until-end").addEventListener("change", () => {
+  for (const unit of Object.keys(wheelLimits)) setWheelValue(unit,draftTime[unit]);
+  updateTimePreview();
+});
+$("time-dialog").addEventListener("close", () => {
+  $(`range-${editingTime}`).setAttribute("aria-expanded", "false");
+  $(`range-${editingTime}`).focus({preventScroll:true});
 });
 $("time-close").addEventListener("click", () => $("time-dialog").close());
+$("time-cancel").addEventListener("click", () => $("time-dialog").close());
 $("time-apply").addEventListener("click", () => {
-  const value = Number($("time-hours").value) * 3600 + Number($("time-minutes").value) * 60 + Number($("time-seconds").value);
-  setTime(editingTime, value); rangeStatus(); advancedStatus(); $("time-dialog").close();
+  for (const unit of Object.keys(wheelLimits)) {
+    const value = Math.round($(`time-${unit}`).scrollTop / wheelRowHeight(unit));
+    setWheelValue(unit,value,value !== draftTime[unit]);
+  }
+  const value = draftTime.hours * 3600 + draftTime.minutes * 60 + draftTime.seconds;
+  setTime(editingTime, editingTime === "end" && $("time-until-end").checked ? null : value);
+  $("advanced-feedback").hidden = true;
+  rangeStatus(); advancedStatus(); $("time-dialog").close();
 });
 renderTimeChoices();
 formatChanged();

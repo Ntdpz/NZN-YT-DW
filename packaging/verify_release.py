@@ -1,0 +1,118 @@
+"""Verify distributables in fresh folders, without developer tools on PATH."""
+from pathlib import Path
+import functools
+import hashlib
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import uuid
+import winreg
+import zipfile
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+
+release = root / "dist" / "release"
+work = root / "build" / ("release-verify-" + uuid.uuid4().hex[:8])
+work.mkdir(parents=True)
+flags = subprocess.CREATE_NO_WINDOW
+environment = os.environ.copy()
+environment["PATH"] = str(Path(os.environ["WINDIR"]) / "System32") + ";" + os.environ["WINDIR"]
+for variable in ("PYTHONPATH", "PYTHONHOME", "QT_PLUGIN_PATH", "QML2_IMPORT_PATH"):
+    environment.pop(variable, None)
+
+def run(args, timeout=180):
+    return subprocess.run([str(arg) for arg in args], cwd=work, env=environment, creationflags=flags, timeout=timeout, check=True)
+
+def smoke(executable, name):
+    report = work / (name + ".json")
+    started = time.monotonic()
+    run([executable, "--smoke-test", report, "--smoke-media", media_url])
+    result = json.loads(report.read_text(encoding="utf-8"))
+    assert result["connected"] and result["ready"], result
+    assert result["tools"] == "เครื่องมือพร้อมใช้งาน", result
+    assert all(check["exit_code"] == 0 for check in result["tool_checks"].values()), result
+    assert Path(result["data_root"]) == executable.parent, result
+    info = result["download_check"]
+    assert 1.8 < float(info["format"]["duration"]) < 2.3 and info["streams"][0]["codec_name"] == "mp3", result
+    print(json.dumps({"form": name, "launch_seconds": round(time.monotonic() - started, 2), "tools": result["tool_checks"]}), flush=True)
+    return result
+
+for line in (release / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines():
+    expected, name = line.split("  ", 1)
+    hasher = hashlib.sha256()
+    with (release / name).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b""):
+            hasher.update(chunk)
+    assert hasher.hexdigest() == expected, name
+print("PASS: all release checksums", flush=True)
+
+with zipfile.ZipFile(release / "YT-DW-Windows-x64.zip") as archive:
+    assert not any(name.startswith(("YT-DW/data/", "YT-DW/Downloads/")) for name in archive.namelist())
+    archive.extractall(work / "ZIP แบบพกพา")
+portable = work / "ZIP แบบพกพา" / "YT-DW"
+media = work / "media"
+media.mkdir()
+sample = media / "sample.mp4"
+run([portable / "tools" / "ffmpeg.exe", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100", "-t", "5", "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", sample])
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(media)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+media_url = f"http://127.0.0.1:{server.server_port}/sample.mp4"
+zip_result = smoke(portable / "YT-DW.exe", "zip")
+single_folder = work / "ไฟล์เดียว"
+single_folder.mkdir()
+single = single_folder / "YT-DW-Single-x64.exe"
+shutil.copy2(release / single.name, single)
+assert list(single_folder.iterdir()) == [single]
+single_result = smoke(single, "single")
+assert single_result["data_root"] != single_result["resource_root"], single_result
+assert not Path(single_result["resource_root"]).exists(), "One-file extraction was not cleaned up"
+
+# Keep the real user's existing installation intact if this test is reused later.
+registry_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E82FAF1-557E-4875-9853-47B7C33F120B}_is1"
+try:
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path):
+        raise RuntimeError("Existing YT-DW installation: do not replace it during verification")
+except FileNotFoundError:
+    pass
+installed = work / "ติดตั้งทดสอบ"
+shortcut = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "YT-DW" / "YT-DW.lnk"
+assert not shortcut.exists(), "Do not replace an existing YT-DW shortcut during verification"
+run([release / "YT-DW-Setup-x64.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/SP-", "/NORESTART", "/LANG=thai", "/DIR=" + str(installed), "/TASKS=", "/LOG=" + str(work / "installer.log")], 300)
+with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path) as entry:
+    assert winreg.QueryValueEx(entry, "DisplayName")[0].startswith("YT-DW")
+    assert winreg.QueryValueEx(entry, "DisplayVersion")[0] == "3.1.0"
+    assert Path(winreg.QueryValueEx(entry, "InstallLocation")[0]).resolve() == installed.resolve()
+assert shortcut.is_file(), "Start Menu shortcut missing"
+assert not (installed / "Downloads").exists(), "Installer contains downloaded user files"
+installer_result = smoke(installed / "YT-DW.exe", "installer")
+server.shutdown()
+output = next((installed / "Downloads").glob("*.mp3"))
+probe = subprocess.check_output([str(installed / "tools" / "ffprobe.exe"), "-v", "error", "-show_entries", "format=duration:stream=codec_name", "-of", "json", str(output)], creationflags=flags)
+info = json.loads(probe)
+assert 1.8 < float(info["format"]["duration"]) < 2.3 and info["streams"][0]["codec_name"] == "mp3", info
+print("PASS: all three apps downloaded and converted the 1–3 second MP3 cut", flush=True)
+
+state = installed / "data" / "settings.json"
+state.parent.mkdir(exist_ok=True)
+state.write_text('{"verification":true}', encoding="utf-8")
+preserved = {path: path.read_bytes() for path in (state, output)}
+run([installed / "unins000.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], 180)
+assert not (installed / "YT-DW.exe").exists() and not shortcut.exists()
+assert all(path.read_bytes() == content for path, content in preserved.items()), "Uninstaller removed user data"
+try:
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path):
+        raise AssertionError("Uninstall entry remains")
+except FileNotFoundError:
+    pass
+summary = {"checksums": True, "zip_launch": True, "single_launch": True, "installer_launch": True, "start_menu_shortcut": True, "mp3_cut": info, "uninstall": True, "user_files_preserved": True, "clean_path": True, "test_directory": str(work)}
+(work / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+print(json.dumps(summary, ensure_ascii=False), flush=True)

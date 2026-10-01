@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time field — states</title><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="styles.css"><style>body{display:block;overflow-y:auto;height:auto;padding:var(--space-xl)}main{display:block;max-width:460px;padding:0}section{margin-block:var(--space-lg)}label{display:block;margin-bottom:var(--space-sm)}</style></head><body><main>
+<!-- Hallmark · component: time picker · states: default hover focus active disabled loading error success · pre-emit critique: P5 H5 E5 S5 R5 V3 -->
+<h1>Time field states</h1>
+<section><label>Default</label><button class="time-field"><span>00:00:00</span><span>⌄</span></button></section>
+<section><label>Hover</label><button class="time-field is-hover"><span>00:00:00</span><span>⌄</span></button></section>
+<section><label>Focus</label><button class="time-field is-focus"><span>00:00:00</span><span>⌄</span></button></section>
+<section><label>Active</label><button class="time-field is-active"><span>00:00:00</span><span>⌄</span></button></section>
+<section><label>Disabled</label><button class="time-field" disabled><span>00:00:00</span><span>⌄</span></button></section>
+<section><label>Loading</label><button class="time-field" aria-busy="true"><span>กำลังเปิดตัวเลือกเวลา…</span></button></section>
+<section><label>Error</label><button class="time-field" aria-invalid="true" data-state="error"><span>00:00:10</span><span>⌄</span></button><p class="helper error">เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น</p></section>
+<section><label>Success</label><button class="time-field" data-state="success"><span>00:01:30</span><span>✓</span></button></section>
+</main></body></html>
