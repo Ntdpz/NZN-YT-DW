@@ -49,3 +49,5 @@ Diagram เป็น HTML ไฟล์เดียว มี zoom, light/dark �
 ตรวจ checkout. source/spec/HTML ที่เปลี่ยนแต่ manifest ไม่ตรงทำให้ตรวจไม่ผ่าน.
 Hash ยืนยันความใหม่และไฟล์ที่ส่งมอบ; ผู้พัฒนายังต้องตรวจความถูกต้องของเนื้อหา.
 ไฟล์ JSON เป็น source ที่แก้ไข; HTML และ receipt เป็นผลลัพธ์ที่สร้างใหม่.
+สคริปต์ปรับบรรทัด JSON เป็น LF ก่อนผูก checksum เพื่อให้ Windows และ Git index
+ตรงกันแม้แก้ spec ด้วย editor ที่ใช้ CRLF.

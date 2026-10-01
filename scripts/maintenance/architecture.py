@@ -43,6 +43,10 @@ def update():
     artifacts = {}
     for kind, spec, html in DIAGRAMS:
         base = ROOT/'docs/architecture'
+        # Match .gitattributes before binding byte-exact delivery hashes. Windows
+        # editors and Python write_text can otherwise reintroduce CRLF in JSON.
+        path = base/spec
+        path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))
         for command, arguments in [('validate', [kind, str(base/spec)]), ('deliver', [kind, str(base/spec), str(base/html)])]:
             result = subprocess.run(['node', str(cli), command, *arguments, '--quality', 'showcase', '--json'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
             receipt = json.loads(result.stdout)

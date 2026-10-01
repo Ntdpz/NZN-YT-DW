@@ -10,7 +10,7 @@ import argparse, hashlib, json, shutil
 ROOT = Path(__file__).resolve().parents[2]
 DIRECTORIES = ['build/YT-DW', 'build/release', 'build/release-smoke',
                'build/dependency-download', 'build/single', 'tests/artifacts',
-               'dist/release', 'dist/single-3.2.0']
+               'dist/single-3.2.0']
 FILES = ['YT-DW.spec', 'dist/single/YT-DW.exe', 'dist/single-3.1.1/YT-DW.exe']
 PROTECTED = ['data', 'Downloads', 'dist/YT-DW/data', 'dist/YT-DW/Downloads',
              'dist/single/data', 'dist/single/Downloads', 'dist/single-3.1.1/data']
