@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.architecture.json",
+  "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.html",
+  "specification": {
+    "sha256": "1592a6f701679073abcbcf3b831f883247ea33452652b71ccd5348d67b1d8907",
+    "bytes": 5880
+  },
+  "artifact": {
+    "sha256": "213ff49940e462df58d69478b7365adf02eee86c00b89adb71c0b326f960417e",
+    "bytes": 816193
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  }
+}

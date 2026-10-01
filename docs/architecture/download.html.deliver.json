@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.workflow.json",
+  "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.html",
+  "specification": {
+    "sha256": "3a7e2a4dd157657665706e9eccfad156879452a4cc24d8d641d73b0427eb9640",
+    "bytes": 5523
+  },
+  "artifact": {
+    "sha256": "b87bddf45a6ce5969abc31061b3791f03447aace23f6590b07216021a0cb6b18",
+    "bytes": 818796
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  }
+}

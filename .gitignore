@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
-build/
-dist/
+/build/
+/dist/
 Downloads/
 data/
 tests/artifacts/
@@ -14,3 +14,9 @@ tools/*.exe
 !.env.example
 *.log
 /tests/*-metadata.json
+
+vendor/tools/*.exe
+vendor/tools/*.dll
+!scripts/build/application.spec
+
+*.egg-info/

@@ -1,0 +1,221 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "YT-DW · ตั้งแต่ลิงก์ถึงไฟล์",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "ui",
+      "label": "ผู้ใช้และหน้าจอ"
+    },
+    {
+      "id": "service",
+      "label": "คิวและเครื่องมือ"
+    },
+    {
+      "id": "exception",
+      "label": "ยกเลิกและกู้คืน",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "link",
+    "options",
+    "probe",
+    "enqueue",
+    "running",
+    "convert",
+    "success"
+  ],
+  "nodes": [
+    {
+      "id": "link",
+      "lane": "ui",
+      "col": 0,
+      "type": "frontend",
+      "label": "วางลิงก์",
+      "sublabel": "คลิป / หลายลิงก์",
+      "width": 124
+    },
+    {
+      "id": "options",
+      "lane": "ui",
+      "col": 1,
+      "type": "frontend",
+      "label": "เลือกสิ่งที่โหลด",
+      "sublabel": "เพลง / วิดีโอ / ปก",
+      "width": 124
+    },
+    {
+      "id": "probe",
+      "lane": "service",
+      "col": 1,
+      "type": "backend",
+      "label": "อ่านข้อมูล",
+      "sublabel": "ชื่อ / playlist / ช่อง",
+      "width": 124
+    },
+    {
+      "id": "enqueue",
+      "lane": "service",
+      "col": 2,
+      "type": "messagebus",
+      "label": "เพิ่มเข้าคิว",
+      "sublabel": "ตรวจซ้ำ + จำตัวเลือก",
+      "width": 124
+    },
+    {
+      "id": "running",
+      "lane": "service",
+      "col": 3,
+      "type": "backend",
+      "label": "เริ่ม Worker",
+      "sublabel": "เลือกงานตามช่องว่าง",
+      "width": 124
+    },
+    {
+      "id": "convert",
+      "lane": "service",
+      "col": 4,
+      "type": "external",
+      "label": "ดาวน์โหลด / แปลง",
+      "sublabel": "yt-dlp + FFmpeg + Deno",
+      "width": 124
+    },
+    {
+      "id": "success",
+      "lane": "service",
+      "col": 5,
+      "type": "database",
+      "label": "งานสำเร็จ",
+      "sublabel": "บันทึกไฟล์ + ประวัติ",
+      "width": 124
+    },
+    {
+      "id": "cancel",
+      "lane": "exception",
+      "col": 3,
+      "type": "security",
+      "label": "ยกเลิก",
+      "sublabel": "หยุด process tree",
+      "width": 124
+    },
+    {
+      "id": "failure",
+      "lane": "exception",
+      "col": 4,
+      "type": "security",
+      "label": "งานผิดพลาด",
+      "sublabel": "เก็บข้อความให้ลองใหม่",
+      "width": 124
+    },
+    {
+      "id": "restore",
+      "lane": "exception",
+      "col": 0,
+      "type": "messagebus",
+      "label": "เปิดโปรแกรมใหม่",
+      "sublabel": "งานค้างกลับมาและพักไว้",
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "id": "link-options",
+      "from": "link",
+      "to": "options",
+      "label": "เลือกประเภท",
+      "role": "main"
+    },
+    {
+      "id": "options-probe",
+      "from": "options",
+      "to": "probe",
+      "label": "อ่านชื่อ / รายการ",
+      "role": "branch"
+    },
+    {
+      "id": "probe-enqueue",
+      "from": "probe",
+      "to": "enqueue",
+      "label": "เลือกคลิป",
+      "role": "main"
+    },
+    {
+      "id": "options-enqueue",
+      "from": "options",
+      "to": "enqueue",
+      "label": "ดาวน์โหลดทันที",
+      "role": "branch"
+    },
+    {
+      "id": "enqueue-running",
+      "from": "enqueue",
+      "to": "running",
+      "label": "ไม่พัก + มีช่องว่าง",
+      "role": "main"
+    },
+    {
+      "id": "running-convert",
+      "from": "running",
+      "to": "convert",
+      "label": "คำสั่งแยก process",
+      "role": "main"
+    },
+    {
+      "id": "convert-success",
+      "from": "convert",
+      "to": "success",
+      "label": "พบไฟล์จริง",
+      "role": "main"
+    },
+    {
+      "id": "running-cancel",
+      "from": "running",
+      "to": "cancel",
+      "label": "ผู้ใช้ยกเลิก",
+      "role": "error"
+    },
+    {
+      "id": "convert-failure",
+      "from": "convert",
+      "to": "failure",
+      "label": "คำสั่งล้มเหลว",
+      "role": "error"
+    },
+    {
+      "id": "failure-enqueue",
+      "from": "failure",
+      "to": "enqueue",
+      "label": "ลองใหม่",
+      "role": "return"
+    },
+    {
+      "id": "restore-enqueue",
+      "from": "restore",
+      "to": "enqueue",
+      "label": "ดาวน์โหลดต่อ",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "ตัวเลือกในแต่ละงาน",
+      "items": [
+        "รูปแบบ / ความละเอียด / เวลา HH:MM:SS",
+        "ภาษาเสียง / track / ภาพปก / ที่เก็บ"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "สถานะที่มองเห็น",
+      "items": [
+        "queued → running → processing → success",
+        "error / cancelled สามารถลองใหม่ได้"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "yt-dlp": {
+      "version": "2026.08.19",
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp.exe",
+      "sha256": "66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a"
+    },
+    "deno": {
+      "version": "2.9.5",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.5/deno-x86_64-pc-windows-msvc.zip",
+      "sha256": "171efab55ac6b9881fd53ee4c20f8bf3bb1340ffc618483746909014db12216a"
+    },
+    "ffmpeg": {
+      "version": "8.1.2 full shared",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-full_build-shared.7z",
+      "sha256": "cba748035c21ce1431d0823c7a3a711f38616f89f87a265dceddf9b7f6749d2d"
+    },
+    "7zr": {
+      "version": "26.03 (build-time only)",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.03/7zr.exe",
+      "sha256": "ad4c82fadcbdf93c03b4fc440f300509c7d60c5c2f4d183e35d9d70d6957037d"
+    }
+  },
+  "files": {
+    "avcodec-62.dll": "34f5b1baac01c4be3edf464309c79db05ffbd4a9c905c94b4a4651cd15370296",
+    "avdevice-62.dll": "d213d6cad9f3a526f7664ebb3f93d6882669540db7164daecd03f52e0f5288cc",
+    "avfilter-11.dll": "e318cac83d648869180d0b57c45f21aad1e4db34a467000c157da2938ff7f63f",
+    "avformat-62.dll": "c04e6ed2f9f36d42325d4f4df5babb5d6ce7c55dbffeb7ef1007e25e97bcb716",
+    "avutil-60.dll": "6f172b5d10224fcc3f729c8baa6fd36a97bb58042bb3b1417078d77d2da59b87",
+    "deno.exe": "98f8c2a2d470e4ccb04c935c86ff8050817d877762aec5eaeeb9e409ccb3b9fd",
+    "ffmpeg.exe": "9be30133edcc5786f16e632d57e2dab5b259fea9a5243ba99758ca3adc110bd9",
+    "ffprobe.exe": "8fd54d7fc602ec180d023a5396f9d45d1a3d6f43a4c18d3217a1f0e306885fc9",
+    "swresample-6.dll": "72e2721672c11fd37d983b05cc2370f612784e4e3218362a0cb4315d08c917fb",
+    "swscale-9.dll": "3d07972cada6ba38c492e92b0f6c025a6835607fe00cdf83afc604c2fbdfe550",
+    "yt-dlp.exe": "66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a"
+  }
+}

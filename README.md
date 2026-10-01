@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="ui/icon.svg" width="64" height="64" alt="YT-DW">
+<img src="assets/ui/icon.svg" width="64" height="64" alt="YT-DW">
 
 <h1>YT-DW</h1>
 
@@ -99,9 +99,10 @@
 
 Python + PySide6 / Qt WebEngine สำหรับหน้าต่างโปรแกรม และ yt-dlp + FFmpeg + Deno สำหรับดาวน์โหลดและแปลงไฟล์ รุ่น Windows ที่ดาวน์โหลดมีเครื่องมือพร้อมใช้งาน
 
-- [วิธีรันจาก source และสร้างไฟล์ Windows](docs/DEVELOPMENT.md)
+- [วิธีรันจาก source และสร้างไฟล์ Windows](docs/development/README.md)
+- [Diagram ระบบและลำดับการทำงาน](docs/architecture/README.md)
 - [คู่มือการใช้งานฉบับเต็ม](docs/USER_GUIDE.md)
-- [ผลการทดสอบ](TEST_RESULTS.md)
+- [ผลการทดสอบ](docs/development/TEST_RESULTS.md)
 - [เครื่องมือภายนอกและเงื่อนไขการใช้งาน](THIRD_PARTY.md)
 
 </details>

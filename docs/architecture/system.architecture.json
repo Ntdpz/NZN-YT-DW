@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "YT-DW · ภาพรวมการทำงาน",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      500
+    ]
+  },
+  "components": [
+    {
+      "id": "desktop",
+      "type": "frontend",
+      "label": "หน้าจอ YT-DW",
+      "sublabel": "Qt + HTML / CSS / JS",
+      "pos": [
+        40,
+        135
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "Bridge",
+      "sublabel": "QWebChannel + คำสั่ง",
+      "pos": [
+        330,
+        135
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "คิวงาน",
+      "sublabel": "พัก / เรียง / ลองใหม่",
+      "pos": [
+        620,
+        135
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "QThread งานเบื้องหลัง",
+      "pos": [
+        910,
+        135
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "ProcessRunner",
+      "sublabel": "subprocess + ยกเลิก",
+      "pos": [
+        910,
+        250
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "extractor",
+      "type": "external",
+      "label": "yt-dlp",
+      "sublabel": "อ่านลิงก์และดาวน์โหลด",
+      "pos": [
+        620,
+        250
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "media",
+      "type": "external",
+      "label": "FFmpeg / Deno",
+      "sublabel": "แปลงไฟล์ / JavaScript",
+      "pos": [
+        330,
+        250
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "downloads",
+      "type": "database",
+      "label": "ไฟล์ที่ดาวน์โหลด",
+      "sublabel": "Downloads ของ Windows",
+      "pos": [
+        40,
+        250
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "settings",
+      "type": "database",
+      "label": "ข้อมูลคิวและตัวเลือก",
+      "sublabel": "data/settings.json",
+      "pos": [
+        620,
+        20
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "player",
+      "type": "frontend",
+      "label": "เครื่องเล่นในโปรแกรม",
+      "sublabel": "WebEngine แยกสิทธิ์",
+      "pos": [
+        40,
+        20
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "youtube",
+      "type": "external",
+      "label": "YouTube / เว็บไซต์",
+      "sublabel": "HTTPS + สื่อจากต้นทาง",
+      "pos": [
+        40,
+        365
+      ],
+      "size": [
+        225,
+        76
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "desktop-bridge",
+      "from": "desktop",
+      "to": "bridge",
+      "label": "คำสั่ง JSON"
+    },
+    {
+      "id": "bridge-queue",
+      "from": "bridge",
+      "to": "queue",
+      "label": "จัดคิว"
+    },
+    {
+      "id": "queue-worker",
+      "from": "queue",
+      "to": "worker",
+      "label": "เริ่มงาน"
+    },
+    {
+      "id": "worker-runner",
+      "from": "worker",
+      "to": "runner",
+      "label": "เรียกคำสั่ง",
+      "labelDy": 24
+    },
+    {
+      "id": "runner-extractor",
+      "from": "runner",
+      "to": "extractor",
+      "label": "คำสั่ง"
+    },
+    {
+      "id": "extractor-media",
+      "from": "extractor",
+      "to": "media",
+      "label": "แปลง / JS"
+    },
+    {
+      "id": "media-downloads",
+      "from": "media",
+      "to": "downloads",
+      "label": "บันทึกไฟล์"
+    },
+    {
+      "id": "bridge-settings",
+      "from": "bridge",
+      "to": "settings",
+      "label": "บันทึก / กู้คืน",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "desktop-player",
+      "from": "desktop",
+      "to": "player",
+      "label": "เล่นตัวอย่าง"
+    },
+    {
+      "id": "player-youtube",
+      "from": "player",
+      "to": "youtube",
+      "label": "ฝัง YouTube",
+      "fromSide": "left",
+      "toSide": "left",
+      "via": [
+        [
+          10,
+          58
+        ],
+        [
+          10,
+          403
+        ]
+      ]
+    },
+    {
+      "id": "extractor-youtube",
+      "from": "extractor",
+      "to": "youtube",
+      "label": "HTTPS"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "งานดาวน์โหลด",
+      "items": [
+        "อ่านข้อมูล / playlist / ช่อง · เพลง / วิดีโอ / ภาพปก",
+        "ช่วงเวลา ภาษาเสียง ความละเอียด และ 1–4 งานพร้อมกัน"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "การกู้คืน",
+      "items": [
+        "เก็บคิวและตำแหน่งที่เลือกใน JSON",
+        "งานค้างเปิดกลับมาในสถานะพัก ไม่เริ่มเครือข่ายเอง"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "แยกสิทธิ์",
+      "items": [
+        "หน้าจอ local มี WebChannel",
+        "เครื่องเล่น YouTube ไม่มีสิทธิ์เรียก backend"
+      ]
+    }
+  ]
+}
