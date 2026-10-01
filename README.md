@@ -7,7 +7,13 @@
 <p><strong>โหลดเพลง วิดีโอ และภาพปก จากลิงก์ที่คุณเลือก</strong><br>
 โปรแกรมภาษาไทยสำหรับ Windows ตัวหนังสืออ่านง่าย พร้อมเครื่องเล่นวิดีโอในหน้าหลัก</p>
 
-<p><a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Single-x64.exe"><strong>ดาวน์โหลดแบบไฟล์เดียว</strong></a> &nbsp; · &nbsp; <a href="docs/USER_GUIDE.md">คู่มือการใช้งาน</a></p>
+<p>
+<a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Single-x64.exe"><strong>ดาวน์โหลดแบบไฟล์เดียว</strong></a> &nbsp; · &nbsp;
+<a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Windows-x64.zip"><strong>ดาวน์โหลด ZIP</strong></a> &nbsp; · &nbsp;
+<a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Setup-x64.exe"><strong>ดาวน์โหลด Installer</strong></a>
+</p>
+
+<p><a href="docs/USER_GUIDE.md">คู่มือการใช้งาน</a></p>
 
 <p><sub>Windows 10 / 11 · 64 บิต &nbsp; · &nbsp; มีทั้งไฟล์เดียว ZIP และตัวติดตั้ง</sub></p>
 
