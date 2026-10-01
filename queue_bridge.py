@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog
 from downloader import ROOT, download_command, find_tool, validate_url, collection_url, resource_key
 from queue_model import QueueState, ACTIVE, TERMINAL
 from preview_player import youtube_video_id
+from download_paths import resolve_download_folder
 
 
 class Bridge(QObject):
@@ -33,7 +34,7 @@ class Bridge(QObject):
             self.settings = {}
         if not isinstance(self.settings.get("history", []), list):
             self.settings["history"] = []
-        self.folder = str(self.settings.get("folder") or ROOT / "Downloads")
+        self.folder, self.folder_is_default = resolve_download_folder(self.settings, ROOT)
         try:
             self.queue = QueueState(self.settings.get("jobs", []), self.settings.get("concurrency", 2), self.settings.get("paused", False))
         except (ValueError, TypeError):
@@ -49,7 +50,7 @@ class Bridge(QObject):
         self.message.emit(json.dumps({"kind": kind, "data": data}, ensure_ascii=False, allow_nan=False))
 
     def save(self):
-        self.settings.update(self.queue.snapshot(), folder=self.folder)
+        self.settings.update(self.queue.snapshot(), folder=self.folder, folder_is_default=self.folder_is_default)
         try:
             self.state_path.parent.mkdir(parents=True, exist_ok=True)
             temporary = self.state_path.with_suffix(".tmp")
@@ -309,6 +310,7 @@ class Bridge(QObject):
         selected = QFileDialog.getExistingDirectory(self.window, "เลือกโฟลเดอร์สำหรับงานใหม่", self.folder)
         if selected:
             self.folder = selected
+            self.folder_is_default = False
             self.save()
             self.emit("folder", selected)
 

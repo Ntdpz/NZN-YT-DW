@@ -169,6 +169,7 @@ def main():
                         result["tool_checks"][name] = {"exit_code": -1, "error": str(exc)}
                 result["data_root"] = str(ROOT)
                 result["resource_root"] = str(RESOURCE)
+                result["download_folder"] = window.bridge.folder
                 if "--smoke-media" in sys.argv:
                     try:
                         media_url = sys.argv[sys.argv.index("--smoke-media") + 1]

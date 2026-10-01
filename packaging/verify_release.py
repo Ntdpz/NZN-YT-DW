@@ -13,11 +13,12 @@ import time
 import uuid
 import winreg
 import zipfile
+from PySide6.QtCore import QStandardPaths
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
 
-release = root / "dist" / "release"
+release = (root / sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "dist" / "release"
 work = root / "build" / ("release-verify-" + uuid.uuid4().hex[:8])
 work.mkdir(parents=True)
 flags = subprocess.CREATE_NO_WINDOW
@@ -38,6 +39,7 @@ def smoke(executable, name):
     assert result["tools"] == "เครื่องมือพร้อมใช้งาน", result
     assert all(check["exit_code"] == 0 for check in result["tool_checks"].values()), result
     assert Path(result["data_root"]) == executable.parent, result
+    assert Path(result["download_folder"]) == Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)), result
     info = result["download_check"]
     assert 1.8 < float(info["format"]["duration"]) < 2.3 and info["streams"][0]["codec_name"] == "mp3", result
     print(json.dumps({"form": name, "launch_seconds": round(time.monotonic() - started, 2), "tools": result["tool_checks"]}), flush=True)
@@ -89,7 +91,7 @@ assert not shortcut.exists(), "Do not replace an existing YT-DW shortcut during 
 run([release / "YT-DW-Setup-x64.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/SP-", "/NORESTART", "/LANG=thai", "/DIR=" + str(installed), "/TASKS=", "/LOG=" + str(work / "installer.log")], 300)
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path) as entry:
     assert winreg.QueryValueEx(entry, "DisplayName")[0].startswith("YT-DW")
-    assert winreg.QueryValueEx(entry, "DisplayVersion")[0] == "3.1.0"
+    assert winreg.QueryValueEx(entry, "DisplayVersion")[0] == "3.1.1"
     assert Path(winreg.QueryValueEx(entry, "InstallLocation")[0]).resolve() == installed.resolve()
 assert shortcut.is_file(), "Start Menu shortcut missing"
 assert not (installed / "Downloads").exists(), "Installer contains downloaded user files"

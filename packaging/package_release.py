@@ -3,10 +3,11 @@ from pathlib import Path
 import hashlib
 import json
 import zipfile
+import sys
 
 root = Path(__file__).resolve().parents[1]
 portable = root / "dist" / "YT-DW"
-output = root / "dist" / "release"
+output = (root / sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "dist" / "release"
 output.mkdir(parents=True, exist_ok=True)
 archive = output / "YT-DW-Windows-x64.zip"
 files = []

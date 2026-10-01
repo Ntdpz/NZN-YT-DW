@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File .\Build-Release.ps1 -InnoCompiler 'C:\P
 
 ผลลัพธ์ใน `dist\release`: `YT-DW-Single-x64.exe`, `YT-DW-Windows-x64.zip`, `YT-DW-Setup-x64.exe` และ `SHA256SUMS.txt` เวอร์ชันอยู่ใน `packaging/version-info.txt` กับ `packaging/installer.iss`
 
-แบบไฟล์เดียวใช้ PyInstaller onefile รวม Qt และเครื่องมือทั้งหมดไว้ใน executable และแยกออกในโฟลเดอร์ชั่วคราวเมื่อเปิด ข้อมูลและไฟล์ดาวน์โหลดเก็บข้าง executable จึงควรวางไว้ในโฟลเดอร์ที่เขียนได้ การอัปเดต yt-dlp จะเก็บเครื่องมือที่อัปเดตไว้ใน `tools` ข้างโปรแกรม
+แบบไฟล์เดียวใช้ PyInstaller onefile รวม Qt และเครื่องมือทั้งหมดไว้ใน executable และแยกออกในโฟลเดอร์ชั่วคราวเมื่อเปิด ข้อมูลเก็บข้าง executable ส่วนไฟล์ดาวน์โหลดใช้ QStandardPaths.DownloadLocation ของ Windows จึงควรวางไว้ในโฟลเดอร์ที่เขียนได้ การอัปเดต yt-dlp จะเก็บเครื่องมือที่อัปเดตไว้ใน `tools` ข้างโปรแกรม
 
 Installer ติดตั้งเฉพาะผู้ใช้ปัจจุบันใน `%LOCALAPPDATA%\Programs\YT-DW` พร้อม Start Menu shortcut ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ และไม่ลบ `data` หรือ `Downloads` เมื่อถอนการติดตั้ง
 
@@ -85,6 +85,6 @@ New-Item -ItemType Directory -Path tests\artifacts\youtube -Force
 | `ui/` / `tokens.css` | หน้าจอและระบบสี Hum ที่ปรับให้อ่านภาษาไทยง่าย |
 | `tools/` | executable ภายนอกและเอกสารลิขสิทธิ์ |
 
-คิว โฟลเดอร์ และประวัติอยู่ใน `data\settings.json` ไฟล์ชั่วคราวแยกตามงานใน `data\work` การปิดโปรแกรมหยุดงานอย่างเรียบร้อย และเปิดครั้งถัดไปโดยพักงานที่ยังไม่จบ
+คิว โฟลเดอร์ และประวัติอยู่ใน `data\settings.json` พร้อม flag `folder_is_default` เพื่อใช้ Downloads ที่ Windows กำหนดและรักษาตำแหน่งที่ผู้ใช้เลือกเอง ไฟล์ชั่วคราวแยกตามงานใน `data\work` การปิดโปรแกรมหยุดงานอย่างเรียบร้อย และเปิดครั้งถัดไปโดยพักงานที่ยังไม่จบ
 
 โปรดเก็บประกาศของเครื่องมือภายนอกและตรวจ [THIRD_PARTY.md](../THIRD_PARTY.md) เมื่อนำชุดโปรแกรมไปแจกจ่าย

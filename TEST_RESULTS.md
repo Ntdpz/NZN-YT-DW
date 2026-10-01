@@ -94,3 +94,9 @@ Commands are recorded in README.md. Diagnostic screenshots and local test output
 - 17 unit tests passed, including bundled-tool discovery and persistent yt-dlp updates. Time wheel/reset checks, actual UI MP3 download, and live inline YouTube playback checks passed.
 - Five pre-existing portable user files were restored unchanged from the build backup. Release packages exclude local queue/settings/downloads.
 - Evidence: `build/release-verification.log`, `build/release-verify-daaf6614/result.json` and per-form JSON/screenshots in that directory. Build/test artifacts are excluded from Git.
+# YT-DW 3.1.1 Windows Downloads default — 2026-10-01
+
+- Default output uses QStandardPaths.DownloadLocation. Fresh installs and legacy app-folder defaults use Windows Downloads; explicit user selections remain saved. Pending jobs retain their original output folders.
+- 21 unit tests passed, including relocated Downloads, legacy migration, explicit folder persistence through Bridge save/reload and unchanged pending-job destinations.
+- Source UI MP3 download/cut passed. All three frozen distributions reported the OS Downloads location, loaded successfully with a clean Windows PATH and converted a 1–3 second MP3 segment (2.020136 seconds).
+- Installer shortcut/registry and uninstall preservation checks passed. Five existing portable user files remained byte-identical. Evidence: `build/downloads-release-check.log`, `build/release-verify-422b4bf9/` and `build/downloads-ui-test.log`.

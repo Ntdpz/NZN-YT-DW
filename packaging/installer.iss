@@ -1,4 +1,7 @@
-#define AppVersion "3.1.0"
+#define AppVersion "3.1.1"
+#ifndef ReleaseDirectory
+  #define ReleaseDirectory "..\dist\release"
+#endif
 
 [Setup]
 AppId={{8E82FAF1-557E-4875-9853-47B7C33F120B}
@@ -13,7 +16,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputDir=..\dist\release
+OutputDir={#ReleaseDirectory}
 OutputBaseFilename=YT-DW-Setup-x64
 SetupIconFile=..\ui\app.ico
 UninstallDisplayIcon={app}\YT-DW.exe
@@ -44,6 +47,7 @@ Source: "..\dist\YT-DW\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreve
 Source: "..\dist\YT-DW\tools\*"; DestDir: "{app}\tools"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\TEST_RESULTS.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
