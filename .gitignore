@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+build/
+dist/
+Downloads/
+data/
+tests/artifacts/
+tools/*.exe
+*.spec
+.hallmark/
+*.zip
+.env
+.env.*
+!.env.example
+*.log
+/tests/*-metadata.json

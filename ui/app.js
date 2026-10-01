@@ -1,0 +1,447 @@
+"use strict";
+const $ = id => document.getElementById(id);
+let backend = null, available = false, busy = false, logLines = [], action = "";
+let metadataUrl = "", metadataTitle = "", selectedJob = "", collectionSource = "", collectionEntries = [];
+let pausedEntries = null, resumeAfterEnqueue = false;
+let metadataDuration = 0;
+let queue = { jobs: [], paused: false, concurrency: 2 };
+const activeStates = ["running", "processing", "cancelling"];
+const stateNames = { queued: "รอคิว", running: "กำลังโหลด", processing: "กำลังแปลง", cancelling: "กำลังหยุด", success: "เสร็จแล้ว", error: "ไม่สำเร็จ", cancelled: "ยกเลิกแล้ว" };
+const labels = { analyze: "กำลังอ่านข้อมูลคลิป", collection: "กำลังอ่านรายการคลิป", update: "กำลังอัปเดต" };
+const formats = { video: ["mp4", "mkv", "webm"], audio: ["mp3", "m4a", "aac", "wav", "flac", "opus", "vorbis", "alac"], thumbnail: ["thumbnail"] };
+function setText(id, value) { $(id).textContent = value; }
+function renderFolder(path) {
+  $("folder").title = path;
+  setText("folder", path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || path);
+}
+function downloadLabel() {
+  const item = { audio: "เพลง", video: "วิดีโอ", thumbnail: "ภาพปก" }[kind()];
+  setText("download-label", `ดาวน์โหลด${item}`);
+}
+function element(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; }
+function notice(text, state = "error") { setText("notice", text); $("notice").hidden = !text; $("notice").dataset.state = state; }
+function log(value) { if (!value) return; logLines.push(String(value)); logLines = logLines.slice(-100); setText("log", logLines.join("\n")); }
+function badge(text, state = "") { setText("state-badge", text); $("state-badge").dataset.state = state; }
+function duration(value) { const s = Math.round(Number(value) || 0); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function bytes(value) { const n = Number(value); return !Number.isFinite(n) || n <= 0 ? "—" : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB/s` : `${(n / 1024).toFixed(0)} KB/s`; }
+function progress(value) {
+  const p = Math.max(0, Math.min(100, value));
+  document.querySelector(".progress-track").setAttribute("aria-valuenow", String(p));
+  $("progress-fill").style.transform = `scaleX(${p / 100})`;
+  $("percent").replaceChildren(document.createTextNode(String(Math.round(p))), element("small", "", "%"));
+}
+function lock(value) {
+  busy = value;
+  for (const id of ["analyze", "browse", "collection-read"]) $(id).disabled = value || !available;
+  $("update").disabled = value || !available || queue.jobs.some(j => activeStates.includes(j.state));
+  $("download").disabled = !available;
+  $("choose-folder").disabled = !available;
+  $("cancel").hidden = !value; $("cancel").disabled = false;
+  selectionChanged();
+}
+function urls(single = false) {
+  const values = $("url").value.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const valid = values.length > 0 && values.length <= 500 && values.every(value => {
+    try { const u = new URL(value); return ["http:", "https:"].includes(u.protocol) && u.hostname && !u.username && !u.password && !/\s/.test(value); } catch (_) { return false; }
+  });
+  const okay = valid && (!single || values.length === 1);
+  $("url").setAttribute("aria-invalid", okay ? "false" : "true");
+  $("url-help").classList.toggle("error", !okay);
+  setText("url-help", okay ? `${values.length} ลิงก์ · บรรทัดละหนึ่งลิงก์` : single && values.length > 1 ? "ดูชื่อคลิปหรือเพลย์ลิสต์ครั้งละหนึ่งลิงก์" : !values.length ? "ยังไม่มีลิงก์ · คัดลอกลิงก์แล้วกดวาง" : values.length > 500 ? "เพิ่มได้ครั้งละไม่เกิน 500 ลิงก์" : "ลิงก์ไม่ถูกต้อง · คัดลอกลิงก์จากหน้าคลิปอีกครั้ง");
+  return okay ? values : null;
+}
+function validUrl() { return Boolean(urls()); }
+function kind() { return document.querySelector('[name="mode"]:checked').value; }
+const timeSelections = { start: 0, end: null };
+let editingTime = "start";
+function timeSeconds(prefix) { return timeSelections[prefix] || 0; }
+function prettyTime(seconds) {
+  const value = Number(seconds) || 0;
+  return value >= 3600 ? [Math.floor(value / 3600), Math.floor(value % 3600 / 60), value % 60].map(v => String(v).padStart(2, "0")).join(":") : `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+}
+function renderTimeChoices() {
+  const limit = Math.min(604799, Math.max(1, Math.floor(metadataDuration || 3600)));
+  const step = Math.max(15, Math.ceil(limit / 480 / 15) * 15);
+  const values = new Set([0, limit]);
+  for (let n = step; n < limit; n += step) values.add(n);
+  for (const prefix of ["start", "end"]) {
+    const select = $(`range-${prefix}`), selected = timeSelections[prefix];
+    const choices = new Set(values);
+    if (selected !== null) choices.add(selected);
+    select.replaceChildren();
+    if (prefix === "end") { const full = element("option", "", "จนจบคลิป"); full.value = "full"; select.append(full); }
+    for (const value of [...choices].sort((a,b) => a-b)) { const option = element("option", "", prettyTime(value)); option.value = String(value); select.append(option); }
+    const custom = element("option", "", "เลือกเวลาเอง…"); custom.value = "custom"; select.append(custom);
+    select.value = selected === null ? "full" : String(selected);
+  }
+}
+function setTime(prefix, seconds) {
+  timeSelections[prefix] = prefix === "end" && seconds === null ? null : Math.min(604799, Math.max(0, Math.floor(Number(seconds) || 0)));
+  renderTimeChoices();
+}
+function timeValue(prefix) {
+  const value = timeSeconds(prefix);
+  return [Math.floor(value / 3600), Math.floor(value % 3600 / 60), value % 60].map(v => String(v).padStart(2, "0")).join(":");
+}
+function rangeStatus() {
+  const disabled = kind() === "thumbnail";
+  $("range-start").disabled = disabled; $("range-end").disabled = disabled;
+  const invalid = !disabled && timeSelections.end !== null && timeSeconds("end") <= timeSeconds("start");
+  $("range-end").setAttribute("aria-invalid", String(invalid));
+  $("range-help").classList.toggle("error", invalid);
+  setText("range-help", disabled ? "ภาพปกไม่ใช้ช่วงเวลา" : invalid ? "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น" : !timeSeconds("start") && timeSelections.end === null ? "โหลดเต็มคลิปอัตโนมัติ ตั้งแต่ 00:00 จนจบ" : `โหลดตั้งแต่ ${prettyTime(timeSeconds("start"))} ${timeSelections.end === null ? "จนจบคลิป" : "ถึง " + prettyTime(timeSeconds("end"))}`);
+}
+function openTimePicker(prefix) {
+  editingTime = prefix;
+  const value = Math.min(604799, timeSelections[prefix] ?? (metadataDuration > timeSeconds("start") ? Math.floor(metadataDuration) : timeSeconds("start") + 60));
+  $("time-hours").value = String(Math.floor(value / 3600));
+  $("time-minutes").value = String(Math.floor(value % 3600 / 60));
+  $("time-seconds").value = String(value % 60);
+  setText("time-heading", prefix === "start" ? "เลือกเวลาเริ่ม" : "เลือกเวลาสิ้นสุด");
+  $("time-dialog").showModal(); $("time-hours").focus();
+}
+function formatChanged() {
+  const type = kind();
+  const previous = $("file-format").value;
+  $("file-format").replaceChildren(...formats[type].map(value => {
+    const option = element("option", "", value === "vorbis" ? "OGG · Vorbis" : value === "thumbnail" ? "JPG · ภาพปก" : value.toUpperCase()); option.value = value; return option;
+  }));
+  if (formats[type].includes(previous)) $("file-format").value = previous;
+  $("file-format").disabled = type === "thumbnail";
+  $("quality").disabled = type !== "video";
+  for (const id of ["audio-track", "save-thumbnail"]) $(id).disabled = type === "thumbnail";
+  rangeStatus();
+  qualityHelp();
+  advancedStatus();
+  downloadLabel();
+}
+function qualityHelp() {
+  const card = document.querySelector(`[name="mode"][value="${kind()}"]`).closest("label");
+  card.querySelector("small").textContent = $("file-format").selectedOptions[0].textContent;
+  setText("quality-help", kind() === "thumbnail" ? "บันทึกเฉพาะภาพปก JPG โดยไม่โหลดวิดีโอ" : kind() === "audio" ? "แยกเสียงจากต้นทางแล้วแปลงเป็นรูปแบบที่เลือก" : $("file-format").value === "webm" ? "แปลงเป็น WebM เมื่อจำเป็น อาจใช้เวลาเพิ่ม" : "ใช้ความละเอียดที่มีจากคลิป โดยไม่เกินค่าที่เลือก");
+}
+function options() {
+  const selected = kind() === "thumbnail" ? "" : $("audio-track").value;
+  return { mode: $("file-format").value, quality: kind() === "video" ? $("quality").value : "best",
+    start: kind() === "thumbnail" || !timeSeconds("start") ? "" : timeValue("start"), end: kind() === "thumbnail" || timeSelections.end === null ? "" : timeValue("end"),
+    thumbnail: kind() !== "thumbnail" && $("save-thumbnail").checked,
+    language: selected.startsWith("lang:") ? selected.slice(5) : "", track: selected.startsWith("track:") ? selected.slice(6) : "" };
+}
+function addJobs(entries, resume = false) {
+  if (!backend) return false;
+  const settings = options();
+  if (settings.track && (entries.length !== 1 || entries[0].url !== metadataUrl)) {
+    notice("แทร็กเฉพาะใช้กับคลิปที่อ่านข้อมูลเท่านั้น สำหรับหลายคลิปให้เลือกภาษา หรือเสียงอัตโนมัติ"); return false;
+  }
+  resumeAfterEnqueue = resume;
+  notice(""); backend.enqueue(JSON.stringify({ ...settings, entries }));
+  return true;
+}
+function requestDownload(entries) {
+  if (!queue.paused) { addJobs(entries); return; }
+  pausedEntries = entries;
+  const pending = queue.jobs.filter(j => j.state === "queued").length;
+  setText("paused-download-help", pending ? `กดเริ่มดาวน์โหลดเพื่อโหลดคลิปที่เลือกและรายการที่รอ ${pending} รายการ หรือเพิ่มไว้ก่อนเพื่อให้คิวยังหยุดพัก` : "กดเริ่มดาวน์โหลดเพื่อโหลดคลิปที่เลือก หรือเพิ่มไว้ก่อนเพื่อให้คิวยังหยุดพัก");
+  $("paused-download").showModal();
+  $("paused-download-start").focus();
+}
+function start(next) {
+  if (!backend) return;
+  if (next === "download") { const values = urls(); if (values) requestDownload(values.map(url => ({ url, title: url === metadataUrl ? metadataTitle : url }))); return; }
+  if (busy) return;
+  if (next !== "update") { const values = urls(true); if (!values) return; if (metadataUrl !== values[0]) metadataDuration = 0; metadataUrl = values[0]; }
+  notice(""); backend.start(JSON.stringify({ action: next, url: metadataUrl }));
+}
+function renderMetadata(info) {
+  $("preview").dataset.loaded = "true";
+  metadataTitle = info.title;
+  $("play-preview").hidden = !youtubeClip(metadataUrl);
+  $("preview").dataset.playable = String(!$("play-preview").hidden);
+  metadataDuration = Number(info.duration) || 0;
+  renderTimeChoices(); rangeStatus();
+  setText("video-title", info.title); setText("video-meta", [info.author, info.duration ? duration(info.duration) : "", info.source].filter(Boolean).join(" · "));
+  const image = $("thumbnail"); image.hidden = true; $("thumbnail-placeholder").hidden = false;
+  image.onload = () => { image.hidden = false; $("thumbnail-placeholder").hidden = true; };
+  image.onerror = () => { image.hidden = true; $("thumbnail-placeholder").hidden = false; };
+  if (info.thumbnail?.startsWith("https://")) image.src = info.thumbnail; else image.removeAttribute("src");
+  const defaults = [["", "เสียงต้นฉบับ / อัตโนมัติ"], ["lang:th", "ภาษาไทย · th"], ["lang:en", "ภาษาอังกฤษ · en"], ["lang:ja", "ภาษาญี่ปุ่น · ja"], ["lang:ko", "ภาษาเกาหลี · ko"], ["lang:zh", "ภาษาจีน · zh"]];
+  for (const language of info.languages || []) if (!defaults.some(([v]) => v === "lang:" + language)) defaults.push(["lang:" + language, language]);
+  const select = $("audio-track"), previous = select.value;
+  select.replaceChildren(...defaults.map(([value, label]) => { const opt = element("option", "", label + (value && (info.languages || []).includes(value.slice(5)) ? " · มีในคลิปนี้" : "")); opt.value = value; return opt; }));
+  if ((info.tracks || []).length) {
+    const group = element("optgroup"); group.label = "แทร็กเฉพาะคลิปนี้";
+    for (const track of info.tracks) { const opt = element("option", "", [track.id, track.language, track.note, track.ext, track.abr ? Math.round(track.abr) + " kbps" : ""].filter(Boolean).join(" · ")); opt.value = "track:" + track.id; group.append(opt); }
+    select.append(group);
+  }
+  if ([...select.options].some(o => o.value === previous)) select.value = previous;
+  setText("track-help", (info.languages || []).length ? `ภาษาที่พบ: ${info.languages.join(", ")} · แทร็กเฉพาะใช้กับคลิปนี้เท่านั้น` : "ต้นทางไม่ได้ระบุภาษาเสียง · ใช้เสียงอัตโนมัติ หรือเลือกแทร็กเฉพาะคลิปนี้");
+}
+function youtubeClip(value) {
+  try {
+    const url = new URL(value), host = url.hostname.toLowerCase();
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.replace(/^\/+|\/+$/g, "");
+    else if (host === "youtube.com" || host.endsWith(".youtube.com")) id = url.searchParams.get("v") || (/^\/(shorts|embed|live)\//.test(url.pathname) ? url.pathname.split("/")[2] : "");
+    return /^[A-Za-z0-9_-]{11}$/.test(id);
+  } catch (_) { return false; }
+}
+$("preview").addEventListener("click", () => {
+  if (backend && !document.body.dataset.player && metadataUrl === $("url").value.trim() && youtubeClip(metadataUrl)) backend.playPreview(JSON.stringify({url: metadataUrl, title: metadataTitle}));
+});
+let playerLayoutPending = false;
+function syncPlayerLayout() {
+  if (!backend || playerLayoutPending) return;
+  playerLayoutPending = true;
+  requestAnimationFrame(() => {
+    playerLayoutPending = false;
+    const slot = $("player-slot"), rect = slot.getBoundingClientRect();
+    const visible = Boolean(document.body.dataset.player) && slot.getClientRects().length > 0 && !document.querySelector("dialog[open]") && !document.hidden;
+    backend.previewLayout(JSON.stringify({visible, x:rect.x, y:rect.y, width:rect.width, height:rect.height, viewport:innerWidth}));
+  });
+}
+function playerExpanded(enabled) {
+  document.body.dataset.expanded = String(enabled);
+  setText("player-expand", enabled ? "ย่อ" : "ขยาย");
+  syncPlayerLayout();
+}
+$("player-close").addEventListener("click", () => backend?.stopPreview());
+$("player-expand").addEventListener("click", () => { if (document.body.dataset.expanded === "true") backend?.exitPreviewFullscreen(); playerExpanded(document.body.dataset.expanded !== "true"); });
+document.addEventListener("keydown", event => { if (event.key === "Escape" && document.body.dataset.expanded === "true") { backend?.exitPreviewFullscreen(); playerExpanded(false); } });
+new ResizeObserver(syncPlayerLayout).observe($("player-slot"));
+new MutationObserver(syncPlayerLayout).observe(document.body, {subtree:true,attributes:true,attributeFilter:["open","hidden","data-pane","data-player","data-expanded"]});
+window.addEventListener("resize", syncPlayerLayout);
+document.addEventListener("visibilitychange", syncPlayerLayout);
+function control(action, id = "", value = undefined) { if (["pause", "resume", "clear"].includes(action)) notice(""); backend?.queueControl(JSON.stringify({ action, id, value })); }
+function jobButton(text, action, id) { const button = element("button", "job-action", text); button.addEventListener("click", () => control(action, id)); return button; }
+function jobDetail(job) {
+  selectedJob = job.id; setText("log-heading", `รายละเอียด · ${job.title}`);
+  const r = job.request;
+  setText("log", [r.url, `รูปแบบ: ${r.mode} · ความละเอียด: ${r.quality}`, `โฟลเดอร์: ${r.folder}`, `ช่วง: ${r.start || "เริ่มต้น"} – ${r.end || "จบคลิป"}`, `เสียง: ${r.track || r.language || "อัตโนมัติ"}`, job.error, ...(job.logs || [])].filter(Boolean).join("\n"));
+}
+function renderQueue(data) {
+  queue = data;
+  $("activity-pane").dataset.empty = String(!data.jobs.length);
+  downloadLabel();
+  $("concurrency").value = String(data.concurrency);
+  setText("queue-pause", data.paused ? "ดาวน์โหลดต่อ" : "หยุดพัก");
+  $("queue-pause").setAttribute("aria-pressed", String(data.paused));
+  document.querySelector(".queue-controls").dataset.paused = String(data.paused);
+  setText("queue-help", data.paused ? "พักรายการอยู่ · กดดาวน์โหลดต่อเพื่อเริ่มรายการที่รอ" : "หยุดพักจะให้รายการที่เริ่มแล้วโหลดต่อจนเสร็จ");
+  const running = data.jobs.filter(j => activeStates.includes(j.state));
+  const pending = data.jobs.filter(j => j.state === "queued").length;
+  const completed = data.jobs.filter(j => ["success", "error", "cancelled"].includes(j.state)).length;
+  const success = data.jobs.filter(j => j.state === "success").length;
+  const errors = data.jobs.filter(j => j.state === "error").length;
+  progress(data.jobs.length ? completed / data.jobs.length * 100 : 0);
+  setText("speed", bytes(running.reduce((sum, j) => sum + (Number(j.speed) || 0), 0)));
+  setText("eta", `${running.length} รายการ`);
+  if (!busy) {
+    badge(data.paused ? "หยุดพักอยู่" : running.length ? "กำลังโหลด" : pending ? "รอคิว" : errors ? "มีรายการไม่สำเร็จ" : data.jobs.length ? "เสร็จแล้ว" : "พร้อมเริ่ม", running.length ? "busy" : errors ? "error" : success ? "success" : "");
+    setText("status-title", data.jobs.length ? `โหลดแล้ว ${success} จาก ${data.jobs.length} รายการ` : "ยังไม่มีรายการดาวน์โหลด");
+    setText("status-detail", `รอ ${pending} · กำลังโหลด ${running.length} · ไม่สำเร็จ ${errors}`);
+  }
+  $("update").disabled = busy || !available || running.length > 0;
+  const filter = $("queue-filter").value;
+  const visible = data.jobs.filter(j => filter === "all" || filter === "active" && activeStates.includes(j.state) || filter === "error" && ["error", "cancelled"].includes(j.state) || j.state === filter);
+  const list = $("queue-list");
+  const ids = visible.map(j => j.id).join(",");
+  if (list.dataset.ids !== ids) {
+    list.dataset.ids = ids; list.replaceChildren();
+    for (const job of visible) {
+      const row = element("article", "queue-job"); row.dataset.id = job.id;
+      row.append(element("h3", "job-title"), element("p", "job-meta"), element("p", "job-status"));
+      const bar = element("div", "job-track"); bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", "ความคืบหน้างาน"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.append(element("div", "job-fill"));
+      row.append(bar, element("div", "job-actions")); list.append(row);
+    }
+    if (!visible.length) {
+      if (data.jobs.length) list.append(element("p", "empty-history", "ไม่มีรายการในสถานะนี้"));
+      else {
+        const empty = element("div", "queue-empty");
+        const symbol = element("div", "empty-symbol");
+        symbol.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v15m-6-6 6 6 6-6M5 22v5h22v-5"/></svg>';
+        empty.append(symbol, element("h3", "", "ยังไม่มีรายการดาวน์โหลด"), element("p", "", "วางลิงก์ เลือกเพลง แล้วกดดาวน์โหลด")); list.append(empty);
+      }
+    }
+  }
+  visible.forEach((job, i) => {
+    const row = list.children[i], r = job.request;
+    const title = row.querySelector(".job-title");
+    title.title = job.title;
+    title.textContent = job.title === r.url ? (job.files?.length ? job.files[0].split(/[\\/]/).pop() : `รายการที่ ${data.jobs.findIndex(j => j.id === job.id) + 1} · ${new URL(r.url).hostname}`) : job.title;
+    row.querySelector(".job-meta").textContent = [r.mode === "vorbis" ? "OGG" : r.mode.toUpperCase(), r.mode === "thumbnail" ? "ภาพปก" : r.quality === "best" ? "ดีที่สุด" : r.quality + "p", r.start || r.end ? `${r.start || "0"}–${r.end || "จบ"}` : "", r.language || r.track, r.thumbnail ? "+ JPG" : ""].filter(Boolean).join(" · ");
+    row.querySelector(".job-status").textContent = job.state === "running" ? `${stateNames[job.state]} · ${Math.round(job.progress)}% · ${bytes(job.speed)}${Number.isFinite(job.eta) ? " · เหลือ " + duration(job.eta) : ""}` : stateNames[job.state] + (job.error ? " · " + friendlyError(job.error) : "");
+    row.querySelector(".job-track").setAttribute("aria-valuenow", String(job.progress));
+    row.querySelector(".job-fill").style.transform = `scaleX(${job.progress / 100})`;
+    if (row.dataset.state !== job.state) {
+      row.dataset.state = job.state;
+      const actions = row.querySelector(".job-actions"); actions.replaceChildren();
+      const detail = element("button", "job-action", "รายละเอียด"); detail.addEventListener("click", () => { const current = queue.jobs.find(j => j.id === job.id); if (current) jobDetail(current); $("job-details").showModal(); }); actions.append(detail);
+      if (job.state === "queued") actions.append(jobButton("ขึ้น ↑", "up", job.id), jobButton("ลง ↓", "down", job.id), jobButton("ยกเลิก", "cancel", job.id));
+      else if (["running", "processing"].includes(job.state)) actions.append(jobButton("ยกเลิก", "cancel", job.id));
+      else if (["error", "cancelled"].includes(job.state)) actions.append(jobButton("ลองใหม่", "retry", job.id), jobButton("นำออก", "remove", job.id));
+      else if (job.state === "success") { const open = element("button", "job-action", "ดูไฟล์"); open.addEventListener("click", () => backend?.revealFile(job.files[0])); actions.append(open, jobButton("นำออก", "remove", job.id)); }
+    }
+  });
+  if (selectedJob) { const job = data.jobs.find(j => j.id === selectedJob); if (job) jobDetail(job); else selectedJob = ""; }
+}
+function selectionChanged() {
+  const checks = [...$("collection-list").querySelectorAll('input[type="checkbox"]')];
+  const count = checks.filter(c => c.checked).length;
+  setText("selection-count", `เลือก ${count} / ${checks.length} คลิป`);
+  $("collection-add").disabled = !count || !available || busy;
+  $("collection-all").checked = count > 0 && count === checks.length;
+  $("collection-all").indeterminate = count > 0 && count < checks.length;
+}
+function readCollection() {
+  if (!backend || busy || !collectionSource) return;
+  setText("collection-info", "กำลังอ่านรายการ…");
+  backend.start(JSON.stringify({ action: "collection", url: collectionSource, limit: Number($("collection-limit").value), channel_tab: $("channel-tab").value }));
+}
+function renderCollection(info, limit) {
+  const previous = new Set([...$("collection-list").querySelectorAll("input:checked")].map(c => c.dataset.url));
+  collectionEntries = info.entries || [];
+  $("collection-list").replaceChildren();
+  setText("collection-heading", info.title);
+  setText("collection-info", `พบ ${collectionEntries.length} คลิปที่เปิดอ่านได้ จาก ${limit} รายการแรก · เปลี่ยนจำนวนแล้วอ่านใหม่เพื่อดูเพิ่ม`);
+  collectionEntries.forEach((entry, index) => {
+    const label = element("label", "collection-entry");
+    const check = element("input"); check.type = "checkbox"; check.dataset.url = entry.url; check.dataset.index = String(index); check.checked = previous.has(entry.url); check.addEventListener("change", selectionChanged);
+    label.append(check, element("span", "", entry.title), element("small", "", entry.duration ? duration(entry.duration) : "")); $("collection-list").append(label);
+  });
+  if (!collectionEntries.length) $("collection-list").append(element("p", "empty-history", "ไม่พบคลิปที่เปิดอ่านได้ในรายการนี้"));
+  selectionChanged();
+}
+function friendlyError(message) {
+  if (/sign in|not a bot|cookies/i.test(message)) return "ต้นทางขอให้ยืนยันการเข้าถึง ดูรายละเอียดหรือลองคลิปสาธารณะอื่น";
+  if (/requested format.*not available/i.test(message)) return "ไม่มีรูปแบบ / แทร็ก / ภาษาเสียงที่เลือกในคลิปนี้";
+  if (/unsupported url/i.test(message)) return "ลิงก์นี้ยังไม่รองรับ ลองลิงก์หน้าคลิปโดยตรง";
+  return String(message || "").slice(0, 500);
+}
+function receive(raw) {
+  const { kind: event, data } = JSON.parse(raw);
+  if (event === "init") {
+    available = Boolean(data.tools["yt-dlp"]); renderFolder(data.folder); lock(false);
+    const missing = Object.entries(data.tools).filter(([, exists]) => !exists).map(([name]) => name);
+    setText("tools-status", missing.length ? `ขาดเครื่องมือ: ${missing.join(", ")}` : "เครื่องมือพร้อมใช้งาน");
+    if (missing.length) notice("เปิด Setup.ps1 เพื่อติดตั้งเครื่องมือที่ขาด");
+  } else if (event === "previewOpened") {
+    document.body.dataset.player = "true"; $("inline-player").hidden = false;
+    setText("preview-status", "กำลังเปิดเครื่องเล่น…"); syncPlayerLayout();
+  } else if (event === "previewClosed") {
+    delete document.body.dataset.player; $("inline-player").hidden = true; playerExpanded(false); $("play-preview").focus();
+  } else if (event === "previewExpanded") playerExpanded(data);
+  else if (event === "previewStatus") {
+    setText("preview-status", data.text); $("preview-status").title = data.text; $("preview-status").dataset.error = String(data.error);
+  } else if (event === "queue") renderQueue(data);
+  else if (event === "enqueued") {
+    const resuming = resumeAfterEnqueue;
+    if (resuming) { resumeAfterEnqueue = false; control("resume"); }
+    notice(resuming && !data.count ? "เริ่มดาวน์โหลดรายการที่รอแล้ว" : `เพิ่ม ${data.count} รายการแล้ว${data.duplicates ? ` · ข้าม ${data.duplicates} รายการที่ซ้ำ` : ""}${resuming ? " · เริ่มดาวน์โหลดแล้ว" : queue.paused ? " · กดดาวน์โหลดต่อเพื่อเริ่ม" : ""}`, "info");
+    if ((data.count || data.duplicates) && matchMedia("(max-width: 67.999rem)").matches) switchPane("activity");
+  }
+  else if (event === "folder") renderFolder(data);
+  else if (event === "clipboard") { $("url").value = data.trim(); $("url").dispatchEvent(new Event("input")); $("url").focus(); }
+  else if (event === "started") { action = data.action; selectedJob = ""; logLines = []; lock(true); badge(labels[action], "busy"); setText("status-title", labels[action]); log(labels[action]); }
+  else if (event === "log") log(data);
+  else if (event === "cancelling") { $("cancel").disabled = true; setText("status-title", "กำลังหยุดอ่านข้อมูล"); }
+  else if (event === "notice") { resumeAfterEnqueue = false; notice(data); }
+  else if (event === "job-result" && data.state === "error") notice(friendlyError(data.message));
+  else if (event === "result") {
+    lock(false); renderQueue(queue);
+    if (data.state === "success") {
+      if (data.action === "analyze" && data.url === $("url").value.trim()) { metadataUrl = data.url; renderMetadata(data.metadata); }
+      if (data.action === "collection") renderCollection(data.metadata, data.limit);
+      if (data.action === "update") notice("ตรวจสอบและอัปเดตตัวดาวน์โหลดแล้ว", "info");
+    } else if (data.state === "error") { notice(friendlyError(data.message)); log(data.message); if (data.action === "collection") setText("collection-info", friendlyError(data.message)); }
+    else { notice("หยุดอ่านข้อมูลแล้ว", "info"); if (action === "collection") setText("collection-info", "หยุดอ่านรายการแล้ว กดอ่านรายการเพื่อลองใหม่"); }
+  }
+}
+$("source-form").addEventListener("submit", event => { event.preventDefault(); start("analyze"); });
+$("download").addEventListener("click", () => start("download"));
+$("update").addEventListener("click", () => start("update"));
+$("cancel").addEventListener("click", () => backend?.cancel());
+$("choose-folder").addEventListener("click", () => backend?.chooseFolder());
+$("open-folder").addEventListener("click", () => backend?.openFolder());
+$("paste").addEventListener("click", () => backend?.paste());
+$("url").addEventListener("input", () => { if ($("url").getAttribute("aria-invalid") === "true") urls(); if (metadataUrl !== $("url").value.trim()) { if (document.body.dataset.player) backend?.stopPreview(); $("preview").dataset.loaded = "false"; metadataTitle = ""; metadataDuration = 0; renderTimeChoices(); rangeStatus(); setText("video-title", "คลิปของคุณจะแสดงที่นี่"); setText("video-meta", "วางลิงก์ด้านบน แล้วกดดูชื่อคลิป"); $("thumbnail").hidden = true; $("thumbnail").removeAttribute("src"); $("thumbnail-placeholder").hidden = false; if ($("audio-track").value.startsWith("track:")) $("audio-track").value = ""; } });
+for (const radio of document.querySelectorAll('[name="mode"]')) radio.addEventListener("change", formatChanged);
+  $("file-format").addEventListener("change", () => { qualityHelp(); advancedStatus(); });
+$("advanced-open").addEventListener("click", () => $("advanced-dialog").showModal());
+$("advanced-close").addEventListener("click", () => $("advanced-dialog").close());
+function advancedStatus() {
+  const settings = options();
+  const count = Number(settings.mode !== formats[kind()][0]) + Number(kind() === "video" && settings.quality !== "best") + Number(Boolean(settings.start || settings.end)) + Number(Boolean(settings.language || settings.track)) + Number(settings.thumbnail);
+  $("advanced-count").hidden = !count;
+  setText("advanced-count", `${count} ตัวเลือก`);
+}
+$("advanced-dialog").addEventListener("close", advancedStatus);
+$("log-open").addEventListener("click", () => $("job-details").showModal());
+$("log-close").addEventListener("click", () => $("job-details").close());
+$("queue-manage-open").addEventListener("click", () => $("queue-manage").showModal());
+$("queue-manage-close").addEventListener("click", () => $("queue-manage").close());
+$("paused-download-close").addEventListener("click", () => $("paused-download").close());
+$("paused-download").addEventListener("close", () => { pausedEntries = null; });
+for (const [id, resume] of [["paused-download-start", true], ["paused-download-add", false]]) $(id).addEventListener("click", () => {
+  if (!pausedEntries) return;
+  if (addJobs(pausedEntries, resume)) $("paused-download").close();
+});
+function switchPane(pane) {
+  document.body.dataset.pane = pane;
+  $("view-controls").setAttribute("aria-selected", String(pane === "controls"));
+  $("view-activity").setAttribute("aria-selected", String(pane === "activity"));
+}
+$("view-controls").addEventListener("click", () => switchPane("controls"));
+$("view-activity").addEventListener("click", () => switchPane("activity"));
+for (const id of ["view-controls", "view-activity"]) $(id).addEventListener("keydown", event => {
+  if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+    event.preventDefault();
+    const pane = event.key === "Home" ? "controls" : event.key === "End" ? "activity" : document.body.dataset.pane === "activity" ? "controls" : "activity";
+    switchPane(pane); $(pane === "activity" ? "view-activity" : "view-controls").focus();
+  }
+});
+switchPane("controls");
+$("queue-pause").addEventListener("click", () => control(queue.paused ? "resume" : "pause"));
+$("stop-all").addEventListener("click", () => control("stop-all"));
+$("retry-all").addEventListener("click", () => control("retry-all"));
+$("clear-queue").addEventListener("click", () => control("clear"));
+$("concurrency").addEventListener("change", () => control("concurrency", "", Number($("concurrency").value)));
+$("queue-filter").addEventListener("change", () => renderQueue(queue));
+$("browse").addEventListener("click", () => {
+  const values = urls(true); if (!values) return;
+  if (collectionSource !== values[0]) { collectionEntries = []; $("collection-list").replaceChildren(); setText("collection-heading", "เลือกคลิปจาก Playlist / ช่อง"); selectionChanged(); }
+  collectionSource = values[0]; $("collection").showModal(); readCollection();
+});
+$("collection-close").addEventListener("click", () => $("collection").close());
+$("collection-read").addEventListener("click", readCollection);
+$("collection-all").addEventListener("change", () => { for (const check of $("collection-list").querySelectorAll("input")) check.checked = $("collection-all").checked; selectionChanged(); });
+$("collection-add").addEventListener("click", () => { const entries = [...$("collection-list").querySelectorAll("input:checked")].map(check => collectionEntries[Number(check.dataset.index)]); if (!entries.length) return; if (options().track) { setText("collection-info", "เลือกภาษาเสียงหรือเสียงอัตโนมัติแทนแทร็กเฉพาะ ก่อนเพิ่มคลิปจากรายการ"); return; } $("collection").close(); requestDownload(entries); });
+const commands = [["วางลิงก์", () => backend?.paste()], ["อ่านข้อมูลคลิป", () => start("analyze")], ["เพิ่มเข้าคิว", () => start("download")], ["เปิดโฟลเดอร์", () => backend?.openFolder()], ["เปลี่ยนโฟลเดอร์", () => backend?.chooseFolder()], ["พัก / ทำต่อคิว", () => control(queue.paused ? "resume" : "pause")], ["อัปเดตตัวดาวน์โหลด", () => start("update")]];
+let commandIndex = 0;
+function selectCommand(index) { const buttons = [...$("command-list").children]; commandIndex = buttons.length ? (index + buttons.length) % buttons.length : 0; buttons.forEach((b, i) => b.classList.toggle("selected", i === commandIndex)); }
+function renderCommands() { $("command-list").replaceChildren(); for (const [name, callback] of commands.filter(([name]) => name.includes($("command-search").value))) { const b = element("button", "command", name); b.addEventListener("click", () => { $("commands").close(); callback(); }); $("command-list").append(b); } selectCommand(0); }
+function openCommands() { $("command-search").value = ""; renderCommands(); $("commands").showModal(); $("command-search").focus(); }
+$("command-open").addEventListener("click", openCommands);
+$("command-close").addEventListener("click", () => $("commands").close());
+$("command-search").addEventListener("input", renderCommands);
+$("commands").addEventListener("keydown", event => { if (["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) { event.preventDefault(); if (event.key === "Enter") $("command-list").children[commandIndex]?.click(); else selectCommand(commandIndex + (event.key === "ArrowDown" ? 1 : -1)); } });
+document.addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if ($("commands").open) $("commands").close(); else if (!$("collection").open) openCommands(); } });
+for (const [unit, count] of [["hours", 168], ["minutes", 60], ["seconds", 60]]) {
+  const select = $(`time-${unit}`);
+  select.replaceChildren(...Array.from({ length: count }, (_, value) => { const option = element("option", "", String(value).padStart(2, "0")); option.value = String(value); return option; }));
+}
+for (const prefix of ["start", "end"]) $(`range-${prefix}`).addEventListener("change", () => {
+  const value = $(`range-${prefix}`).value;
+  if (value === "custom") { renderTimeChoices(); openTimePicker(prefix); return; }
+  timeSelections[prefix] = value === "full" ? null : Number(value);
+  rangeStatus(); advancedStatus();
+});
+$("time-close").addEventListener("click", () => $("time-dialog").close());
+$("time-apply").addEventListener("click", () => {
+  const value = Number($("time-hours").value) * 3600 + Number($("time-minutes").value) * 60 + Number($("time-seconds").value);
+  setTime(editingTime, value); rangeStatus(); advancedStatus(); $("time-dialog").close();
+});
+renderTimeChoices();
+formatChanged();
+renderQueue(queue);
+if (typeof qt !== "undefined" && typeof QWebChannel !== "undefined") new QWebChannel(qt.webChannelTransport, channel => { backend = channel.objects.backend; backend.message.connect(receive); backend.initialize(); });
+else { setText("folder", "เปิด YT-DW.exe เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "update", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }

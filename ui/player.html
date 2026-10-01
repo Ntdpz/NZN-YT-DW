@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>YT-DW Video Player</title>
+<style>__TOKENS__ html,body{margin:0;height:100%;overflow:clip;background:var(--color-graphite)}#player{display:block;width:100%;height:100%;border:0}</style>
+</head><body><div id="player"></div><script>
+window.playerReport = {};
+window.player = null;
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    width: '100%', height: '100%', videoId: __VIDEO_ID__,
+    playerVars: {origin: __ORIGIN__, playsinline: 1},
+    events: {
+      onReady: () => {playerReport.ready = true;},
+      onStateChange: e => {playerReport.state = e.data;},
+      onError: e => {playerReport.error = e.data;},
+      onAutoplayBlocked: () => {playerReport.autoplayBlocked = true;}
+    }
+  });
+}
+setTimeout(() => {if (!playerReport.ready) playerReport.timeout = true;}, 15000);
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>
