@@ -3,6 +3,18 @@
 Keep Thai UI text readable and retain keyboard accessibility, the inline player,
 download formats, queue recovery and Windows Downloads default.
 
+## Security is a product requirement
+
+Read `SECURITY.md` before changing networking, preview playback, bridge slots,
+subprocesses, file handling, dependencies or update/build behavior. Review the
+affected trust boundary alongside performance and maintenance. Keep remote pages
+away from the privileged WebChannel, retain Chromium sandbox/TLS checks, validate
+inputs at the backend and pass subprocess argument lists without a shell. Do not
+execute downloaded files or add credential/cookie access or telemetry silently.
+Record which security checks were actually performed and which remain planned.
+Explain that local conversion still requires source/CDN access for downloads and
+YouTube access for inline playback; do not promise offline or anonymous operation.
+
 ## Required architecture hook
 
 When updating or adding functionality, review and update the affected Archify

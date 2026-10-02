@@ -4,6 +4,12 @@
 ออกจากกัน รูปแบบ build ทั้งสามใช้ `scripts/build/application.spec` ร่วมกัน
 เพื่อลดโอกาสที่ฟีเจอร์หรือไฟล์ runtime จะแตกต่างกัน
 
+Security เป็นงานหลักควบคู่กับ maintain และ optimize:
+อ่าน [Security policy และงานที่ต้องตรวจต่อ](../../SECURITY.md) ก่อนแก้ networking,
+player, bridge, subprocess, path หรือ dependencies. ให้คงการแยกสิทธิ์และตรวจ
+input แม้มีต้นทุนด้านขนาด/ความเร็ว. วัด RAM/CPU/เวลาเปิดโปรแกรมบนเครื่องหลาย
+สเปกต่อไป; ระหว่างนี้ห้ามอ้างผลทดสอบบนเครื่องเดียวว่าใช้ได้ดีทุกสเปก.
+
 ```text
 YT-DW/
 ├── src/yt_dw/          app.py, resources.py, core/, services/, desktop/
