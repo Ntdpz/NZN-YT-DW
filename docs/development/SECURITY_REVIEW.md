@@ -1,7 +1,7 @@
 # Security code review · 2026-10-02
 
 ตรวจ source revision `0687e7bde56ccd86bd61f518fadb360b1642ed3b` และ
-yt-dlp bundled version `2026.08.19`. ผลด้านล่างยังไม่ได้แพตช์ runtime.
+yt-dlp bundled version `2026.08.19`. ผลด้านล่างเป็นการตรวจเดิมก่อนแพตช์ runtime. ดูสถานะติดตามด้านท้ายสำหรับ working tree macOS preparation.
 ตรวจ Qt/UI, WebChannel, input, subprocess, files, dependency bootstrap,
 packaging และ updater พร้อมการทดสอบเฉพาะจุด. ไม่ใช่ penetration test เต็มรูปแบบ,
 การตรวจช่องโหว่ของทุก dependency หรือการรับรองว่าปลอดภัยทั้งหมด.
@@ -107,3 +107,22 @@ DNS/redirect/media/thumbnail ทุกชั้น. หากต้องใช�
 หลักฐานการทดสอบสรุปอยู่ใน [security-audit.json](security-audit.json).
 raw logs อยู่ใน `build/security-audit` และไม่ใช้ข้อมูลส่วนตัวจริงในการ probe.
 ควรทำแพตช์ S1/S2 ก่อน แล้วออกแบบ network policy ของ S3 พร้อมทดสอบฟีเจอร์เดิม.
+
+## ติดตามแพตช์ macOS preparation · 2026-10-02
+
+ยืนยัน findings จากโค้ด HEAD `2c52503` ก่อนแก้ ไม่อาศัยรายงานเดิมอย่างเดียว.
+
+| ประเด็น | การเปลี่ยนแปลง | หลักฐานและงานที่เหลือ |
+| --- | --- | --- |
+| S1 plugin | ทุก analyze/collection/download ใช้ shared `--no-plugin-dirs`; updater ใหม่ไม่ execute yt-dlp | benign real plugin positive control vs production ผ่านบน Windows; ไม่อ้างว่าทดสอบ Mac |
+| S2 checksum ขาด | เลิก `-U`; Windows official HTTPS metadata + exact required SHA256, same-directory staging, unique backup, atomic replace; Mac update ทั้งแอป | missing/mismatch/cancel/interrupted replace tests ผ่าน; ไม่ได้ self-update/download-install executable จริง; publisher signature/transaction crash recovery ยังต้องตรวจ |
+| S3 internal network | backend ปฏิเสธ private/literal/control chars; HTTP(S) proxy resolve ทุก connection และ connect checked IP; browser request interceptor ตรวจ thumbnail/redirect | real yt-dlp redirect fixture ไป loopback ไม่ถึง private endpoint, mixed DNS และ pinned-connect tests ผ่าน. **แก้บางส่วน ยังไม่ปิด finding**: WebEngine DNS rebinding/non-HTTP tool protocols ยังต้องทำต่อ |
+| helpers/process | absolute Windows Explorer/taskkill; Mac `/usr/bin/open -R`, kill process group including FFmpeg | Windows process/queue cancellation ผ่าน; Mac OS tests ยังไม่ได้รัน |
+| player profile | UI และ player คนละ off-the-record profile; deny permissions/downloads; player ไม่มี bridge | Windows live inline player/isolation/seek/pause/expand ผ่าน; Mac Hardened Runtime/JIT/playback รอตรวจ |
+
+Network proxy ไม่ถอด TLS, ไม่ปิด sandbox/TLS และไม่มีการอ่าน cookie ของ browser.
+ไม่มี production env/CLI switch เปิด LAN; test processes inject loopback policy
+อย่างชัดเจนเฉพาะ fixtures. Source/tool hash ไม่รับรองว่า dependency ไม่มีช่องโหว่.
+ข้อมูล evidence ใหม่เก็บใน `build/test-results/security-regression.json` และ
+[MACOS_PREPARATION_RESULTS.md](MACOS_PREPARATION_RESULTS.md). Historical
+security-audit.json ยังเป็นหลักฐานของ source เดิม ไม่ถูกเขียนทับให้เป็นผลแพตช์.

@@ -66,3 +66,7 @@ FFmpeg/ffprobe ใช้ DLL ร่วมกัน ลดส่วนซ้ำ. 
 สคริปต์ตรวจขอบเขต path และ checksum ของไฟล์ผู้ใช้ก่อน/หลัง; เก็บสำรองข้อมูล
 และ release ก่อนหน้าไว้. ใน single EXE เก็บ FFmpeg DLL หนึ่งชุดใน tools/
 ตัดสำเนาที่ dependency scanner เพิ่มซ้ำไว้ที่ archive root.
+
+## macOS Apple Silicon
+
+ใช้ source และ packaging spec ร่วมกับ Windows. อ่าน [MACOS.md](MACOS.md) สำหรับสถานะจริง, dependency lock, Mac runner, build/test/sign/notarize และข้อจำกัดที่ยังไม่ได้ตรวจ.

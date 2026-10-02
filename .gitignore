@@ -20,3 +20,9 @@ vendor/tools/*.dll
 !scripts/build/application.spec
 
 *.egg-info/
+vendor/macos/
+*.dmg
+*.p12
+*.pfx
+*.keychain-db
+*.mobileprovision

@@ -42,7 +42,7 @@ class DownloadPathTests(unittest.TestCase):
             state = root / "data" / "settings.json"
             state.write_text(json.dumps({"folder": legacy, "jobs": [job]}), encoding="utf-8")
             parent = QObject()
-            with patch("yt_dw.desktop.bridge.ROOT", root):
+            with patch("yt_dw.desktop.bridge.ROOT", root), patch("yt_dw.desktop.bridge.DATA", root / "data"):
                 bridge = Bridge(parent, None)
                 self.assertEqual(bridge.folder, str(Path(self.downloads)))
                 self.assertEqual(bridge.queue.jobs[0]["request"]["folder"], legacy)

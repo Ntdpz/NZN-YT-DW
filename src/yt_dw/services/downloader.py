@@ -9,24 +9,33 @@ import sys
 import threading
 import math
 import re
+from contextlib import nullcontext
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
-from yt_dw.resources import ROOT, RESOURCE, VENDOR_TOOLS
-FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+from yt_dw.resources import ROOT, RESOURCE, VENDOR_TOOLS, DATA, FROZEN
+from yt_dw.services.platform import FLAGS, process_options, terminate_tree
+from yt_dw.services import network
 
 
 def find_tool(name: str) -> str:
     filename = name + (".exe" if os.name == "nt" else "")
     # One-file releases extract their bundled tools alongside the UI resources.
-    for directory in (ROOT / "tools", RESOURCE / "tools", VENDOR_TOOLS):
+    directories = (RESOURCE / "tools",) if sys.platform == "darwin" and FROZEN else (ROOT / "tools", RESOURCE / "tools", VENDOR_TOOLS)
+    for directory in directories:
+        if name == "yt-dlp" and sys.platform == "darwin":
+            unpackaged = directory / "yt-dlp-bundle" / "yt-dlp_macos"
+            if unpackaged.is_file():
+                return str(unpackaged)
         local = directory / filename
         if local.is_file():
             return str(local)
-    return shutil.which(name) or ""
+    return "" if FROZEN else (shutil.which(name) or "")
 
 
 def updatable_tool(name: str) -> str:
+    if sys.platform == "darwin":
+        raise ValueError("รุ่น Mac อัปเดตทั้งแอป กรุณาดาวน์โหลดรุ่นใหม่")
     executable = Path(find_tool(name))
     if RESOURCE != ROOT and executable.parent == RESOURCE / "tools":
         # Keep updates made by the one-file app after its temporary bundle is removed.
@@ -38,6 +47,8 @@ def updatable_tool(name: str) -> str:
 
 
 def validate_url(value: str) -> str:
+    if not isinstance(value, str) or any(ord(c) < 32 or ord(c) == 127 for c in value):
+        raise ValueError("ลิงก์มีอักขระที่ไม่อนุญาต")
     value = value.strip()
     if not value or len(value) > 8192 or any(c.isspace() for c in value):
         raise ValueError("วางลิงก์วิดีโอหนึ่งลิงก์ โดยไม่มีช่องว่าง")
@@ -49,14 +60,15 @@ def validate_url(value: str) -> str:
         valid = False
     if not valid:
         raise ValueError("ลิงก์ไม่ถูกต้อง ใช้ลิงก์ที่เริ่มด้วย https:// หรือ http://")
+    network.PUBLIC_POLICY.check_host(parsed.hostname)
     return value
 
 
 def base_command() -> list[str]:
     executable = find_tool("yt-dlp")
     if not executable:
-        raise ValueError("ไม่พบ yt-dlp เปิด Setup.ps1 เพื่อติดตั้งเครื่องมือ")
-    args = [executable, "--ignore-config", "--no-playlist", "--encoding", "utf-8",
+        raise ValueError("ไม่พบ yt-dlp กรุณาติดตั้ง YT-DW รุ่นที่รวมเครื่องมือครบ")
+    args = [executable, "--ignore-config", "--no-plugin-dirs", "--no-playlist", "--encoding", "utf-8",
             "--no-colors", "--socket-timeout", "20", "--retries", "3"]
     deno = find_tool("deno")
     if deno:
@@ -178,7 +190,7 @@ def download_command(url: str, folder: str, mode: str, quality: str,
         "--match-filters", "!is_live", "-P", str(target),
         "-o", "%(title).100B [%(id)s]" + suffix + ".%(ext)s"]
     if job_id:
-        args += ["-P", "temp:" + str(ROOT / "data" / "work" / job_id)]
+        args += ["-P", "temp:" + str(DATA / "work" / job_id)]
     if thumbnail or mode == "thumbnail":
         args += ["--write-thumbnail", "--convert-thumbnails", "jpg"]
     if first is not None or last is not None:
@@ -222,7 +234,11 @@ def compact_metadata(info: dict) -> dict:
         raise ValueError("คลิปนี้กำลังไลฟ์ รอให้ไลฟ์จบแล้วใช้ลิงก์อีกครั้ง")
     thumbnails = info.get("thumbnails") or []
     thumbnail = info.get("thumbnail") or (thumbnails[-1].get("url", "") if thumbnails else "")
-    if not str(thumbnail).startswith("https://"):
+    try:
+        if not str(thumbnail).startswith("https://"):
+            raise ValueError("HTTPS required")
+        validate_url(thumbnail)
+    except ValueError:
         thumbnail = ""
     heights = sorted({int(f["height"]) for f in info.get("formats", []) if f.get("height") and f.get("vcodec") != "none"}, reverse=True)
     languages = sorted({str(f["language"]) for f in info.get("formats", []) if f.get("language") and f.get("acodec") != "none"})
@@ -245,22 +261,31 @@ class ProcessRunner:
         with self.lock:
             proc = self.process
             if proc is not None and proc.poll() is None:
-                if os.name == "nt":
-                    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
-                                   capture_output=True, creationflags=FLAGS)
-                else:
-                    proc.terminate()
+                terminate_tree(proc)
 
     def run(self, args: list[str], callback) -> int:
+        with self.lock:
+            if self.cancelled.is_set():
+                return -1
+        is_download = Path(args[0]).name in ("yt-dlp", "yt-dlp.exe", "yt-dlp_macos")
+        with network.EgressProxy() if is_download else nullcontext() as proxy:
+            return self._run(args, callback, proxy)
+
+    def _run(self, args, callback, proxy):
         with self.lock:
             if self.cancelled.is_set():
                 return -1
             env = os.environ.copy()
             env["PYTHONIOENCODING"] = "utf-8"
             env["PATH"] = str(ROOT / "tools") + os.pathsep + env.get("PATH", "")
+            if proxy:
+                args = [args[0], "--proxy", proxy.url, *args[1:]]
+                for key in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"):
+                    env[key] = proxy.url
+                env["NO_PROXY"] = env["no_proxy"] = ""
             proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8", errors="replace",
-                                    creationflags=FLAGS, env=env)
+                                    env=env, **process_options())
             self.process = proc
         try:
             for line in proc.stdout:

@@ -1,9 +1,14 @@
 """Shared collection policy for portable and single-file Windows builds."""
 from pathlib import Path
 import os
+import sys
 root = Path(SPECPATH).parents[1]
+macos = sys.platform == 'darwin'
 single = os.environ.get('YT_DW_ONEFILE') == '1'
 datas = [(str(root/'assets/ui'), 'ui'), (str(root/'assets/tokens.css'), '.')]
+if macos:
+    datas += [(str(root/'vendor/macos/arm64/tools'), 'tools'),
+              (str(root/'THIRD_PARTY.md'), '.'), (str(root/'vendor/macos-dependencies.json'), '.')]
 if single:
     datas += [(str(root/'dist/YT-DW/tools'), 'tools'), (str(root/'THIRD_PARTY.md'), '.')]
 a = Analysis([str(root/'run.py')], pathex=[str(root/'src')], binaries=[], datas=datas,
@@ -26,11 +31,19 @@ if single:
 pyz = PYZ(a.pure)
 kwargs = dict(name='YT-DW', debug=False, bootloader_ignore_signals=False,
               strip=False, upx=False, console=False,
-              icon=str(root/'assets/ui/app.ico'),
-              manifest=str(root/'scripts/build/app.manifest'),
-              version=str(root/'scripts/build/version-info.txt'))
+              icon=str(root/'build/macos-icon.icns' if macos else root/'assets/ui/app.ico'))
+if macos:
+    kwargs['target_arch'] = 'arm64'
+else:
+    kwargs.update(manifest=str(root/'scripts/build/app.manifest'), version=str(root/'scripts/build/version-info.txt'))
 if single:
     exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], **kwargs)
 else:
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, **kwargs)
     coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='YT-DW')
+    if macos:
+        app = BUNDLE(coll, name='YT-DW.app', icon=str(root/'build/macos-icon.icns'),
+                     bundle_identifier='com.upskill.yt-dw',
+                     info_plist={'CFBundleShortVersionString': '3.2.0', 'CFBundleVersion': '3.2.0',
+                                 'LSMinimumSystemVersion': '13.0', 'NSHighResolutionCapable': True,
+                                 'NSHumanReadableCopyright': 'YT-DW and bundled third-party licenses'})

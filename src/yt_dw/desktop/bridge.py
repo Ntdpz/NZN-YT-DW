@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -14,6 +15,9 @@ from yt_dw.services.downloader import ROOT, download_command, find_tool, validat
 from yt_dw.core.queue import QueueState, ACTIVE, TERMINAL
 from yt_dw.desktop.player import youtube_video_id
 from yt_dw.services.download_paths import resolve_download_folder
+from yt_dw.resources import DATA
+from yt_dw.services.platform import reveal_command
+from yt_dw.services.updater import RELEASES
 
 
 class Bridge(QObject):
@@ -25,7 +29,7 @@ class Bridge(QObject):
         self.worker = None  # Metadata / collection / updater, independent of downloads.
         self.workers = {}
         self.shutting_down = False
-        self.state_path = ROOT / "data" / "settings.json"
+        self.state_path = DATA / "settings.json"
         try:
             self.settings = json.loads(self.state_path.read_text(encoding="utf-8"))
             if not isinstance(self.settings, dict):
@@ -74,6 +78,7 @@ class Bridge(QObject):
     @Slot()
     def initialize(self):
         self.emit("init", {"folder": self.folder, "history": self.settings.get("history", [])[:100],
+                          "platform": sys.platform,
                           "tools": {name: bool(find_tool(name)) for name in ("yt-dlp", "ffmpeg", "ffprobe", "deno")}})
         self.emit("queue", self.queue.snapshot())
 
@@ -122,6 +127,11 @@ class Bridge(QObject):
             if action not in ("analyze", "collection", "update"):
                 raise ValueError("คำสั่งไม่ถูกต้อง")
             if action == "update":
+                if sys.platform == "darwin":
+                    if not QDesktopServices.openUrl(QUrl(RELEASES)):
+                        raise ValueError("เปิดหน้าดาวน์โหลดไม่สำเร็จ")
+                    self.emit("notice", "ดาวน์โหลดรุ่นใหม่แล้วแทนที่ YT-DW ใน Applications · คิวและไฟล์ยังอยู่")
+                    return
                 if self.workers:
                     raise ValueError("พักคิวและรอให้งานที่กำลังดาวน์โหลดจบก่อนอัปเดต")
                 request = {}
@@ -336,7 +346,11 @@ class Bridge(QObject):
         if not path.is_file():
             self.emit("notice", "ไม่พบไฟล์นี้ อาจถูกย้ายหรือลบไปแล้ว")
             return
-        if os.name == "nt":
-            subprocess.Popen(["explorer.exe", "/select,", str(path)])
-        else:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+        try:
+            command = reveal_command(path)
+            if command:
+                subprocess.Popen(command)
+            else:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+        except OSError as exc:
+            self.emit("notice", str(exc))

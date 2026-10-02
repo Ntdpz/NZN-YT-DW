@@ -14,7 +14,7 @@
       "id": "desktop",
       "type": "frontend",
       "label": "หน้าจอ YT-DW",
-      "sublabel": "Qt + HTML / CSS / JS",
+      "sublabel": "Windows / macOS · Qt + HTML",
       "pos": [
         40,
         135
@@ -70,7 +70,7 @@
       "id": "runner",
       "type": "backend",
       "label": "ProcessRunner",
-      "sublabel": "subprocess + ยกเลิก",
+      "sublabel": "OS process group + proxy",
       "pos": [
         910,
         250
@@ -84,7 +84,7 @@
       "id": "extractor",
       "type": "external",
       "label": "yt-dlp",
-      "sublabel": "อ่านลิงก์และดาวน์โหลด",
+      "sublabel": "อ่านลิงก์ · ปิด plugin",
       "pos": [
         620,
         250
@@ -112,7 +112,7 @@
       "id": "downloads",
       "type": "database",
       "label": "ไฟล์ที่ดาวน์โหลด",
-      "sublabel": "Downloads ของ Windows",
+      "sublabel": "Downloads ของระบบ",
       "pos": [
         40,
         250
@@ -126,7 +126,7 @@
       "id": "settings",
       "type": "database",
       "label": "ข้อมูลคิวและตัวเลือก",
-      "sublabel": "data/settings.json",
+      "sublabel": "Mac: App Support · Win: data",
       "pos": [
         620,
         20
@@ -140,7 +140,7 @@
       "id": "player",
       "type": "frontend",
       "label": "เครื่องเล่นในโปรแกรม",
-      "sublabel": "WebEngine แยกสิทธิ์",
+      "sublabel": "profile แยก · ไม่มี bridge",
       "pos": [
         40,
         20
@@ -157,6 +157,20 @@
       "sublabel": "HTTPS + สื่อจากต้นทาง",
       "pos": [
         40,
+        365
+      ],
+      "size": [
+        225,
+        76
+      ]
+    },
+    {
+      "id": "egress",
+      "type": "security",
+      "label": "Public HTTP(S) proxy",
+      "sublabel": "ตรวจ DNS/IP ก่อนเชื่อมต่อ",
+      "pos": [
+        620,
         365
       ],
       "size": [
@@ -242,10 +256,17 @@
       ]
     },
     {
-      "id": "extractor-youtube",
+      "id": "extractor-egress",
       "from": "extractor",
+      "to": "egress",
+      "label": "HTTP(S)",
+      "labelDy": 24
+    },
+    {
+      "id": "egress-youtube",
+      "from": "egress",
       "to": "youtube",
-      "label": "HTTPS"
+      "label": "public IP เท่านั้น"
     }
   ],
   "cards": [
@@ -269,8 +290,8 @@
       "dot": "rose",
       "title": "แยกสิทธิ์",
       "items": [
-        "หน้าจอ local มี WebChannel",
-        "เครื่องเล่น YouTube ไม่มีสิทธิ์เรียก backend"
+        "Windows update: บังคับ SHA256 + backup",
+        "Mac update: ทั้งแอป · signing เป็นขั้นตอนบน Mac"
       ]
     }
   ]

@@ -5,10 +5,11 @@ import json
 import re
 
 from PySide6.QtCore import QTimer, QUrl, QRect
-from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
+from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings, QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 from yt_dw.services.downloader import RESOURCE, resource_key, validate_url
+from yt_dw.desktop.network import protect_profile
 
 APP_ID = "UpSkill.YT-DW"
 PLAYER_ORIGIN = "https://upskill.yt-dw/"
@@ -39,7 +40,10 @@ class PreviewPlayer(QWebEngineView):
     def __init__(self, parent, report_callback, fullscreen_callback):
         super().__init__(parent)
         self.report_callback = report_callback
-        self.player_page = PlayerPage(self)
+        self.profile = QWebEngineProfile(self)
+        self.interceptor = protect_profile(self.profile)
+        self.player_page = PlayerPage(self.profile, self)
+        self.player_page.permissionRequested.connect(lambda permission: permission.deny())
         self.setPage(self.player_page)
         settings = self.player_page.settings()
         settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanOpenWindows, False)

@@ -1,0 +1,60 @@
+name: macOS Apple Silicon prototype
+on:
+  workflow_dispatch:
+    inputs:
+      run_verification:
+        description: 'Run functional tests and app verification (required before release)'
+        type: boolean
+        default: false
+        required: true
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'vendor/macos-dependencies.json'
+      - '.github/workflows/macos.yml'
+      - 'requirements.txt'
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm native Apple Silicon
+        run: test "$(uname -m)" = arm64
+      - run: python -m pip install -r requirements.txt
+      - name: Build-machine prerequisites
+        run: brew install pkg-config
+      - run: python scripts/build/build_macos_tools.py
+      - name: Functional verification when requested or on pull requests
+        if: github.event_name == 'pull_request' || inputs.run_verification
+        run: |
+          python -m unittest discover -s tests/unit -v
+          python tests/integration/integration.py
+          python tests/integration/advanced_integration.py
+          python tests/integration/security_regression.py
+          python tests/integration/queue_end_to_end.py
+          python tests/ui/time_picker_check.py
+      - run: python scripts/build/build_macos.py
+      - name: Verify built app when requested or on pull requests
+        if: github.event_name == 'pull_request' || inputs.run_verification
+        run: python scripts/build/verify_macos.py dist/macos/YT-DW.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-arm64-prototype-evidence
+          path: |
+            build/macos-verification/
+            build/macos-cache/verification.json
+            vendor/macos/arm64/tools/build-receipt.json
+      # Unsigned prototype .app is not published. Developer ID credentials and
+      # notarization are supplied externally on a trusted release machine.
+      # Manual build-only runs retain checksum/architecture/license guards.
+      # No app/DMG/ZIP upload and no GitHub Release are performed by this workflow.

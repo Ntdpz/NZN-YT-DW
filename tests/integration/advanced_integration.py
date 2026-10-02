@@ -10,6 +10,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from yt_dw.services import network
+network.PUBLIC_POLICY = network.NetworkPolicy(test_loopback=True)
 from yt_dw.services.downloader import FLAGS, ProcessRunner, base_command, compact_metadata, download_command, find_tool, parse_event
 
 

@@ -13,7 +13,7 @@ DIAGRAMS = [('architecture', 'system.architecture.json', 'system.html'),
 PATTERNS = ['src/**/*.py', 'assets/ui/*.js', 'assets/ui/*.css', 'assets/ui/index.html',
             'assets/ui/player.html', 'assets/tokens.css', 'scripts/build/*',
             'scripts/dev/*.py', 'scripts/maintenance/*.py', '.githooks/pre-commit',
-            '.github/workflows/*.yml', 'pyproject.toml', 'run.py', 'Setup.ps1', 'vendor/dependencies.json']
+            '.github/workflows/*.yml', 'pyproject.toml', 'run.py', 'Setup.ps1', 'vendor/*dependencies.json']
 
 def relevant(name):
     return '__pycache__' not in name and any(fnmatch.fnmatch(name, pat) for pat in PATTERNS)

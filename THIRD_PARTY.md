@@ -10,3 +10,11 @@ This source is provided with the application for inspection and modification. Ex
 - PyInstaller: https://pyinstaller.org/ — GPL with exception for generated applications.
 
 For redistribution, retain the source and license notices and fulfill each component's applicable source-offer and redistribution requirements. This document identifies sources; it is not a substitute for the component licenses.
+
+## macOS preparation (not yet a distributed release)
+
+The macOS lock is `vendor/macos-dependencies.json`. yt-dlp 2026.08.19 uses the unpackaged universal macOS ZIP, including Python/OpenSSL and third-party notices, so nested native code can be signed. Deno 2.9.5 uses the official arm64 archive and its tracked MIT notice. Source checksum matching is not a license or advisory clearance.
+
+FFmpeg 8.1.3 is prepared for a local arm64 static build with GPL/version3, x264 (GPL-2.0-or-later), libvpx 1.16.0 (BSD), LAME 3.100 (LGPL), Opus 1.6.1 (BSD), Ogg 1.3.6 (BSD) and Vorbis 1.3.7 (BSD). Sources, configure flags and hashes are retained; source COPYING/LICENSE/AUTHORS notices are copied into tools/licenses. No nonfree codecs are enabled. The final configured binary license, codec capabilities and corresponding source distribution must be reviewed before release. Do not replace those requirements with a link or a source-offer claim that has not been fulfilled.
+
+The bundle must retain PySide6/Shiboken/Qt and Chromium notices, dynamic Qt libraries and the source/replacement rights required by their licenses. Signing should be reproducible by users replacing libraries; this release is outside the Mac App Store. Review Deno/V8 and yt-dlp bundled dependency notices and all source/signature obligations before publishing. No Mac license-compliance or notarization completion is claimed yet.

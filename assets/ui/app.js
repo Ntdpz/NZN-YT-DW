@@ -347,7 +347,8 @@ function receive(raw) {
     available = Boolean(data.tools["yt-dlp"]); renderFolder(data.folder); lock(false);
     const missing = Object.entries(data.tools).filter(([, exists]) => !exists).map(([name]) => name);
     setText("tools-status", missing.length ? `ขาดเครื่องมือ: ${missing.join(", ")}` : "เครื่องมือพร้อมใช้งาน");
-    if (missing.length) notice("เปิด Setup.ps1 เพื่อติดตั้งเครื่องมือที่ขาด");
+    if (missing.length) notice("กรุณาติดตั้ง YT-DW รุ่นที่รวมเครื่องมือครบ");
+    if (data.platform === "darwin") { $("command-open").title = "คำสั่งลัด ⌘K"; $("command-open").querySelector("kbd").textContent = "⌘ K"; setText("update", "ดาวน์โหลดรุ่นใหม่"); }
   } else if (event === "previewOpened") {
     document.body.dataset.player = "true"; $("inline-player").hidden = false;
     setText("preview-status", "กำลังเปิดเครื่องเล่น…"); syncPlayerLayout();
@@ -500,4 +501,7 @@ renderTimeChoices();
 formatChanged();
 renderQueue(queue);
 if (typeof qt !== "undefined" && typeof QWebChannel !== "undefined") new QWebChannel(qt.webChannelTransport, channel => { backend = channel.objects.backend; backend.message.connect(receive); backend.initialize(); });
-else { setText("folder", "เปิด YT-DW.exe เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "update", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }
+else { setText("folder", "เปิดแอป YT-DW เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "update", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }
+
+// Command key on Mac; existing Ctrl shortcuts remain available on Windows.
+document.addEventListener("keydown", event => { if (event.metaKey && event.key === "Enter" && !document.querySelector("dialog[open]")) { event.preventDefault(); start("download"); } });

@@ -10,6 +10,7 @@ import yt_dw.services.downloader as downloader
 
 
 class PackagedToolTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "Windows one-file update layout; Mac uses immutable bundles")
     def test_onefile_resources_and_persistent_update(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "app"

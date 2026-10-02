@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-02",
+  "host": "Windows",
+  "initial_head": "2c52503",
+  "initial_branch": "main",
+  "initial_worktree_clean": true,
+  "unit_tests": {
+    "passed": 34,
+    "failed": 0
+  },
+  "windows_real_integration_passed": [
+    "security_regression",
+    "integration",
+    "advanced_integration",
+    "queue_end_to_end"
+  ],
+  "windows_ui_passed": [
+    "time_picker_check",
+    "visual_check",
+    "preview_player_check"
+  ],
+  "mac_archive_macho_evidence": {
+    "yt-dlp": [
+      {
+        "arch": "x86_64",
+        "minimum": [
+          10,
+          13,
+          0
+        ]
+      },
+      {
+        "arch": "arm64",
+        "minimum": [
+          11,
+          0,
+          0
+        ]
+      }
+    ],
+    "deno": [
+      {
+        "arch": "arm64",
+        "minimum": [
+          12,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "mac_dependency_lock": {
+    "schema_version": 1,
+    "platform": "macos",
+    "architecture": "arm64",
+    "minimum_macos": "13.0",
+    "verification": "Binary archives compared to publisher GitHub release SHA256. Source hashes measured over HTTPS on 2026-10-02; source signatures and advisory review pending.",
+    "sources": {
+      "yt-dlp": {
+        "version": "2026.08.19",
+        "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp_macos.zip",
+        "sha256": "07e54b0865303c864006925913bce2604f8ee8cc6f18699bac9c309f9328a6d8",
+        "archive": "yt-dlp_macos.zip",
+        "license": "GPL-3.0-or-later"
+      },
+      "deno": {
+        "version": "2.9.5",
+        "url": "https://github.com/denoland/deno/releases/download/v2.9.5/deno-aarch64-apple-darwin.zip",
+        "sha256": "b796aadd131f6930560c1ee040cf0d6f53933fbb987464e9ff46bd7ea4830615",
+        "archive": "deno.zip",
+        "license": "MIT"
+      },
+      "ffmpeg": {
+        "version": "8.1.3",
+        "url": "https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz",
+        "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3",
+        "archive": "ffmpeg.tar.xz",
+        "license": "GPL-3.0-or-later (configured GPL/version3 build)"
+      },
+      "x264": {
+        "version": "31e19f92f00c7003fa115047ce50978bc98c3a0d",
+        "url": "https://codeload.github.com/mirror/x264/tar.gz/31e19f92f00c7003fa115047ce50978bc98c3a0d",
+        "sha256": "d053c9d86988d6bc78237ca5205865c5ddf99c98ef4cd9927eec8f6d388f6dd9",
+        "archive": "x264.tar.gz",
+        "license": "GPL-2.0-or-later"
+      },
+      "libvpx": {
+        "version": "1.16.0",
+        "url": "https://codeload.github.com/webmproject/libvpx/tar.gz/refs/tags/v1.16.0",
+        "sha256": "7a479a3c66b9f5d5542a4c6a1b7d3768a983b1e5c14c60a9396edc9b649e015c",
+        "archive": "libvpx.tar.gz",
+        "license": "BSD-3-Clause"
+      },
+      "opus": {
+        "version": "1.6.1",
+        "url": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+        "sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+        "archive": "opus.tar.gz",
+        "license": "BSD-3-Clause"
+      },
+      "ogg": {
+        "version": "1.3.6",
+        "url": "https://ftp.osuosl.org/pub/xiph/releases/ogg/libogg-1.3.6.tar.xz",
+        "sha256": "5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061",
+        "archive": "ogg.tar.xz",
+        "license": "BSD-3-Clause"
+      },
+      "vorbis": {
+        "version": "1.3.7",
+        "url": "https://ftp.osuosl.org/pub/xiph/releases/vorbis/libvorbis-1.3.7.tar.xz",
+        "sha256": "b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b",
+        "archive": "vorbis.tar.xz",
+        "license": "BSD-3-Clause"
+      },
+      "lame": {
+        "version": "3.100",
+        "url": "https://download.videolan.org/pub/pub/contrib/lame/lame-3.100.tar.gz",
+        "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e",
+        "archive": "lame.tar.gz",
+        "license": "LGPL-2.0-or-later"
+      }
+    }
+  },
+  "mac_build_executed": false,
+  "mac_runtime_tested": false,
+  "mac_signed": false,
+  "mac_notarized": false,
+  "mac_runner_verified": false,
+  "S3_fully_resolved": false,
+  "windows_full_release_verified": false,
+  "archify": {
+    "system": {
+      "diagram_type": "architecture",
+      "delivery": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.architecture.json",
+        "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.html",
+        "specification": {
+          "sha256": "56ce74afabc5b22155f3a9051697eb3e71e459a2e0bd3461e114b7172003df6c",
+          "bytes": 6325
+        },
+        "artifact": {
+          "sha256": "f9b00473720fd0926998e729041116d624a9a15c41e59d59eda234a5183cfead",
+          "bytes": 818647
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      },
+      "browser_status": "pass",
+      "visual_review": "passed",
+      "correction_rounds": 1
+    },
+    "download": {
+      "diagram_type": "workflow",
+      "delivery": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "deliver",
+        "type": "workflow",
+        "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.workflow.json",
+        "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.html",
+        "specification": {
+          "sha256": "68066fdd7c8a09e851b898fbdecca63ef35d00e5073a93d530cc3c63d447255c",
+          "bytes": 5792
+        },
+        "artifact": {
+          "sha256": "1bb9d6747319982d05ecbf4854dd0ea5537c07638f60f6eb948e35f2e23ffd70",
+          "bytes": 819131
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      },
+      "browser_status": "pass",
+      "visual_review": "passed",
+      "correction_rounds": 0
+    }
+  },
+  "updater_no_proxy_bypass_tested": true,
+  "windows_portable_only_verified": true
+}

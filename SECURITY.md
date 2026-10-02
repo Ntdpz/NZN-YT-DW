@@ -10,7 +10,7 @@ YT-DW ต้องช่วยให้ผู้ใช้ดาวน์โห�
 - การอ่านข้อมูล ดาวน์โหลด ภาพปก และพรีวิวติดต่อเว็บต้นทาง/CDN;
   การอัปเดตติดต่อผู้เผยแพร่เครื่องมือ. โปรแกรมไม่ได้ทำให้ผู้ใช้ไม่ระบุตัวตน.
 - เครื่องเล่นฝัง YouTube ใช้บริการและสคริปต์ของ YouTube แม้อยู่ในหน้าต่างโปรแกรม.
-- `data/settings.json` เก็บคิว ลิงก์ ตำแหน่งไฟล์ และประวัติในเครื่อง.
+- Windows `data/settings.json`; Mac `~/Library/Application Support/YT-DW/settings.json` เก็บคิว ลิงก์ ตำแหน่งไฟล์ และประวัติในเครื่อง.
   อย่าส่งไฟล์นี้หรือ log ทั้งชุดโดยไม่ตรวจข้อมูลส่วนตัวก่อน.
 
 ## สิ่งที่ตรวจจากโค้ดรอบนี้แล้ว
@@ -21,8 +21,8 @@ YT-DW ต้องช่วยให้ผู้ใช้ดาวน์โห�
 | เครื่องเล่น remote | แยก QWebEnginePage ไม่มี privileged WebChannel; จำกัด frame navigation เป็น HTTPS YouTube และปิด JS popup | `src/yt_dw/desktop/player.py` |
 | ข้อมูลจากต้นทาง | แสดงชื่อ/ข้อความผ่าน textContent; innerHTML ที่พบเป็น SVG คงที่ | `assets/ui/app.js` |
 | URL/ตัวเลือก | ตรวจ scheme, credentials, ขนาด URL และรูปแบบตัวเลือก; URL อยู่หลัง -- | `src/yt_dw/services/downloader.py` |
-| เรียกเครื่องมือ | ส่ง argument list ให้ subprocess ไม่ผ่าน shell; ignore config ของ yt-dlp | `src/yt_dw/services/downloader.py` |
-| เปิดผลดาวน์โหลด | revealFile ตรวจรายการที่บันทึกและเปิด Explorer เพื่อเลือกไฟล์ ไม่เรียกไฟล์สื่อเป็นโปรแกรม | `src/yt_dw/desktop/bridge.py` |
+| เรียกเครื่องมือ | ส่ง argument list ให้ subprocess ไม่ผ่าน shell; ignore config และปิด plugin ของ yt-dlp | `src/yt_dw/services/downloader.py` |
+| เปิดผลดาวน์โหลด | revealFile ตรวจรายการที่บันทึกและเปิด Explorer/Finder เพื่อเลือกไฟล์ ไม่เรียกไฟล์สื่อเป็นโปรแกรม | `src/yt_dw/desktop/bridge.py` |
 | Dependency สำหรับ build | ระบุ upstream/version/SHA256 และตรวจไฟล์ที่ดาวน์โหลด | `vendor/dependencies.json`, `scripts/dev/fetch_tools.py` |
 | แจกจ่าย | ZIP ใช้ allowlist ไม่รวม data/Downloads; installer เป็น per-user | `scripts/build/` |
 
@@ -56,3 +56,15 @@ Checksum ยืนยันว่าไฟล์ตรงกับรุ่น�
 
 รายงานเวอร์ชันและขั้นตอนทำซ้ำให้ผู้ดูแล repository. อย่าแนบรหัสผ่าน cookie,
 token, URL ส่วนตัว หรือ settings/log ที่ยังไม่ได้ลบข้อมูลส่วนตัว.
+
+## สถานะ macOS preparation / hardening
+
+ดู [สถานะติดตาม S1–S3](docs/development/SECURITY_REVIEW.md) และ
+[ผลที่ตรวจจริง](docs/development/MACOS_PREPARATION_RESULTS.md). แพตช์นี้ปิด
+plugin อัตโนมัติและแทน `-U` ด้วย Windows SHA256-required update + backup.
+Mac ใช้การอัปเดตทั้งแอปเพื่อไม่เปลี่ยน signed bundle. HTTP(S) download proxy
+บล็อก IP ภายในในทุก connection; thumbnail/player request ตรวจ DNS ด้วย interceptor.
+ยังไม่ถือว่าปิด S3 ครบ เพราะ non-HTTP tool protocols และ Chromium DNS rebinding
+ยังไม่มีหลักฐานการป้องกันเต็มขอบเขต. ไม่มี LAN bypass ใน UI.
+Mac build, Developer ID, Hardened Runtime, notarization และ quarantine verification
+เตรียมสคริปต์แล้วแต่ยังไม่ได้รันบน Mac. ห้ามอ้างว่ามี signed Mac release.

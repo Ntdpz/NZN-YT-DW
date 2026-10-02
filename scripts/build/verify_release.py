@@ -33,7 +33,9 @@ def run(args, timeout=180):
 def smoke(executable, name):
     report = work / (name + ".json")
     started = time.monotonic()
-    run([executable, "--smoke-test", report, "--smoke-media", media_url])
+    # Production blocks private network URLs; network/download fixtures are
+    # exercised through source tests with explicit injected test policy.
+    run([executable, "--smoke-test", report, "--smoke-local-media", sample])
     result = json.loads(report.read_text(encoding="utf-8"))
     assert result["connected"] and result["ready"], result
     assert result["tools"] == "เครื่องมือพร้อมใช้งาน", result
@@ -44,6 +46,22 @@ def smoke(executable, name):
     assert 1.8 < float(info["format"]["duration"]) < 2.3 and info["streams"][0]["codec_name"] == "mp3", result
     print(json.dumps({"form": name, "launch_seconds": round(time.monotonic() - started, 2), "tools": result["tool_checks"]}), flush=True)
     return result
+
+if "--portable-only" in sys.argv:
+    portable = work / "แบบพกพา" / "YT-DW"
+    portable.mkdir(parents=True)
+    for name in ("YT-DW.exe", "_internal", "tools"):
+        source = release / name
+        if source.is_dir():
+            shutil.copytree(source, portable / name)
+        else:
+            shutil.copy2(source, portable / name)
+    sample = work / "sample.mp4"
+    run([portable / "tools/ffmpeg.exe", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24", "-f", "lavfi", "-i", "sine=frequency=440", "-t", "5", "-c:v", "libx264", "-c:a", "aac", sample])
+    result = smoke(portable / "YT-DW.exe", "portable")
+    (work / "result.json").write_text(json.dumps({"scope": "portable-only", "clean_path": True, "result": result}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("PASS: isolated portable launch, bundled tools, local MP3 cut; ZIP/single/installer are not checked in this mode.")
+    sys.exit(0)
 
 for line in (release / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines():
     expected, name = line.split("  ", 1)
@@ -62,12 +80,6 @@ media = work / "media"
 media.mkdir()
 sample = media / "sample.mp4"
 run([portable / "tools" / "ffmpeg.exe", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100", "-t", "5", "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", sample])
-class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(media)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
-media_url = f"http://127.0.0.1:{server.server_port}/sample.mp4"
 zip_result = smoke(portable / "YT-DW.exe", "zip")
 single_folder = work / "ไฟล์เดียว"
 single_folder.mkdir()
@@ -96,12 +108,14 @@ with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path) as entry:
 assert shortcut.is_file(), "Start Menu shortcut missing"
 assert not (installed / "Downloads").exists(), "Installer contains downloaded user files"
 installer_result = smoke(installed / "YT-DW.exe", "installer")
-server.shutdown()
-output = next((installed / "Downloads").glob("*.mp3"))
+user_downloads = installed / "Downloads"
+user_downloads.mkdir()
+output = user_downloads / "verification-user-file.mp3"
+shutil.copy2(installer_result["local_media_output"], output)
 probe = subprocess.check_output([str(installed / "tools" / "ffprobe.exe"), "-v", "error", "-show_entries", "format=duration:stream=codec_name", "-of", "json", str(output)], creationflags=flags)
 info = json.loads(probe)
 assert 1.8 < float(info["format"]["duration"]) < 2.3 and info["streams"][0]["codec_name"] == "mp3", info
-print("PASS: all three apps downloaded and converted the 1–3 second MP3 cut", flush=True)
+print("PASS: all three apps converted the local 1–3 second MP3 cut; network downloads are tested separately", flush=True)
 
 state = installed / "data" / "settings.json"
 state.parent.mkdir(exist_ok=True)

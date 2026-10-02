@@ -54,7 +54,7 @@
       "col": 1,
       "type": "backend",
       "label": "อ่านข้อมูล",
-      "sublabel": "ชื่อ / playlist / ช่อง",
+      "sublabel": "URL public / รายการ",
       "width": 124
     },
     {
@@ -81,7 +81,7 @@
       "col": 4,
       "type": "external",
       "label": "ดาวน์โหลด / แปลง",
-      "sublabel": "yt-dlp + FFmpeg + Deno",
+      "sublabel": "public proxy + tools",
       "width": 124
     },
     {
@@ -99,7 +99,7 @@
       "col": 3,
       "type": "security",
       "label": "ยกเลิก",
-      "sublabel": "หยุด process tree",
+      "sublabel": "Win tree / Mac group",
       "width": 124
     },
     {
@@ -117,7 +117,7 @@
       "col": 0,
       "type": "messagebus",
       "label": "เปิดโปรแกรมใหม่",
-      "sublabel": "งานค้างกลับมาและพักไว้",
+      "sublabel": "ข้อมูลแยก · กลับมาพัก",
       "width": 124
     }
   ],
@@ -215,6 +215,14 @@
       "items": [
         "queued → running → processing → success",
         "error / cancelled สามารถลองใหม่ได้"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "เครือข่ายและอัปเดต",
+      "items": [
+        "HTTP(S) ตรวจ DNS/IP ทุก connection · ปิด plugin",
+        "Win: SHA256 + backup · Mac: อัปเดตทั้งแอป"
       ]
     }
   ]

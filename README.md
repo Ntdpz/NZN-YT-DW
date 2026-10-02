@@ -21,6 +21,13 @@
 
 ![หน้าหลัก YT-DW: วางลิงก์ เลือกเพลง วิดีโอ หรือภาพปก และจัดคิวดาวน์โหลด](docs/assets/yt-dw-home.png)
 
+## macOS กำลังพัฒนา
+
+กำลังเตรียมรุ่น Apple Silicon สำหรับ macOS 13 ขึ้นไป ใช้ core และ UI เดียวกับ Windows.
+ยังไม่มี DMG/ZIP ที่สร้างและทดสอบบน Mac สำเร็จ รุ่น Intel จะเพิ่มภายหลัง.
+เป้าหมายคือเปิดใช้ได้โดยไม่ติดตั้ง Python พร้อม Downloads ของ Mac และคิวที่เก็บแยกจากแอป.
+ดู [คู่มือ Mac และสถานะ](docs/MACOS_USER_GUIDE.md) หรือ [แผน build/test/sign](docs/development/MACOS.md).
+
 ## ทำอะไรได้บ้าง
 
 | สิ่งที่ต้องการ | YT-DW ช่วยคุณได้ |
