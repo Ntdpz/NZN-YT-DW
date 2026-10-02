@@ -1,0 +1,65 @@
+{
+  "reviewed_revision": "0687e7bde56ccd86bd61f518fadb360b1642ed3b",
+  "date": "2026-10-02",
+  "runtime_patched": false,
+  "unit_tests_passed": 21,
+  "plugins": {
+    "default_imported_marker": true,
+    "disabled_imported_marker": false,
+    "probe_kind": "benign plugin and refused loopback connection"
+  },
+  "updater": {
+    "upstream_url": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/2026.08.19/yt_dlp/update.py",
+    "source_sha256": "a976de1515fe7ca80a3d436cfcfa6535a675fff277908e2b806f601a607294a6",
+    "cases": [
+      {
+        "checksum": "missing",
+        "returned": true,
+        "new_bytes_installed": true
+      },
+      {
+        "checksum": "incorrect",
+        "returned": false,
+        "new_bytes_installed": false
+      },
+      {
+        "checksum": "correct",
+        "returned": true,
+        "new_bytes_installed": true
+      }
+    ]
+  },
+  "qt_profile": {
+    "same_profile": true,
+    "off_the_record": true,
+    "persistent_cookie_policy": "PersistentCookiesPolicy.NoPersistentCookies",
+    "player_webchannel_absent": true,
+    "local_file_access_default": true
+  },
+  "ui": {
+    "literalTitle": "<img src=x onerror=\"window.__audit_xss=true\">",
+    "titleElements": 0,
+    "thumbnailSrc": null,
+    "executed": false,
+    "csp_blocked_data_script": true,
+    "main_remote_rejected": true,
+    "player_fake_domain_rejected": true,
+    "player_file_frame_rejected": true,
+    "player_channel_absent": true
+  },
+  "local_network": {
+    "loopback_contacted": true,
+    "real_lan_or_metadata_service_contacted": false
+  },
+  "source_review_only": [
+    "helper basename search",
+    "package allowlist",
+    "dependency bootstrap"
+  ],
+  "not_verified": [
+    "full dependency vulnerability scan",
+    "DNS rebinding",
+    "all redirect/media destinations",
+    "penetration test"
+  ]
+}
