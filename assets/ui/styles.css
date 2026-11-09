@@ -192,6 +192,7 @@ label[for], .advanced-content > label { display: block; margin-bottom: var(--spa
 #quality-help { margin-bottom: var(--space-lg); }
 input[type="text"], input[type="search"], select { height: 50px; }
 .check-label { display: flex !important; align-items: center; gap: var(--space-md); min-height: 48px; cursor: pointer; margin-top: var(--space-sm); }
+.check-label + .helper { margin-top: 0; }
 input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--color-accent-2); flex-shrink: 0; }
 #collection { width: min(800px, calc(100% - 2rem)); }
 #collection-list { margin-top: var(--space-sm); border-top: 1px solid var(--color-rule); }

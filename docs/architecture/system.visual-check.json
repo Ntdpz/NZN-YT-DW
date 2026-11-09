@@ -7,8 +7,8 @@
   "visualReview": "pending",
   "artifact": {
     "path": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.html",
-    "sha256": "f9b00473720fd0926998e729041116d624a9a15c41e59d59eda234a5183cfead",
-    "bytes": 818647
+    "sha256": "c91eff7b2dfb53346ef68bd93cfc48eb50d8236cbb2283f0c85c2cdf3db629e5",
+    "bytes": 818749
   },
   "state": {
     "detail": "read",
@@ -95,8 +95,8 @@
         "overflowX": false,
         "overflowY": false,
         "ok": true,
-        "readerWidth": 1805,
-        "diagramWidth": 1775,
+        "readerWidth": 1753,
+        "diagramWidth": 1723,
         "viewBoxWidth": 1180,
         "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNodeText": "Windows / macOS · Qt + HTML",
@@ -225,8 +225,8 @@
         "overflowX": false,
         "overflowY": false,
         "ok": true,
-        "readerWidth": 1805,
-        "diagramWidth": 1775,
+        "readerWidth": 1753,
+        "diagramWidth": 1723,
         "viewBoxWidth": 1180,
         "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNodeText": "Windows / macOS · Qt + HTML",
@@ -354,8 +354,8 @@
         "overflowX": false,
         "overflowY": false,
         "ok": true,
-        "readerWidth": 1805,
-        "diagramWidth": 1775,
+        "readerWidth": 1753,
+        "diagramWidth": 1723,
         "viewBoxWidth": 1180,
         "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNodeText": "Windows / macOS · Qt + HTML",

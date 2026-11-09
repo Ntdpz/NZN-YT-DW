@@ -26,3 +26,5 @@ vendor/macos/
 *.pfx
 *.keychain-db
 *.mobileprovision
+*.jks
+*.keystore

@@ -120,6 +120,7 @@ function resetAdvanced() {
   $("quality").value = "best";
   $("audio-track").value = "";
   $("save-thumbnail").checked = false;
+  $("embed-cover").checked = false;
   setTime("start", 0); setTime("end", null);
   rangeStatus(); qualityHelp(); advancedStatus(); downloadLabel();
   setText("advanced-feedback", "คืนค่าเริ่มต้นแล้ว"); $("advanced-feedback").hidden = false;
@@ -134,10 +135,18 @@ function formatChanged() {
   $("file-format").disabled = type === "thumbnail";
   $("quality").disabled = type !== "video";
   for (const id of ["audio-track", "save-thumbnail"]) $(id).disabled = type === "thumbnail";
+  embedStatus();
   rangeStatus();
   qualityHelp();
   advancedStatus();
   downloadLabel();
+}
+function canEmbed() { return kind() === "audio" && $("file-format").value !== "wav"; }
+function embedStatus() {
+  const allowed = canEmbed();
+  $("embed-cover").disabled = !allowed;
+  if (!allowed) $("embed-cover").checked = false;
+  setText("embed-help", kind() !== "audio" ? "ใช้ได้เมื่อเลือกโหลดเพลง" : !allowed ? "WAV ฝังภาพปกไม่ได้ เลือก MP3, M4A, FLAC หรือ OPUS แทน" : $("embed-cover").checked && $("save-thumbnail").checked ? "ภาพปกที่บันทึกแยกจะเป็น PNG จัตุรัสเดียวกับที่ฝังในไฟล์" : "ใส่ภาพปกจัตุรัส ชื่อเพลง ศิลปิน อัลบั้มและปีที่ออก (ถ้ามี) · ชื่อไฟล์เป็น ศิลปิน - ชื่อเพลง · ลิงก์จาก music.youtube.com ได้ข้อมูลครบที่สุด");
 }
 function qualityHelp() {
   const card = document.querySelector(`[name="mode"][value="${kind()}"]`).closest("label");
@@ -148,7 +157,7 @@ function options() {
   const selected = kind() === "thumbnail" ? "" : $("audio-track").value;
   return { mode: $("file-format").value, quality: kind() === "video" ? $("quality").value : "best",
     start: kind() === "thumbnail" || !timeSeconds("start") ? "" : timeValue("start"), end: kind() === "thumbnail" || timeSelections.end === null ? "" : timeValue("end"),
-    thumbnail: kind() !== "thumbnail" && $("save-thumbnail").checked,
+    thumbnail: kind() !== "thumbnail" && $("save-thumbnail").checked, embed: canEmbed() && $("embed-cover").checked,
     language: selected.startsWith("lang:") ? selected.slice(5) : "", track: selected.startsWith("track:") ? selected.slice(6) : "" };
 }
 function addJobs(entries, resume = false) {
@@ -292,7 +301,7 @@ function renderQueue(data) {
     const title = row.querySelector(".job-title");
     title.title = job.title;
     title.textContent = job.title === r.url ? (job.files?.length ? job.files[0].split(/[\\/]/).pop() : `รายการที่ ${data.jobs.findIndex(j => j.id === job.id) + 1} · ${new URL(r.url).hostname}`) : job.title;
-    row.querySelector(".job-meta").textContent = [r.mode === "vorbis" ? "OGG" : r.mode.toUpperCase(), r.mode === "thumbnail" ? "ภาพปก" : r.quality === "best" ? "ดีที่สุด" : r.quality + "p", r.start || r.end ? `${r.start || "0"}–${r.end || "จบ"}` : "", r.language || r.track, r.thumbnail ? "+ JPG" : ""].filter(Boolean).join(" · ");
+    row.querySelector(".job-meta").textContent = [r.mode === "vorbis" ? "OGG" : r.mode.toUpperCase(), r.mode === "thumbnail" ? "ภาพปก" : r.quality === "best" ? "ดีที่สุด" : r.quality + "p", r.start || r.end ? `${r.start || "0"}–${r.end || "จบ"}` : "", r.language || r.track, r.embed ? "ฝังปก" : "", r.thumbnail ? (r.embed ? "+ PNG" : "+ JPG") : ""].filter(Boolean).join(" · ");
     row.querySelector(".job-status").textContent = job.state === "running" ? `${stateNames[job.state]} · ${Math.round(job.progress)}% · ${bytes(job.speed)}${Number.isFinite(job.eta) ? " · เหลือ " + duration(job.eta) : ""}` : stateNames[job.state] + (job.error ? " · " + friendlyError(job.error) : "");
     row.querySelector(".job-track").setAttribute("aria-valuenow", String(job.progress));
     row.querySelector(".job-fill").style.transform = `scaleX(${job.progress / 100})`;
@@ -390,12 +399,13 @@ $("open-folder").addEventListener("click", () => backend?.openFolder());
 $("paste").addEventListener("click", () => backend?.paste());
 $("url").addEventListener("input", () => { if ($("url").getAttribute("aria-invalid") === "true") urls(); if (metadataUrl !== $("url").value.trim()) { if (document.body.dataset.player) backend?.stopPreview(); $("preview").dataset.loaded = "false"; metadataTitle = ""; metadataDuration = 0; renderTimeChoices(); rangeStatus(); setText("video-title", "คลิปของคุณจะแสดงที่นี่"); setText("video-meta", "วางลิงก์ด้านบน แล้วกดดูชื่อคลิป"); $("thumbnail").hidden = true; $("thumbnail").removeAttribute("src"); $("thumbnail-placeholder").hidden = false; if ($("audio-track").value.startsWith("track:")) $("audio-track").value = ""; } });
 for (const radio of document.querySelectorAll('[name="mode"]')) radio.addEventListener("change", formatChanged);
-  $("file-format").addEventListener("change", () => { qualityHelp(); advancedStatus(); });
+  $("file-format").addEventListener("change", () => { embedStatus(); qualityHelp(); advancedStatus(); });
+for (const id of ["embed-cover", "save-thumbnail"]) $(id).addEventListener("change", embedStatus);
 $("advanced-open").addEventListener("click", () => $("advanced-dialog").showModal());
 $("advanced-close").addEventListener("click", () => $("advanced-dialog").close());
 function advancedStatus() {
   const settings = options();
-  const count = Number(settings.mode !== formats[kind()][0]) + Number(kind() === "video" && settings.quality !== "best") + Number(Boolean(settings.start || settings.end)) + Number(Boolean(settings.language || settings.track)) + Number(settings.thumbnail);
+  const count = Number(settings.mode !== formats[kind()][0]) + Number(kind() === "video" && settings.quality !== "best") + Number(Boolean(settings.start || settings.end)) + Number(Boolean(settings.language || settings.track)) + Number(settings.thumbnail) + Number(settings.embed);
   $("advanced-count").hidden = !count;
   setText("advanced-count", `${count} ตัวเลือก`);
   $("advanced-reset").disabled = count === 0 && $("quality").value === "best";

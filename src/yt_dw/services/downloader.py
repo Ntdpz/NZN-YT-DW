@@ -81,6 +81,16 @@ def base_command() -> list[str]:
 
 VIDEO_FORMATS = ("mp4", "mkv", "webm")
 AUDIO_FORMATS = ("mp3", "m4a", "aac", "wav", "flac", "opus", "vorbis", "alac")
+# yt-dlp cannot embed cover art into WAV; every other audio container accepts it.
+EMBED_FORMATS = tuple(f for f in AUDIO_FORMATS if f != "wav")
+# PNG makes the crop deterministic: yt-dlp skips conversion when the source is already the target format.
+SQUARE_COVER = "ThumbnailsConvertor+ffmpeg_o:-vf \"crop='min(iw,ih)':'min(iw,ih)'\""
+# Music tags: release year instead of upload date, first artist as album artist, and no long
+# description/synopsis. Empty defaults (|) make the regex skip fields YouTube did not provide.
+MUSIC_TAGS = ("%(release_year|)s:(?P<meta_date>\\d{4})", "%(artists.0|)s:(?P<meta_album_artist>.+)",
+              ":(?P<meta_description>)", ":(?P<meta_synopsis>)")
+# "Artist - Title [id]" when YouTube provides an artist; otherwise the usual "Title [id]".
+MUSIC_NAME = "%(artist&{} - |).60B%(title).100B [%(id)s]"
 
 
 def timestamp(value) -> float | None:
@@ -154,7 +164,7 @@ def compact_collection(info: dict) -> dict:
 
 
 def download_command(url: str, folder: str, mode: str, quality: str,
-                     start="", end="", thumbnail=False, language="", track="", job_id="") -> list[str]:
+                     start="", end="", thumbnail=False, language="", track="", job_id="", embed=False) -> list[str]:
     url = validate_url(url)
     if mode not in (*VIDEO_FORMATS, *AUDIO_FORMATS, "thumbnail") or quality not in ("best", "2160", "1440", "1080", "720", "480", "360"):
         raise ValueError("รูปแบบหรือความละเอียดไม่ถูกต้อง")
@@ -169,6 +179,8 @@ def download_command(url: str, folder: str, mode: str, quality: str,
         raise ValueError("รหัสงานไม่ถูกต้อง")
     if mode == "thumbnail" and (first is not None or last is not None):
         raise ValueError("ภาพปกไม่ใช้ช่วงเวลา กรุณาล้างเวลาเริ่มต้นและสิ้นสุด")
+    if not isinstance(embed, bool) or (embed and mode not in EMBED_FORMATS):
+        raise ValueError("ฝังปกและข้อมูลเพลงได้เฉพาะไฟล์เสียง ยกเว้น WAV")
     if not find_tool("ffmpeg") or not find_tool("ffprobe"):
         raise ValueError("ไม่พบ FFmpeg / ffprobe เปิด Setup.ps1 เพื่อติดตั้งเครื่องมือ")
     target = Path(folder).expanduser().resolve()
@@ -188,10 +200,17 @@ def download_command(url: str, folder: str, mode: str, quality: str,
         "--print", "after_move:__FILE__%(filepath)j", "--print", "after_video:__THUMB__%(thumbnails)j", "--no-simulate",
         "--windows-filenames", "--trim-filenames", "160", "--no-overwrites",
         "--match-filters", "!is_live", "-P", str(target),
-        "-o", "%(title).100B [%(id)s]" + suffix + ".%(ext)s"]
+        "-o", (MUSIC_NAME if embed else "%(title).100B [%(id)s]") + suffix + ".%(ext)s"]
     if job_id:
         args += ["-P", "temp:" + str(DATA / "work" / job_id)]
-    if thumbnail or mode == "thumbnail":
+    if embed:
+        # Square PNG cover art plus title/artist/album tags, as shown by music players.
+        args += ["--embed-metadata", "--embed-thumbnail", "--convert-thumbnails", "png", "--postprocessor-args", SQUARE_COVER]
+        for rule in MUSIC_TAGS:
+            args += ["--parse-metadata", rule]
+        if thumbnail:
+            args += ["--write-thumbnail"]  # Keep the cover file instead of deleting it after embedding.
+    elif thumbnail or mode == "thumbnail":
         args += ["--write-thumbnail", "--convert-thumbnails", "jpg"]
     if first is not None or last is not None:
         args += ["--download-sections", f"*{first or 0:g}-{last if last is not None else 'inf'}", "--force-keyframes-at-cuts"]

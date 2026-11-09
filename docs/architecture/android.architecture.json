@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "YT-DW · ต้นแบบ Android",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      550
+    ]
+  },
+  "components": [
+    {
+      "id": "probeui",
+      "type": "frontend",
+      "label": "หน้าลิงก์ + คิว",
+      "sublabel": "Compose · แชร์ / MP4 / MP3",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "probeengine",
+      "type": "backend",
+      "label": "DownloadJobEngine",
+      "sublabel": "ตรวจ tools → download → convert",
+      "pos": [
+        330,
+        170
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "pinnedtools",
+      "type": "external",
+      "label": "Python + FFmpegKit",
+      "sublabel": "yt-dlp / QuickJS / JNI",
+      "pos": [
+        620,
+        170
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "appstorage",
+      "type": "database",
+      "label": "พื้นที่ชั่วคราวของงาน",
+      "sublabel": "app cache · MP4 / MP3",
+      "pos": [
+        910,
+        170
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "toolgate",
+      "type": "security",
+      "label": "ตรวจบนเครื่อง build",
+      "sublabel": "SHA256 / LOAD / RELRO",
+      "pos": [
+        620,
+        35
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "corequeue",
+      "type": "messagebus",
+      "label": "แกนคิว Kotlin",
+      "sublabel": "1 งาน · restore แล้วพัก",
+      "pos": [
+        330,
+        370
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "queuetests",
+      "type": "backend",
+      "label": "ข้อกำหนดร่วม",
+      "sublabel": "Windows cases → JVM tests",
+      "pos": [
+        620,
+        370
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "mediaprobe",
+      "type": "external",
+      "label": "LocalMediaEngine",
+      "sublabel": "FFmpegKit · cancel session ID",
+      "pos": [
+        910,
+        370
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "queuestore",
+      "type": "database",
+      "label": "QueueStore",
+      "sublabel": "AtomicFile / Mutex / StateFlow",
+      "pos": [
+        40,
+        370
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "mediastore",
+      "type": "database",
+      "label": "MediaStore Download",
+      "sublabel": "IS_PENDING · own URI only",
+      "pos": [
+        910,
+        35
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "netdiag",
+      "type": "backend",
+      "label": "Foreground service",
+      "sublabel": "notification · ยกเลิกงาน",
+      "pos": [
+        40,
+        35
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "pinnedhttps",
+      "type": "security",
+      "label": "Network broker",
+      "sublabel": "public IP · TLS · CONNECT",
+      "pos": [
+        330,
+        35
+      ],
+      "size": [
+        230,
+        76
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "probe-action",
+      "from": "probeui",
+      "to": "netdiag",
+      "label": "เริ่มคิว"
+    },
+    {
+      "id": "probe-tools",
+      "from": "probeengine",
+      "to": "pinnedtools",
+      "label": "process + JNI",
+      "labelAt": [
+        590,
+        260
+      ]
+    },
+    {
+      "id": "tools-fixture",
+      "from": "pinnedtools",
+      "to": "appstorage",
+      "label": "สื่อในเครื่อง",
+      "labelAt": [
+        880,
+        260
+      ]
+    },
+    {
+      "id": "pin-inspection",
+      "from": "toolgate",
+      "to": "pinnedtools",
+      "label": "ตรึงไฟล์",
+      "labelDy": 24
+    },
+    {
+      "id": "jvm-contract",
+      "from": "corequeue",
+      "to": "queuetests",
+      "label": "ทดสอบกฎ"
+    },
+    {
+      "id": "media-inspect",
+      "from": "appstorage",
+      "to": "mediaprobe",
+      "label": "รวม / แปลง / ตรวจ",
+      "labelDy": 24
+    },
+    {
+      "id": "ui-queue-store",
+      "from": "probeui",
+      "to": "queuestore",
+      "label": "เพิ่ม / ยกเลิก / ลองใหม่",
+      "labelAt": [
+        200,
+        260
+      ]
+    },
+    {
+      "id": "queue-persist",
+      "from": "queuestore",
+      "to": "corequeue",
+      "label": "live / restore แยกกัน",
+      "labelAt": [
+        300,
+        460
+      ]
+    },
+    {
+      "id": "fixture-save",
+      "from": "appstorage",
+      "to": "mediastore",
+      "label": "บันทึกหลังแปลง",
+      "labelAt": [
+        1060,
+        130
+      ]
+    },
+    {
+      "id": "network-test",
+      "from": "netdiag",
+      "to": "pinnedhttps",
+      "label": "metadata + media",
+      "labelAt": [
+        245,
+        140
+      ]
+    },
+    {
+      "id": "broker-metadata",
+      "from": "pinnedhttps",
+      "to": "pinnedtools",
+      "label": "yt-dlp metadata"
+    },
+    {
+      "id": "service-engine",
+      "from": "netdiag",
+      "to": "probeengine",
+      "label": "1 งานต่อครั้ง"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "ยังไม่ผ่าน release gate",
+      "items": [
+        "FFmpegKit ใหม่ผ่านสื่อจำลองบน Emu 16 KB",
+        "ใบอนุญาต/source และ ARM64 จริงยังต้องตรวจ"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "ขอบเขตต้นแบบ",
+      "items": [
+        "คิว + service + MediaStore เชื่อมแล้ว",
+        "ยกเลิกกลุ่ม Python/QuickJS ก่อนจบงาน",
+        "ผลบน Emu บันทึกใน RESULTS.md"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "ข้อจำกัดที่ยังต้องตรวจ",
+      "items": [
+        "SAF / network loss / storage full",
+        "target SDK และ onTimeout / ARM64 จริง"
+      ]
+    }
+  ]
+}

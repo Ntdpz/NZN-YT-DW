@@ -1,0 +1,696 @@
+{
+  "candidate": "FFmpegKit maintained full-gpl 7.1.7",
+  "url": "https://github.com/ffmpegkit-maintained/ffmpeg/releases/download/v7.1.7-lts-android/ffmpeg-kit-full-gpl-7.1.7-arm64-v8a-x86_64.aar",
+  "sha256": "07ebecf09e6adf1bec3b6ba589220b641919617a14be171be0e628f4b7aef88c",
+  "source_revision": "093636898e2c8db3afc04d5cbec6e4d5fd629269",
+  "native": [
+    {
+      "path": "jni/arm64-v8a/libavcodec.so",
+      "sha256": "0b14ad9f876e386e87ddfc20937089ab21efd0d5ef82fd1cfcd6bedf1b168091",
+      "relro": [
+        {
+          "start": 21266432,
+          "end": 21905408,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 7363808,
+          "vaddr": 7380192,
+          "align": 16384
+        },
+        {
+          "offset": 21246832,
+          "vaddr": 21279600,
+          "align": 16384
+        },
+        {
+          "offset": 21862192,
+          "vaddr": 21911344,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libavdevice.so",
+      "sha256": "3188456d6cb56f96887f1e1fbe4366c7e2121581f2caf2c6a73bf674003c884d",
+      "relro": [
+        {
+          "start": 770048,
+          "end": 802816,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 243424,
+          "vaddr": 259808,
+          "align": 16384
+        },
+        {
+          "offset": 740128,
+          "vaddr": 772896,
+          "align": 16384
+        },
+        {
+          "offset": 755160,
+          "vaddr": 804312,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libavfilter.so",
+      "sha256": "3f00a0d739d08da88f9d6250be168d6b1594a10cc6943eb58542f2bf832a0825",
+      "relro": [
+        {
+          "start": 6504448,
+          "end": 7077888,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 3405552,
+          "vaddr": 3421936,
+          "align": 16384
+        },
+        {
+          "offset": 6479152,
+          "vaddr": 6511920,
+          "align": 16384
+        },
+        {
+          "offset": 7044904,
+          "vaddr": 7094056,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libavformat.so",
+      "sha256": "b015fe07f66227623f3e3c7de0423f6d36b2bfa3f2a78019f28a6b143feebc3a",
+      "relro": [
+        {
+          "start": 3260416,
+          "end": 3489792,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 1715504,
+          "vaddr": 1731888,
+          "align": 16384
+        },
+        {
+          "offset": 3233840,
+          "vaddr": 3266608,
+          "align": 16384
+        },
+        {
+          "offset": 3449184,
+          "vaddr": 3498336,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libavutil.so",
+      "sha256": "9492994f3c68cb894f25b23d75d54254343b0d9f128586de6337c521d2eacff7",
+      "relro": [
+        {
+          "start": 491520,
+          "end": 589824,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 192368,
+          "vaddr": 208752,
+          "align": 16384
+        },
+        {
+          "offset": 473760,
+          "vaddr": 506528,
+          "align": 16384
+        },
+        {
+          "offset": 544000,
+          "vaddr": 593152,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libc++_shared.so",
+      "sha256": "f9992c4ba6b7c5a716e3a202fceb1ce029d6a2b0605838ac6b3219f489dd7970",
+      "relro": [
+        {
+          "start": 1277952,
+          "end": 1327104,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 634032,
+          "vaddr": 650416,
+          "align": 16384
+        },
+        {
+          "offset": 1250032,
+          "vaddr": 1282800,
+          "align": 16384
+        },
+        {
+          "offset": 1289792,
+          "vaddr": 1338944,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libffmpegkit.so",
+      "sha256": "449ef0d5d9df8bfb99daa91b26bf97998d3d3d5d986b118feff04fa271772512",
+      "relro": [
+        {
+          "start": 458752,
+          "end": 491520,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 444144,
+          "vaddr": 460528,
+          "align": 16384
+        },
+        {
+          "offset": 461424,
+          "vaddr": 494192,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libffmpegkit_abidetect.so",
+      "sha256": "78686dbe75d238ed80f554c21373a6de8166017c03386222057962c137bfdb3b",
+      "relro": [
+        {
+          "start": 32768,
+          "end": 49152,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 26432,
+          "vaddr": 42816,
+          "align": 16384
+        },
+        {
+          "offset": 28512,
+          "vaddr": 61280,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libswresample.so",
+      "sha256": "c19d713d99e85901807a1a0579069b27d2f2866232d2a15d79deafef1f365502",
+      "relro": [
+        {
+          "start": 212992,
+          "end": 245760,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 45348,
+          "vaddr": 61732,
+          "align": 16384
+        },
+        {
+          "offset": 193328,
+          "vaddr": 226096,
+          "align": 16384
+        },
+        {
+          "offset": 203560,
+          "vaddr": 252712,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/arm64-v8a/libswscale.so",
+      "sha256": "f0d6a3d809a848ad4745970b1dc1971fed68f5f452d5f6cffb64d347d372a139",
+      "relro": [
+        {
+          "start": 376832,
+          "end": 393216,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 183,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 60832,
+          "vaddr": 77216,
+          "align": 16384
+        },
+        {
+          "offset": 350864,
+          "vaddr": 383632,
+          "align": 16384
+        },
+        {
+          "offset": 356040,
+          "vaddr": 405192,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libavcodec.so",
+      "sha256": "347c71f2a6b4025b62e0b43dd14c70ee300ad289ba91cef121d598b6f3bfac84",
+      "relro": [
+        {
+          "start": 27869184,
+          "end": 28459008,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 7866208,
+          "vaddr": 7882592,
+          "align": 16384
+        },
+        {
+          "offset": 27837280,
+          "vaddr": 27870048,
+          "align": 16384
+        },
+        {
+          "offset": 28424768,
+          "vaddr": 28473920,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libavdevice.so",
+      "sha256": "7f520531e3e66cd4cb426e4c434748018649e7d29aead65ce430ddd3f00afe2b",
+      "relro": [
+        {
+          "start": 786432,
+          "end": 819200,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 233824,
+          "vaddr": 250208,
+          "align": 16384
+        },
+        {
+          "offset": 768304,
+          "vaddr": 801072,
+          "align": 16384
+        },
+        {
+          "offset": 777920,
+          "vaddr": 827072,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libavfilter.so",
+      "sha256": "7ef5fafe983519c1e2b70a5222c3355600dfc7f80918fc703fb97fec9370a63c",
+      "relro": [
+        {
+          "start": 7340032,
+          "end": 7929856,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 3497536,
+          "vaddr": 3513920,
+          "align": 16384
+        },
+        {
+          "offset": 7316128,
+          "vaddr": 7348896,
+          "align": 16384
+        },
+        {
+          "offset": 7887056,
+          "vaddr": 7936208,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libavformat.so",
+      "sha256": "85c2e88f1fb4933939d1e9a77e9eca4af4462bb938477c902e57f51afae5e2bb",
+      "relro": [
+        {
+          "start": 3407872,
+          "end": 3637248,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 1788896,
+          "vaddr": 1805280,
+          "align": 16384
+        },
+        {
+          "offset": 3387744,
+          "vaddr": 3420512,
+          "align": 16384
+        },
+        {
+          "offset": 3602912,
+          "vaddr": 3652064,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libavutil.so",
+      "sha256": "97a9291f94dd009f5517d794bde85cc53e4882e87413cf39336155557687d936",
+      "relro": [
+        {
+          "start": 655360,
+          "end": 753664,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 208192,
+          "vaddr": 224576,
+          "align": 16384
+        },
+        {
+          "offset": 631584,
+          "vaddr": 664352,
+          "align": 16384
+        },
+        {
+          "offset": 707672,
+          "vaddr": 756824,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libc++_shared.so",
+      "sha256": "cd110349c4a6d0a3efb4aee6beb1a621e243d2a9bc5566c96fbe0c38c9ca9d39",
+      "relro": [
+        {
+          "start": 1228800,
+          "end": 1294336,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 624944,
+          "vaddr": 641328,
+          "align": 16384
+        },
+        {
+          "offset": 1209424,
+          "vaddr": 1242192,
+          "align": 16384
+        },
+        {
+          "offset": 1249056,
+          "vaddr": 1298208,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libffmpegkit.so",
+      "sha256": "53ce05e2bfa349df98b5a06ed17f82e7565eecddb537ee9ab4504d941bcdfdb9",
+      "relro": [
+        {
+          "start": 458752,
+          "end": 491520,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 457424,
+          "vaddr": 473808,
+          "align": 16384
+        },
+        {
+          "offset": 474752,
+          "vaddr": 507520,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libffmpegkit_abidetect.so",
+      "sha256": "cc29a76a9471ddded4fde066e1fc2774d1b4c2f1c8ef39b43b17879e16c35943",
+      "relro": [
+        {
+          "start": 49152,
+          "end": 65536,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 40016,
+          "vaddr": 56400,
+          "align": 16384
+        },
+        {
+          "offset": 41360,
+          "vaddr": 74128,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libswresample.so",
+      "sha256": "df31a2506ed4eb3e0e38db983249dc2b2311c293e00515665fc1a0fa12aa2fce",
+      "relro": [
+        {
+          "start": 360448,
+          "end": 376832,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 59552,
+          "vaddr": 75936,
+          "align": 16384
+        },
+        {
+          "offset": 328912,
+          "vaddr": 361680,
+          "align": 16384
+        },
+        {
+          "offset": 341744,
+          "vaddr": 390896,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    },
+    {
+      "path": "jni/x86_64/libswscale.so",
+      "sha256": "a0e5a1a45b9a748d6d2328a648f0f1d841ae54915a9032660cf466cf1c43a4b5",
+      "relro": [
+        {
+          "start": 589824,
+          "end": 606208,
+          "mapped_16k": true
+        }
+      ],
+      "machine": 62,
+      "load_segments": [
+        {
+          "offset": 0,
+          "vaddr": 0,
+          "align": 16384
+        },
+        {
+          "offset": 77616,
+          "vaddr": 94000,
+          "align": 16384
+        },
+        {
+          "offset": 560640,
+          "vaddr": 593408,
+          "align": 16384
+        },
+        {
+          "offset": 565504,
+          "vaddr": 614656,
+          "align": 16384
+        }
+      ],
+      "static_16k": true
+    }
+  ],
+  "license": "GPL-3.0; bundled third-party notices",
+  "source_notice": "The source code of \"FFmpegKit\", \"FFmpeg\" and external libraries enabled within\n\"FFmpeg\" for this release can be downloaded from\nhttps://github.com/arthenica/ffmpeg-kit/wiki/Source page.\n\nIf you want to receive the source code on physical media submit your request\nto \"open-source@arthenica.com\" email address.\n\nYour request should include \"FFmpegKit\" version, \"FFmpegKit\" platform, your\nname, your company name, your mailing address, the phone number and the date\nyou started using \"FFmpegKit\".\n\nNote that we may charge you a fee to cover physical media printing and\nshipping costs. Your request must be sent within the first three years of the\ndate you received \"FFmpegKit\" with \"GPL v3.0\" license.\n",
+  "consumer_release_allowed": false,
+  "unverified": [
+    "complete corresponding-source delivery; stale arthenica source notice",
+    "real ARM64 device execution",
+    "yt-dlp CLI postprocessing integration"
+  ]
+}

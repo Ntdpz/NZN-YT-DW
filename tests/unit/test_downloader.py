@@ -35,6 +35,36 @@ class DownloaderTests(unittest.TestCase):
         self.assertIn("-x", args)
         self.assertEqual(args[args.index("--audio-format") + 1], "mp3")
 
+    def test_embed_adds_square_cover_and_tags(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = download_command("https://example.com/video", directory, "m4a", "best", embed=True)
+            self.assertIn("--embed-thumbnail", args)
+            self.assertIn("--embed-metadata", args)
+            self.assertEqual(args[args.index("--convert-thumbnails") + 1], "png")
+            self.assertIn("crop=", args[args.index("--postprocessor-args") + 1])
+            self.assertNotIn("--write-thumbnail", args)
+            kept = download_command("https://example.com/video", directory, "mp3", "best", thumbnail=True, embed=True)
+            self.assertIn("--write-thumbnail", kept)
+            self.assertEqual(kept.count("--convert-thumbnails"), 1)
+
+    def test_embed_sets_music_tags_and_artist_filename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = download_command("https://example.com/video", directory, "mp3", "best", embed=True)
+            plain = download_command("https://example.com/video", directory, "mp3", "best")
+        rules = [args[i + 1] for i, a in enumerate(args) if a == "--parse-metadata"]
+        self.assertEqual(len(rules), 4)
+        self.assertTrue(any("meta_date" in r and "release_year" in r for r in rules))
+        self.assertTrue(any("meta_album_artist" in r for r in rules))
+        self.assertIn(":(?P<meta_description>)", rules)
+        self.assertTrue(args[args.index("-o") + 1].startswith("%(artist&{} - |)"))
+        self.assertNotIn("--parse-metadata", plain)
+        self.assertEqual(plain[plain.index("-o") + 1], "%(title).100B [%(id)s].%(ext)s")
+
+    def test_embed_rejected_for_wav_video_and_non_bool(self):
+        for mode, embed in (("wav", True), ("mp4", True), ("thumbnail", True), ("mp3", "yes")):
+            with self.subTest(mode=mode, embed=embed), self.assertRaises(ValueError):
+                download_command("https://example.com/video", ".", mode, "best", embed=embed)
+
     def test_invalid_mode_is_rejected(self):
         with self.assertRaises(ValueError):
             download_command("https://example.com/video", ".", "--exec", "best")

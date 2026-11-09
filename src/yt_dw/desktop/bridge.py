@@ -185,7 +185,7 @@ class Bridge(QObject):
                 request = {"url": validate_url(entry.get("url", "")), "folder": self.folder,
                            "mode": data.get("mode", "mp4"), "quality": data.get("quality", "best"),
                            "start": data.get("start", ""), "end": data.get("end", ""),
-                           "thumbnail": bool(data.get("thumbnail", False)), "language": data.get("language", ""), "track": data.get("track", "")}
+                           "thumbnail": bool(data.get("thumbnail", False)), "embed": data.get("embed", False) is True, "language": data.get("language", ""), "track": data.get("track", "")}
                 download_command(**request)  # Validate every request before mutating the queue.
                 requests.append((request, str(entry.get("title") or request["url"])[:500]))
             pending_signatures = {self.queue.signature(j["request"]) for j in self.queue.jobs if j["state"] not in TERMINAL}

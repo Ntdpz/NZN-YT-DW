@@ -9,11 +9,16 @@ import argparse, fnmatch, hashlib, json, os, subprocess, sys
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = 'docs/architecture/manifest.json'
 DIAGRAMS = [('architecture', 'system.architecture.json', 'system.html'),
-            ('workflow', 'download.workflow.json', 'download.html')]
+            ('workflow', 'download.workflow.json', 'download.html'),
+            ('architecture', 'android.architecture.json', 'android.html')]
 PATTERNS = ['src/**/*.py', 'assets/ui/*.js', 'assets/ui/*.css', 'assets/ui/index.html',
             'assets/ui/player.html', 'assets/tokens.css', 'scripts/build/*',
             'scripts/dev/*.py', 'scripts/maintenance/*.py', '.githooks/pre-commit',
-            '.github/workflows/*.yml', 'pyproject.toml', 'run.py', 'Setup.ps1', 'vendor/*dependencies.json']
+            '.github/workflows/*.yml', 'pyproject.toml', 'run.py', 'Setup.ps1', 'vendor/*dependencies.json',
+            'android/*.kts', 'android/gradle.properties', 'android/gradle/wrapper/*',
+            'android/gradlew', 'android/gradlew.bat', 'android/toolchain-candidate.json', 'android/ffmpegkit-candidate.json',
+            'android/scripts/*.py', 'android/core/src/**/*.kt', 'android/app/src/main/java/**/*.kt',
+            'android/app/src/main/AndroidManifest.xml']
 
 def relevant(name):
     return '__pycache__' not in name and any(fnmatch.fnmatch(name, pat) for pat in PATTERNS)
@@ -32,6 +37,10 @@ def sources(staged=False):
     if not staged:
         for directory in ('assets', 'scripts', 'vendor', '.githooks', '.github/workflows'):
             paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/directory).rglob('*') if p.is_file()]
+        for directory in ('android/core/src', 'android/app/src/main/java', 'android/scripts', 'android/gradle/wrapper'):
+            paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/directory).rglob('*') if p.is_file()]
+        paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'android').glob('*') if p.is_file()]
+        paths += ['android/core/build.gradle.kts', 'android/app/build.gradle.kts', 'android/app/src/main/AndroidManifest.xml']
         paths += ['pyproject.toml', 'run.py', 'Setup.ps1']
     return {name: sha(content(name, staged).replace(b"\r\n", b"\n")) for name in sorted(set(paths)) if relevant(name)}
 

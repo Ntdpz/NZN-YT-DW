@@ -5,6 +5,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,8 @@ root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root))
 
 release = (root / sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "dist" / "release"
+# Python 3.10 has no tomllib; the project version is a single `version = "x.y.z"` line.
+version = re.search(r'^version = "([^"]+)"', (root / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
 work = root / "build" / ("release-verify-" + uuid.uuid4().hex[:8])
 work.mkdir(parents=True)
 flags = subprocess.CREATE_NO_WINDOW
@@ -103,7 +106,7 @@ assert not shortcut.exists(), "Do not replace an existing YT-DW shortcut during 
 run([release / "YT-DW-Setup-x64.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/SP-", "/NORESTART", "/LANG=thai", "/DIR=" + str(installed), "/TASKS=", "/LOG=" + str(work / "installer.log")], 300)
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path) as entry:
     assert winreg.QueryValueEx(entry, "DisplayName")[0].startswith("YT-DW")
-    assert winreg.QueryValueEx(entry, "DisplayVersion")[0] == "3.2.0"
+    assert winreg.QueryValueEx(entry, "DisplayVersion")[0] == version, version
     assert Path(winreg.QueryValueEx(entry, "InstallLocation")[0]).resolve() == installed.resolve()
 assert shortcut.is_file(), "Start Menu shortcut missing"
 assert not (installed / "Downloads").exists(), "Installer contains downloaded user files"

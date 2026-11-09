@@ -1,0 +1,453 @@
+{
+  "date": "2026-10-02",
+  "timezone": "Asia/Bangkok",
+  "baseline_revision": "c28b653",
+  "baseline_git_status": "clean",
+  "network_probe_2026_10_02": {
+    "android_emulator": "emulator-5580; x86_64; API 37; 16384-byte pages",
+    "core_jvm_tests": "18/18 passed",
+    "instrumented_tests": "4/4 passed after guard/hash/negative cases",
+    "real_public_video_id": "jNQXAC9IVRw",
+    "yt_dlp_metadata": "passed through authenticated CONNECT broker; separate MP4 video/audio streams",
+    "media": "MP4 H.264 plus AAC merged; MP3 converted; ffprobe codec checks passed",
+    "mediastore": "Download/YT-DW/yt-dw-real-test-f22cf739.mp4 744412 bytes and .mp3 163336 bytes; both is_pending=0",
+    "x86_debug_apk": {
+      "bytes": 62672489,
+      "sha256": "dc59583f36ff226bfe5d7a8810193c7d1f923f1babf411574e92e4aedfaeba64"
+    },
+    "arm64_debug_apk": {
+      "bytes": 60706470,
+      "sha256": "f8fa4502c0cb8f2fae54a8249bf8ef4b9c059c2ee44e251809407c84db0e0966"
+    },
+    "physical_arm64_device_test": "not performed",
+    "consumer_release": "blocked"
+  },
+  "jdk": "21.0.10 JetBrains; D:/Android/Android Studio/jbr",
+  "sdk": "C:/Users/admin/AppData/Local/Android/Sdk",
+  "physical_adb_devices": [],
+  "emulator": {
+    "serial": "emulator-5580",
+    "abi": "x86_64",
+    "api": 37,
+    "page_size": 16384,
+    "configured_ram_mb": 2048,
+    "installation": "passed",
+    "activity_launch": "passed",
+    "native_16k_guard": "rejected before native preparation/execution as expected",
+    "font_scale_test": [
+      1.0,
+      2.0
+    ],
+    "pss_kib": 64032,
+    "rss_kib": 168784,
+    "cold_start_ms_samples": [
+      {
+        "conditions": "first launch after install",
+        "value": 4998
+      },
+      {
+        "conditions": "force-stop, fontScale 2",
+        "value": 2832
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "artifact": "yt-dw-arm64-offline-probe.apk",
+      "bytes": 77367306,
+      "sha256": "d398b90b61c7f0eaa89c87cc954c005d87aaceb57ddf198a93bfd29d87677040",
+      "abi": "arm64-v8a",
+      "min_sdk": 29,
+      "target_sdk": 34,
+      "offline_probe_packaging": "passed",
+      "permissions": [
+        "th.ntdpz.ytdw.prototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "signature": "APK v2; debug signing only",
+      "top_level_native": [
+        {
+          "path": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "machine": 183,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 7232,
+              "vaddr": 23616,
+              "align": 16384
+            },
+            {
+              "offset": 8144,
+              "vaddr": 40912,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/arm64-v8a/libffmpeg.so",
+          "machine": 183,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 116832,
+              "vaddr": 133216,
+              "align": 16384
+            },
+            {
+              "offset": 298608,
+              "vaddr": 331376,
+              "align": 16384
+            },
+            {
+              "offset": 315256,
+              "vaddr": 364408,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/arm64-v8a/libffprobe.so",
+          "machine": 183,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 66656,
+              "vaddr": 83040,
+              "align": 16384
+            },
+            {
+              "offset": 213808,
+              "vaddr": 246576,
+              "align": 16384
+            },
+            {
+              "offset": 224440,
+              "vaddr": 273592,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/arm64-v8a/libpython.so",
+          "machine": 183,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 1712,
+              "vaddr": 18096,
+              "align": 16384
+            },
+            {
+              "offset": 2080,
+              "vaddr": 34848,
+              "align": 16384
+            },
+            {
+              "offset": 2544,
+              "vaddr": 51696,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/arm64-v8a/libqjs.so",
+          "machine": 183,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 223264,
+              "vaddr": 239648,
+              "align": 16384
+            },
+            {
+              "offset": 888368,
+              "vaddr": 921136,
+              "align": 16384
+            },
+            {
+              "offset": 914208,
+              "vaddr": 963360,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        }
+      ],
+      "nested_16k_failures": [
+        "usr/lib/libsharpyuv.so",
+        "usr/lib/libwebpdecoder.so",
+        "usr/lib/libwebp.so",
+        "usr/lib/libwebpdemux.so",
+        "usr/lib/libwebpmux.so"
+      ],
+      "consumer_release": "blocked",
+      "real_arm64_device_test": "not performed"
+    },
+    {
+      "artifact": "yt-dw-x86_64-offline-probe.apk",
+      "bytes": 80370835,
+      "sha256": "833fc75c32b3b877c4478d250c65da7c30db0c0114d7c1649aec766f615e04a6",
+      "abi": "x86_64",
+      "min_sdk": 29,
+      "target_sdk": 34,
+      "offline_probe_packaging": "passed",
+      "permissions": [
+        "th.ntdpz.ytdw.prototype.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "signature": "APK v2; debug signing only",
+      "top_level_native": [
+        {
+          "path": "lib/x86_64/libandroidx.graphics.path.so",
+          "machine": 62,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 7872,
+              "vaddr": 24256,
+              "align": 16384
+            },
+            {
+              "offset": 8808,
+              "vaddr": 41576,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/x86_64/libffmpeg.so",
+          "machine": 62,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 118528,
+              "vaddr": 134912,
+              "align": 16384
+            },
+            {
+              "offset": 316784,
+              "vaddr": 349552,
+              "align": 16384
+            },
+            {
+              "offset": 332992,
+              "vaddr": 382144,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/x86_64/libffprobe.so",
+          "machine": 62,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 69808,
+              "vaddr": 86192,
+              "align": 16384
+            },
+            {
+              "offset": 211456,
+              "vaddr": 244224,
+              "align": 16384
+            },
+            {
+              "offset": 222080,
+              "vaddr": 271232,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/x86_64/libpython.so",
+          "machine": 62,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 1664,
+              "vaddr": 18048,
+              "align": 16384
+            },
+            {
+              "offset": 1984,
+              "vaddr": 34752,
+              "align": 16384
+            },
+            {
+              "offset": 2432,
+              "vaddr": 51584,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        },
+        {
+          "path": "lib/x86_64/libqjs.so",
+          "machine": 62,
+          "load_segments": [
+            {
+              "offset": 0,
+              "vaddr": 0,
+              "align": 16384
+            },
+            {
+              "offset": 220560,
+              "vaddr": 236944,
+              "align": 16384
+            },
+            {
+              "offset": 954368,
+              "vaddr": 987136,
+              "align": 16384
+            },
+            {
+              "offset": 980096,
+              "vaddr": 1029248,
+              "align": 16384
+            }
+          ],
+          "static_16k": true
+        }
+      ],
+      "nested_16k_failures": [
+        "usr/lib/libsharpyuv.so",
+        "usr/lib/libwebpdecoder.so",
+        "usr/lib/libwebp.so",
+        "usr/lib/libwebpdemux.so",
+        "usr/lib/libwebpmux.so"
+      ],
+      "consumer_release": "blocked",
+      "real_arm64_device_test": "not performed"
+    }
+  ],
+  "tests": {
+    "windows_unit": {
+      "passed": 34
+    },
+    "kotlin_jvm": {
+      "passed": 6
+    },
+    "host_native_audit": {
+      "passed": 2
+    }
+  },
+  "real_youtube_download": "not performed",
+  "real_arm64_media_conversion": "not performed",
+  "screen_off_network_loss_disk_full_download_tests": "not performed",
+  "battery_measurement": "not performed",
+  "consumer_release": "blocked",
+  "ffmpegkit_replacement": {
+    "version": "7.1.7 full-gpl",
+    "runtime_ffmpeg": "n7.1.5",
+    "sha256": "07ebecf09e6adf1bec3b6ba589220b641919617a14be171be0e628f4b7aef88c",
+    "static_native_files": 20,
+    "static_load_relro": "passed",
+    "emulator": "x86_64 API 37 16 KB configured 2 GB",
+    "offline_mp4_mp3_cancel": "passed",
+    "manual_cancel_retry_short_screen_off": "passed",
+    "python_runtime": "3.12.11",
+    "yt_dlp_version": "2026.08.19",
+    "quickjs_eval": "passed; not EJS challenge",
+    "first_probe_ms": 9023,
+    "retry_screen_off_ms": 5697,
+    "debug_cold_start_ms": 2824,
+    "pss_after_probe_kib": 82892,
+    "rss_after_probe_kib": 205736,
+    "arm64_apk_bytes": 60512746,
+    "x86_64_apk_bytes": 62394837,
+    "actual_device": "not tested",
+    "consumer_release": "blocked: source/license/network/downloader/device gates"
+  },
+  "queue_screen": {
+    "x86_64_16k_emulator": "share, add, force-stop restore, cancel, retry passed",
+    "invalid_private_input": "rejected; existing queue preserved",
+    "font_scale_2": "visually inspected",
+    "download_network": "not implemented; INTERNET permission absent",
+    "physical_arm64": "not tested",
+    "mediastore_test": "2 committed files in Download/YT-DW on x86_64 emulator",
+    "mp4_bytes": 21338,
+    "mp3_bytes": 11202,
+    "pending_after_commit": 0,
+    "public_destination_core_tests": "3 passed; not wired to egress"
+  },
+  "queue_download_probe_2026_10_02": {
+    "core_jvm_tests": "20/20 passed",
+    "instrumented_tests": "8/8 passed in one suite after service lifecycle fix",
+    "emulator": "emulator-5580; API 37; x86_64; 16384-byte pages; configured RAM 2 GB",
+    "queue": "MP4 360p then MP3 128 kbps succeeded; one active slot; both MediaStore is_pending=0",
+    "screen_off": "short real queued download passed; not Doze/OEM/long-duration assurance",
+    "notification_cancel": "own notification PendingIntent cancelled active metadata/download job; retry returns QUEUED",
+    "process_group": "owned Python session and inherited sleep child stopped; fresh offline tool succeeded",
+    "sample_ui_previous_run": "MP4 744412 and MP3 163336 bytes; next manual cancellation created no new sample pair",
+    "manual_ui_this_run": "app launched and screenshot inspected; extra ADB share/tap sequence rejected by automatic approval review without further reason",
+    "cold_start_single_sample_ms": 3584,
+    "idle_after_launch_pss_kib": 66129,
+    "idle_after_launch_rss_kib": 187768,
+    "peak_ram_battery_heat": "not measured",
+    "artifacts": [
+      {
+        "artifact": "yt-dw-x86_64-queue-download-probe.apk",
+        "bytes": 62732603,
+        "sha256": "e00911c84408b4cce39c22b565d909d33b894ea69928049ea37f1253badfe8a9",
+        "abi": "x86_64",
+        "min_sdk": 29,
+        "target_sdk": 34,
+        "packaging_audit": "passed",
+        "runtime": "8/8 emulator tests passed"
+      },
+      {
+        "artifact": "yt-dw-arm64-queue-download-probe.apk",
+        "bytes": 60788576,
+        "sha256": "b6d68ee690d21305c69a024365326c1e17159840c5cfdb68b83c9b05b227fde1",
+        "abi": "arm64-v8a",
+        "min_sdk": 29,
+        "target_sdk": 34,
+        "packaging_audit": "passed",
+        "runtime": "not tested on physical device"
+      }
+    ],
+    "consumer_release": "blocked: licenses/source, ARM64/device/security matrix, target SDK/onTimeout, SAF, network-loss/storage-full",
+    "physical_adb_devices": []
+  }
+}

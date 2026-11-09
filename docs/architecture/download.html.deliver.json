@@ -6,12 +6,12 @@
   "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.workflow.json",
   "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.html",
   "specification": {
-    "sha256": "68066fdd7c8a09e851b898fbdecca63ef35d00e5073a93d530cc3c63d447255c",
-    "bytes": 5792
+    "sha256": "402d041ba5ebddc06059cb3f06d07acb0a65ba7ea2a74eb0a1c6c9229c5304f3",
+    "bytes": 6226
   },
   "artifact": {
-    "sha256": "1bb9d6747319982d05ecbf4854dd0ea5537c07638f60f6eb948e35f2e23ffd70",
-    "bytes": 819131
+    "sha256": "f216f88e423ca1f9371effd745507ac9bb00a0d7bc20796d710a2ea2f29fcd74",
+    "bytes": 819610
   },
   "validation": {
     "checksPassed": 9,

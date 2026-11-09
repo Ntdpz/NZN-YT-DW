@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\android.architecture.json",
+  "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\android.html",
+  "specification": {
+    "sha256": "3b3361152d4ef49f201ad52d5c02849107271db2de1bc150d7a2f03421df4a92",
+    "bytes": 6369
+  },
+  "artifact": {
+    "sha256": "630032ea6a3452357fce661fcd43b4888ecf6b45d19e9ca2b2217981a5da1e27",
+    "bytes": 818293
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  }
+}

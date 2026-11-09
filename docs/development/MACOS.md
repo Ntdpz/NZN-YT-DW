@@ -92,8 +92,8 @@ credentials โดยผู้ดูแล; ไม่ใส่ password/token �
 .venv/bin/python scripts/build/package_macos.py \
   --identity 'Developer ID Application: YOUR NAME (TEAMID)' \
   --keychain-profile 'YT-DW-notary'
-.venv/bin/python scripts/build/verify_macos.py dist/macos-release/YT-DW-3.2.0-macOS-arm64.dmg --signed
-.venv/bin/python scripts/build/verify_macos.py dist/macos-release/YT-DW-3.2.0-macOS-arm64.zip --signed
+.venv/bin/python scripts/build/verify_macos.py dist/macos-release/YT-DW-3.2.1-macOS-arm64.dmg --signed
+.venv/bin/python scripts/build/verify_macos.py dist/macos-release/YT-DW-3.2.1-macOS-arm64.zip --signed
 ```
 
 สคริปต์ sign Mach-O และ nested bundles จากด้านในออก, เปิด Hardened Runtime,
