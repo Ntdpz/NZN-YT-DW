@@ -1,4 +1,5 @@
 """Verify the real public Windows update in an isolated hosted runner."""
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -41,7 +42,7 @@ def free_port():
 
 
 def call(page, expression):
-    with create_connection(page, timeout=4, suppress_origin=True) as ws:
+    with closing(create_connection(page, timeout=4, suppress_origin=True)) as ws:
         ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expression, "returnByValue": True}}))
         while True:
             response = json.loads(ws.recv())
