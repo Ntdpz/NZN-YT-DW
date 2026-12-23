@@ -7,8 +7,8 @@
   "visualReview": "pending",
   "artifact": {
     "path": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\download.html",
-    "sha256": "2794ea6f79a66b6c25eddfe4932f4d91786a4d70f8ae6fd7cc68660169bea665",
-    "bytes": 820150
+    "sha256": "4a41aaab52a8193b79fc7df1c1d4e2ea86782f6951eace7bb0b4643f8a22cba9",
+    "bytes": 820357
   },
   "state": {
     "detail": "read",
@@ -64,8 +64,8 @@
         "overflowX": false,
         "overflowY": false,
         "ok": true,
-        "readerWidth": 1485,
-        "diagramWidth": 1455,
+        "readerWidth": 1448,
+        "diagramWidth": 1418,
         "viewBoxWidth": 1223,
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNodeText": "คลิป / หลายลิงก์",
@@ -194,8 +194,8 @@
         "overflowX": false,
         "overflowY": false,
         "ok": true,
-        "readerWidth": 1485,
-        "diagramWidth": 1455,
+        "readerWidth": 1448,
+        "diagramWidth": 1418,
         "viewBoxWidth": 1223,
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNodeText": "คลิป / หลายลิงก์",
@@ -323,8 +323,8 @@
         "overflowX": false,
         "overflowY": false,
         "ok": true,
-        "readerWidth": 1485,
-        "diagramWidth": 1455,
+        "readerWidth": 1448,
+        "diagramWidth": 1418,
         "viewBoxWidth": 1223,
         "minimumProjectedNodeTextPx": 8,
         "minimumProjectedNodeText": "คลิป / หลายลิงก์",

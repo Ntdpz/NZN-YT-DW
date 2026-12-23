@@ -2,9 +2,9 @@
 <html lang="th"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' qrc:; script-src 'self' qrc:; style-src 'self'; img-src 'self' https:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>YT-DW</title><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="styles.css"><script defer src="qrc:///qtwebchannel/qwebchannel.js"></script><script defer src="app.js"></script>
+<title>NZN-YT-DW</title><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="styles.css"><script defer src="qrc:///qtwebchannel/qwebchannel.js"></script><script defer src="app.js"></script>
 </head><body>
-<header class="topbar"><div class="brand-group"><div class="brand"><img src="icon.svg" width="32" height="32" alt=""><span>YT-DW<span class="brand-dot">.</span></span></div><span class="brand-caption">โหลดเพลงและวิดีโอ</span></div><button class="quiet" id="command-open" title="คำสั่งลัด Ctrl+K">เมนู <kbd>Ctrl K</kbd></button></header>
+<header class="topbar"><div class="brand-group"><div class="brand"><img src="icon.svg" width="32" height="32" alt=""><span>NZN-YT-DW<span class="brand-dot">.</span></span></div><span class="brand-caption">โหลดเพลงและวิดีโอ</span></div><button class="quiet" id="command-open" title="คำสั่งลัด Ctrl+K">เมนู <kbd>Ctrl K</kbd></button></header>
 <main><div class="page-heading"><div><h1>เพลงโปรด โหลดเก็บไว้ฟัง</h1><p>วางลิงก์ เลือกสิ่งที่ต้องการ แล้วกดดาวน์โหลด</p></div><div class="view-tabs" role="tablist" aria-label="ส่วนของโปรแกรม"><button id="view-controls" role="tab" aria-selected="true" aria-controls="controls-pane">ดาวน์โหลด</button><button id="view-activity" role="tab" aria-selected="false" aria-controls="activity-pane">รายการ</button></div><span class="local-note"><span class="status-dot"></span> ไฟล์เก็บในเครื่องของคุณ</span></div>
 <div class="workbench"><section id="controls-pane" class="controls" aria-labelledby="source-heading">
 <h2 id="source-heading"><span class="step-number">1</span><label for="url">วางลิงก์จาก YouTube</label></h2><form id="source-form" novalidate>
@@ -21,15 +21,16 @@
 <aside id="activity-pane" class="activity" aria-labelledby="activity-heading"><div class="activity-head"><h2 id="activity-heading">รายการดาวน์โหลด</h2><span class="badge" id="state-badge">พร้อมเริ่ม</span></div>
 <div class="queue-controls"><button class="outline" id="queue-pause">หยุดพัก</button><button class="quiet" id="queue-manage-open">จัดการรายการ</button></div><p class="helper" id="queue-help">หยุดพักจะให้งานที่เริ่มแล้วโหลดต่อจนเสร็จ</p><div class="progress-block" aria-live="polite"><span class="progress-number" id="percent">0<small>%</small></span><h3 id="status-title">ยังไม่มีงานดาวน์โหลด</h3><p id="status-detail">เพิ่มหลายลิงก์ได้ระหว่างที่คิวกำลังทำงาน</p></div><div class="progress-track" role="progressbar" aria-label="งานที่เสร็จแล้วในคิว" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div><div class="transfer-meta"><div><span>ความเร็วรวม</span><strong id="speed">—</strong></div><div><span>งานที่กำลังโหลด</span><strong id="eta">0 งาน</strong></div></div><button class="cancel" id="cancel" hidden>หยุดอ่านข้อมูล</button><div id="notice" class="notice" role="status" hidden></div>
 <div class="queue-head"><label for="queue-filter" class="sr-only">กรองสถานะงาน</label><select id="queue-filter"><option value="all">ทุกงาน</option><option value="active">กำลังทำงาน</option><option value="queued">รอคิว</option><option value="success">เสร็จแล้ว</option><option value="error">ไม่สำเร็จ / ยกเลิก</option></select></div><div id="queue-list" aria-label="รายการคิว"><p class="empty-history">เพิ่มลิงก์หรือเลือกคลิปจาก Playlist เพื่อเริ่มคิว</p></div><div class="activity-tools"><button id="log-open" class="quiet">ดูรายละเอียด</button></div></aside></div></main>
-<footer><span><span class="footer-brand">YT-DW </span><span id="app-version" class="version">—</span></span><div><span id="tools-status">กำลังตรวจเครื่องมือ</span><button id="update" class="text-button">อัปเดตโปรแกรมโหลด</button><button id="app-update-check" type="button" class="text-button" aria-haspopup="dialog" title="ใช้ได้ใน YT-DW รุ่น Windows ที่ติดตั้งหรือแตกไฟล์แล้ว" disabled>Check for updates</button></div></footer>
+<footer><span id="app-version" class="version" aria-label="เวอร์ชันปัจจุบัน">—</span><div><span id="tools-status">กำลังตรวจเครื่องมือ</span><button id="update" class="text-button">อัปเดตโปรแกรมโหลด</button><button id="app-update-check" type="button" class="text-button" aria-haspopup="dialog" title="ใช้ได้ใน NZN-YT-DW รุ่น Windows ที่ติดตั้งหรือแตกไฟล์แล้ว" disabled>Check for updates</button></div></footer>
 <dialog id="app-update-dialog" aria-labelledby="app-update-heading">
-  <h2 id="app-update-heading">พบ YT-DW รุ่นใหม่</h2>
+  <h2 id="app-update-heading">พบ NZN-YT-DW รุ่นใหม่</h2>
   <dl id="app-update-versions" class="update-versions">
     <div><dt>เวอร์ชันปัจจุบัน</dt><dd id="app-update-current"></dd></div>
     <div><dt>เวอร์ชันใหม่</dt><dd id="app-update-next"></dd></div>
   </dl>
   <p class="helper" id="app-update-asset"></p>
   <p id="app-update-status" class="helper" role="status" hidden></p>
+  <progress id="app-update-progress" max="100" aria-label="ความคืบหน้าการดาวน์โหลดอัปเดต" hidden></progress>
   <div class="app-update-actions">
     <button id="app-update-later" type="button" class="quiet" autofocus>ไว้ภายหลัง</button>
     <button id="app-update-apply" type="button" class="primary">Update &amp; restart</button>

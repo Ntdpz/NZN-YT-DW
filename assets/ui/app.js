@@ -353,27 +353,32 @@ function friendlyError(message) {
 function appUpdate(data) {
   const check = $("app-update-check"), dialog = $("app-update-dialog");
   const status = $("app-update-status"), apply = $("app-update-apply"), later = $("app-update-later");
+  const progress = $("app-update-progress");
   const working = ["downloading", "progress"].includes(data.state);
   const checking = data.state === "checking";
+  progress.hidden = !working || data.percent === 100;
+  if (data.state === "progress") progress.value = data.percent;
+  else progress.removeAttribute("value");
   const showVersions = working || ["available", "apply-error"].includes(data.state);
   check.disabled = checking || working;
   apply.disabled = later.disabled = checking || working;
   apply.hidden = $("app-update-versions").hidden = $("app-update-asset").hidden = !showVersions;
-  setText("app-update-heading", showVersions ? "พบ YT-DW รุ่นใหม่" : "ตรวจสอบอัปเดต YT-DW");
+  setText("app-update-heading", showVersions ? "พบ NZN-YT-DW รุ่นใหม่" : "ตรวจสอบอัปเดต NZN-YT-DW");
   setText("app-update-later", showVersions ? "ไว้ภายหลัง" : "ปิด");
   status.hidden = data.state === "available";
   status.dataset.error = String(data.state.endsWith("-error"));
   if (checking) setText("app-update-status", "กำลังตรวจ GitHub Releases…");
-  else if (data.state === "current") setText("app-update-status", "คุณใช้ YT-DW รุ่นล่าสุดแล้ว");
+  else if (data.state === "current") setText("app-update-status", "คุณใช้ NZN-YT-DW รุ่นล่าสุดแล้ว");
   else if (data.state === "check-error") setText("app-update-status", `ตรวจสอบอัปเดตไม่ได้ · ${data.message}`);
   else if (data.state === "available") {
     setText("app-update-current", `v${data.current}`);
     setText("app-update-next", `v${data.version}`);
     setText("app-update-asset", data.asset);
   } else {
-    setText("app-update-status", data.state === "apply-error" ? data.message :
+    const message = data.state === "apply-error" ? data.message :
       data.percent === 100 ? "กำลังตรวจ SHA-256 และเตรียมเปิดแอปใหม่…" :
-      `กำลังดาวน์โหลดอัปเดต${data.percent === undefined ? "…" : ` · ${data.percent}%`}`);
+      "กำลังดาวน์โหลดอัปเดต…";
+    if (status.textContent !== message) setText("app-update-status", message);
   }
   if (!dialog.open) dialog.showModal();
   if (data.state === "apply-error") apply.focus();
@@ -387,7 +392,7 @@ function receive(raw) {
     if (data.appUpdate) { $("app-update-check").disabled = false; $("app-update-check").removeAttribute("title"); }
     const missing = Object.entries(data.tools).filter(([, exists]) => !exists).map(([name]) => name);
     setText("tools-status", missing.length ? `ขาดเครื่องมือ: ${missing.join(", ")}` : "เครื่องมือพร้อมใช้งาน");
-    if (missing.length) notice("กรุณาติดตั้ง YT-DW รุ่นที่รวมเครื่องมือครบ");
+    if (missing.length) notice("กรุณาติดตั้ง NZN-YT-DW รุ่นที่รวมเครื่องมือครบ");
     if (data.platform === "darwin") { $("command-open").title = "คำสั่งลัด ⌘K"; $("command-open").querySelector("kbd").textContent = "⌘ K"; setText("update", "ดาวน์โหลดรุ่นใหม่"); }
     backend?.uiReady();
   } else if (event === "appUpdate") appUpdate(data);
@@ -549,7 +554,7 @@ renderTimeChoices();
 formatChanged();
 renderQueue(queue);
 if (typeof qt !== "undefined" && typeof QWebChannel !== "undefined") new QWebChannel(qt.webChannelTransport, channel => { backend = channel.objects.backend; backend.message.connect(receive); backend.initialize(); });
-else { setText("folder", "เปิดแอป YT-DW เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "update", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }
+else { setText("folder", "เปิดแอป NZN-YT-DW เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "update", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }
 
 // Command key on Mac; existing Ctrl shortcuts remain available on Windows.
 document.addEventListener("keydown", event => { if (event.metaKey && event.key === "Enter" && !document.querySelector("dialog[open]")) { event.preventDefault(); start("download"); } });

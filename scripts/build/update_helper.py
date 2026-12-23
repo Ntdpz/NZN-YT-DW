@@ -44,7 +44,7 @@ def launch_checked(executable, stage, token, version, env):
             if ready.is_file() and ready.read_bytes() == version.encode("ascii"):
                 return
             time.sleep(0.15)
-        raise RuntimeError(f"เปิด YT-DW {version} ไม่สำเร็จ")
+        raise RuntimeError(f"เปิด NZN-YT-DW {version} ไม่สำเร็จ")
     except Exception:
         if process.poll() is None:
             terminate_tree(process)
@@ -53,7 +53,7 @@ def launch_checked(executable, stage, token, version, env):
 
 
 def message(detail):
-    ctypes.windll.user32.MessageBoxW(None, detail, "YT-DW · อัปเดต", 0x10)
+    ctypes.windll.user32.MessageBoxW(None, detail, "NZN-YT-DW · อัปเดต", 0x10)
 
 
 def finish(stage, payload):

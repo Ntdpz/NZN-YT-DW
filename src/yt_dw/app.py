@@ -38,7 +38,7 @@ class LocalPage(QWebEnginePage):
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("YT-DW · Video Downloader")
+        self.setWindowTitle("NZN-YT-DW")
         self.setWindowIcon(QIcon(str(RESOURCE / "ui" / "icon.svg")))
         self.resize(1180, 820)
         self.setMinimumSize(540, 650)
@@ -61,8 +61,8 @@ class Window(QMainWindow):
         self.preview_player = None
         self.update_ready = None
         if sys.platform == "darwin":
-            app_menu = self.menuBar().addMenu("YT-DW")
-            quit_action = QAction("ออกจาก YT-DW", self)
+            app_menu = self.menuBar().addMenu("NZN-YT-DW")
+            quit_action = QAction("ออกจาก NZN-YT-DW", self)
             quit_action.setShortcut(QKeySequence.StandardKey.Quit)
             quit_action.setMenuRole(QAction.MenuRole.QuitRole)
             quit_action.triggered.connect(self.close)
@@ -139,7 +139,7 @@ def windows_update_startup():
     if not kernel.CreateMutexW(None, False, "Local\\YT-DW-" + key):
         raise ctypes.WinError(ctypes.get_last_error())
     if ctypes.get_last_error() == 183:
-        raise RuntimeError("YT-DW เปิดใช้งานอยู่แล้วในโฟลเดอร์นี้")
+        raise RuntimeError("NZN-YT-DW เปิดใช้งานอยู่แล้วในโฟลเดอร์นี้")
     stage = ROOT / STAGE
     if is_link(stage):
         raise ValueError("ตำแหน่งอัปเดตไม่ถูกต้อง")
@@ -147,7 +147,7 @@ def windows_update_startup():
     if handoff.is_file() and not (stage / "finished").is_file():
         token = handoff.read_text(encoding="ascii")
         if not TOKEN.fullmatch(token) or sys.argv[1:] != ["--update-health", token]:
-            raise RuntimeError(f"กำลังอัปเดต YT-DW · หากอัปเดตหยุดกลางทาง ให้ตรวจสอบ {stage}")
+            raise RuntimeError(f"กำลังอัปเดต NZN-YT-DW · หากอัปเดตหยุดกลางทาง ให้ตรวจสอบ {stage}")
         return stage / (token + ".ready")
     return None
 
@@ -163,10 +163,10 @@ def main():
         try:
             update_ready = windows_update_startup()
         except (OSError, RuntimeError, ValueError) as exc:
-            ctypes.windll.user32.MessageBoxW(None, str(exc), "YT-DW", 0x10)
+            ctypes.windll.user32.MessageBoxW(None, str(exc), "NZN-YT-DW", 0x10)
             return 1
     app = QApplication(sys.argv)
-    app.setApplicationName("YT-DW")
+    app.setApplicationName("NZN-YT-DW")
     app.setApplicationVersion(__version__)
     app.setOrganizationName("Up-Skill")
     window = Window()

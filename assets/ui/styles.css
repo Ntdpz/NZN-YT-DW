@@ -162,8 +162,9 @@ dialog > * { flex-shrink: 0; }
 .app-update-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
 #app-update-asset, #app-update-status { margin: 0; overflow-wrap: anywhere; }
 #app-update-status[data-error="true"] { color: var(--color-error); }
+#app-update-progress { width: 100%; accent-color: var(--color-accent); }
 @media (max-width: 46rem) { #tools-status { display: none; } }
-@media (max-width: 25rem) { .footer-brand, footer #update { display: none; } }
+@media (max-width: 25rem) { footer #update { display: none; } }
 .dialog-head, #collection > .activity-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .dialog-head h2 { font-size: 1.5rem; padding-top: var(--space-sm); }
 .dialog-head button { padding-inline: var(--space-sm); }

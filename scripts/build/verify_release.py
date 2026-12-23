@@ -123,11 +123,11 @@ try:
 except FileNotFoundError:
     pass
 installed = work / "ติดตั้งทดสอบ"
-shortcut = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "YT-DW" / "YT-DW.lnk"
+shortcut = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "YT-DW" / "NZN-YT-DW.lnk"
 assert not shortcut.exists(), "Do not replace an existing YT-DW shortcut during verification"
 run([release / "YT-DW-Setup-x64.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/SP-", "/NORESTART", "/LANG=thai", "/DIR=" + str(installed), "/TASKS=", "/LOG=" + str(work / "installer.log")], 300)
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_path) as entry:
-    assert winreg.QueryValueEx(entry, "DisplayName")[0].startswith("YT-DW")
+    assert winreg.QueryValueEx(entry, "DisplayName")[0] == "NZN-YT-DW"
     assert winreg.QueryValueEx(entry, "DisplayVersion")[0] == version, version
     assert Path(winreg.QueryValueEx(entry, "InstallLocation")[0]).resolve() == installed.resolve()
 assert shortcut.is_file(), "Start Menu shortcut missing"

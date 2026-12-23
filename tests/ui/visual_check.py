@@ -185,7 +185,9 @@ assert js('$("app-update-dialog").scrollWidth <= $("app-update-dialog").clientWi
 wait(200)
 window.view.grab().save(str(artifacts / f"ui-app-update-{scheme}.png"))
 js('appUpdate({state:"downloading"});appUpdate({state:"progress",percent:50})')
-assert js('$("app-update-later").disabled && $("app-update-status").textContent.includes("50%")') is True
+assert js('$("app-update-later").disabled && !$("app-update-progress").hidden && $("app-update-progress").value === 50 && !$("app-update-status").textContent.includes("%")') is True
+js('appUpdate({state:"progress",percent:100})')
+assert js('$("app-update-progress").hidden && $("app-update-status").textContent.includes("SHA-256")') is True
 js('appUpdate({state:"apply-error",message:"SHA-256 ไม่ตรง"})')
 assert js('document.activeElement.id') == "app-update-apply"
 js('$("app-update-later").click()')

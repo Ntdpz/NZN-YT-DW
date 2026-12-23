@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "YT-DW · ภาพรวมการทำงาน",
+    "title": "NZN-YT-DW · ภาพรวมการทำงาน",
     "quality_profile": "showcase",
     "viewBox": [
       1180,
@@ -13,7 +13,7 @@
     {
       "id": "desktop",
       "type": "frontend",
-      "label": "หน้าจอ YT-DW",
+      "label": "หน้าจอ NZN-YT-DW",
       "sublabel": "Windows / macOS · Qt + HTML",
       "pos": [
         40,
@@ -306,7 +306,7 @@
       "title": "ธีมและโลโก้เดสก์ท็อป",
       "items": [
         "CSS ในเครื่องใช้ชุดสี NZN ตามโหมดสว่างหรือมืดที่ WebEngine รายงาน",
-        "SVG ในเครื่องใช้ร่วมกันในหัวแอปและหน้าต่าง Qt",
+        "หน้าต่างและรายการแอป Windows แสดงชื่อ NZN-YT-DW · เลขเวอร์ชันอยู่แยกในหน้าหลัก",
         "สร้าง ICO หลายขนาดจาก SVG สำหรับ Windows EXE"
       ]
     },

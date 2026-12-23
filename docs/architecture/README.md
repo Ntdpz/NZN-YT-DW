@@ -1,8 +1,10 @@
-# YT-DW · ระบบและการทำงาน
+# NZN-YT-DW · ระบบและการทำงาน
 
 เปิด [ภาพรวมระบบ](system.html) และ [ลำดับดาวน์โหลด](download.html)
 ในเว็บเบราว์เซอร์ หรือเปิดไฟล์ HTML ที่ดาวน์โหลดจาก repository.
 Diagram เป็น HTML ไฟล์เดียว มี zoom, light/dark และ export.
+ชื่อหน้าต่าง Qt และชื่อในรายการแอป Windows คือ NZN-YT-DW ส่วนเวอร์ชันแสดงแยกบนหน้าหลักและใน DisplayVersion ของ Windows.
+Windows ใช้ Inno AppId, ตำแหน่งติดตั้ง และชื่อไฟล์ Release เดิมสำหรับการอัปเดตทับตำแหน่งเดิม.
 เนื้อหาเป็นภาษาไทย; ปุ่มควบคุมของ Archify และ HTML locale ใช้ค่าเริ่มต้นอังกฤษ.
 
 Android แยกใน [ต้นแบบ Android](android.html): ณ 2026-10-02 มีคิว Compose,
