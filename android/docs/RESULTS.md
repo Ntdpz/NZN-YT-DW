@@ -121,7 +121,6 @@ Cold start ตัวอย่างเดียว 2,824 ms; หลัง probe 
 | Emulator UI | API 37 x86_64 / page size 16384 / configured RAM 2048 MB: ติดตั้ง/เปิดได้ |
 | Runtime fail closed | แตะตรวจ → ข้อความ FFmpeg ไม่ผ่าน 16 KB ก่อนเตรียม/รัน native tools |
 | Font scale | 1.0 และ 2.0 บน 360dp: ตัวอักษรขยายและเลื่อนถึงปุ่มได้; ยังไม่ใช่ full device accessibility audit |
-| Architecture | update/check ผ่าน 3 diagrams; showcase deliver 9 checks; visual-check light/dark ผ่าน 4 desktop viewports |
 | Perceptual review | ดู screenshot ทั้ง 3 diagram light/dark และหน้าต้นแบบบน emulator; ไม่มี overlap/cut action ที่ตรวจ |
 
 สิทธิ์ actual APK มีเพียง signature permission ของ AndroidX สำหรับ receiver
