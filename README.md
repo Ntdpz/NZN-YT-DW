@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/ui/icon.svg" width="64" height="64" alt="โลโก้ YT-DW รูปนกฮูกกับสัญลักษณ์ตัดคลิป">
+<img src="assets/ui/icon.svg" width="64" height="64" alt="โลโก้ YT-DW รูปนกฮูกสีม่วง">
 
 <h1>YT-DW</h1>
 
@@ -19,7 +19,9 @@
 
 </div>
 
-![หน้าหลัก YT-DW: วางลิงก์ เลือกเพลง วิดีโอ หรือภาพปก และจัดคิวดาวน์โหลด](docs/assets/yt-dw-home.png)
+![หน้าหลัก YT-DW ในธีม NZN โหมดมืด พร้อมตัวเลือกรูปแบบไฟล์และคิวดาวน์โหลด](docs/assets/yt-dw-home.png)
+
+ภาพจากซอร์สปัจจุบัน ธีม NZN ใช้พื้นกรมท่าในโหมดมืดและพื้นลาเวนเดอร์อ่อนในโหมดสว่าง โปรแกรมเลือกโหมดตามการตั้งค่าสีของระบบ [ดูภาพโหมดสว่าง](docs/assets/yt-dw-home-light.png)
 
 ## macOS กำลังพัฒนา
 
