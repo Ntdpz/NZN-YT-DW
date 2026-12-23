@@ -1,0 +1,89 @@
+name: Disposable Windows verification for v3.3.0
+on:
+  push:
+    branches: ['codex/verify-v3.3.0']
+permissions:
+  contents: read
+jobs:
+  verify-draft:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5cdfcf90aa0f836206aeb419b9e3b0ade9961581
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install verification dependency
+        run: python -m pip install PySide6==6.11.2
+      - name: Download complete candidate from GitHub draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @('YT-DW-Setup-x64.exe','YT-DW-Windows-x64.zip','YT-DW-Single-x64.exe','SHA256SUMS.txt')
+          $deadline = (Get-Date).AddMinutes(24)
+          do {
+            $release = gh release view v3.3.0 --repo $env:GITHUB_REPOSITORY --json isDraft,assets 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              $data = $release | ConvertFrom-Json
+              if ($data.isDraft -and @($data.assets | Where-Object state -eq 'uploaded').Count -eq 4 -and
+                  -not (Compare-Object ($files | Sort-Object) ($data.assets.name | Sort-Object))) { break }
+            }
+            if ((Get-Date) -gt $deadline) { throw 'Candidate draft assets were not ready.' }
+            Start-Sleep -Seconds 15
+          } while ($true)
+          gh release download v3.3.0 --repo $env:GITHUB_REPOSITORY --dir dist/release
+          if ($LASTEXITCODE -ne 0) { throw 'Draft asset download failed.' }
+      - name: Verify all three Windows distributables
+        run: python scripts/build/verify_release.py dist/release
+      - name: Verify Portable restart and failed launch rollback
+        run: python tests/integration/app_update_portable.py dist/release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3.3.0-disposable-windows-verification
+          path: |
+            build/release-verify-*/result.json
+            build/release-verify-*/zip.json
+            build/release-verify-*/single.json
+            build/release-verify-*/installer.json
+            build/release-verify-*/installer.log
+            dist/release/SHA256SUMS.txt
+  verify-public-upgrades:
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install test dependencies
+        run: python -m pip install PySide6==6.11.2 websocket-client==1.9.0
+      - name: Download v3.2.3 baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v3.2.3 --repo $env:GITHUB_REPOSITORY --dir build/v323-baseline
+      - name: Wait for validated v3.3.0 to be public and latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $deadline = (Get-Date).AddMinutes(35)
+          do {
+            $tag = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+            if ($LASTEXITCODE -eq 0 -and $tag -eq 'v3.3.0') { break }
+            if ((Get-Date) -gt $deadline) { throw 'Validated v3.3.0 was not published.' }
+            Start-Sleep -Seconds 15
+          } while ($true)
+      - name: Exercise Check for updates and Update and restart across all forms
+        run: python tests/integration/release_v330_public.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3.3.0-public-upgrade-evidence
+          path: build/v330-public-upgrade-evidence.json
