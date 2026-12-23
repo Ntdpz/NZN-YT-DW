@@ -2,15 +2,15 @@
 
 <img src="assets/ui/icon.svg" width="64" height="64" alt="โลโก้ YT-DW รูปนกฮูกสีม่วง">
 
-<h1>YT-DW</h1>
+<h1>NZN-YT-DW</h1>
 
 <p><strong>โหลดเพลง วิดีโอ และภาพปก จากลิงก์ที่คุณเลือก</strong><br>
 โปรแกรมภาษาไทยสำหรับ Windows ตัวหนังสืออ่านง่าย พร้อมเครื่องเล่นวิดีโอในหน้าหลัก</p>
 
 <p>
-<a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Single-x64.exe"><strong>ดาวน์โหลดแบบไฟล์เดียว</strong></a> &nbsp; · &nbsp;
-<a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Windows-x64.zip"><strong>ดาวน์โหลด ZIP</strong></a> &nbsp; · &nbsp;
-<a href="https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Setup-x64.exe"><strong>ดาวน์โหลด Installer</strong></a>
+<a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Single-x64.exe"><strong>ดาวน์โหลดแบบไฟล์เดียว</strong></a> &nbsp; · &nbsp;
+<a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Windows-x64.zip"><strong>ดาวน์โหลด ZIP</strong></a> &nbsp; · &nbsp;
+<a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Setup-x64.exe"><strong>ดาวน์โหลด Installer</strong></a>
 </p>
 
 <p><a href="docs/USER_GUIDE.md">คู่มือการใช้งาน</a></p>
@@ -67,13 +67,19 @@
 
 | แบบดาวน์โหลด | วิธีเปิดใช้ |
 | --- | --- |
-| **[ไฟล์เดียว .exe](https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Single-x64.exe)** | บันทึกไว้ใน Documents หรือ Desktop แล้วดับเบิลคลิก เปิดครั้งแรกอาจใช้เวลาสักครู่ |
-| **[ZIP แบบพกพา](https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Windows-x64.zip)** | แตกไฟล์ เปิดโฟลเดอร์ YT-DW แล้วดับเบิลคลิก YT-DW.exe ย้ายโปรแกรมได้ทั้งโฟลเดอร์ |
-| **[ตัวติดตั้ง Installer](https://github.com/Ntdpz/YT-DW/releases/latest/download/YT-DW-Setup-x64.exe)** | เปิดไฟล์ กด Next → Install แล้วเปิด YT-DW จาก Start Menu ถอนการติดตั้งผ่าน Settings ของ Windows ได้ |
+| **[ไฟล์เดียว .exe](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Single-x64.exe)** | บันทึกไว้ใน Documents หรือ Desktop แล้วดับเบิลคลิก เปิดครั้งแรกอาจใช้เวลาสักครู่ |
+| **[ZIP แบบพกพา](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Windows-x64.zip)** | แตกไฟล์ เปิดโฟลเดอร์ YT-DW แล้วดับเบิลคลิก YT-DW.exe ย้ายโปรแกรมได้ทั้งโฟลเดอร์ |
+| **[ตัวติดตั้ง Installer](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Setup-x64.exe)** | เปิดไฟล์ กด Next → Install แล้วเปิด YT-DW จาก Start Menu ถอนการติดตั้งผ่าน Settings ของ Windows ได้ |
 
 โปรแกรมเก็บไฟล์ที่โหลดในโฟลเดอร์ **Downloads ของ Windows** เป็นค่าเริ่มต้น เปลี่ยนที่เก็บเองได้บนหน้าหลัก ไฟล์เพลงและวิดีโอของคุณจะยังอยู่หลังถอนการติดตั้ง
 
-[ดูทุกรุ่นและบันทึกการอัปเดต](https://github.com/Ntdpz/YT-DW/releases)
+[ดูทุกรุ่นและบันทึกการอัปเดต](https://github.com/Ntdpz/NZN-YT-DW/releases)
+
+## อัปเดตแอป Windows
+
+ดูเวอร์ชันปัจจุบันที่ด้านล่างหน้าหลัก แล้วกด **Check for updates** เพื่อตรวจรุ่นล่าสุดบน GitHub เมื่อพบรุ่นใหม่ แอปจะแสดงเวอร์ชันเดิมและเวอร์ชันใหม่พร้อมชื่อไฟล์ตามรูปแบบที่ใช้อยู่ กด **Update & restart** เพื่อดาวน์โหลด ตรวจ SHA-256 แล้วอัปเดตที่ตำแหน่งเดิมและเปิดแอปใหม่ รุ่น Portable จะคืนไฟล์เดิมหากเปิดรุ่นใหม่ไม่สำเร็จ
+
+รุ่นที่เผยแพร่คือ **v3.2.3** หากรุ่นที่ใช้อยู่ยังไม่มีปุ่ม **Check for updates** ให้ดาวน์โหลดตัวติดตั้งหรือไฟล์ Portable จากลิงก์ด้านบนเพื่ออัปเดตครั้งแรก ชื่อแอป **NZN-YT-DW** แบบไม่มีเวอร์ชันต่อท้ายและแถบความคืบหน้าการดาวน์โหลดอัปเดตอยู่ในซอร์สแล้วและรอเผยแพร่ในรุ่นถัดไป
 
 ## ใช้งานใน 3 ขั้นตอน
 
@@ -112,7 +118,7 @@
 **ไฟล์ถูกส่งไปเว็บแปลงไฟล์ไหม?**  
 การแปลงเสียงและวิดีโอทำในเครื่องด้วย FFmpeg ไม่ต้องอัปโหลดไปเว็บแปลงไฟล์ การอ่านข้อมูล ดาวน์โหลด ภาพปก และเครื่องเล่นยังเชื่อมต่อเว็บต้นทางหรือ CDN ที่เกี่ยวข้อง
 
-ใช้กับเนื้อหาที่คุณมีสิทธิ์ดาวน์โหลด หากพบปัญหา [แจ้งปัญหาพร้อมข้อความที่โปรแกรมแสดง](https://github.com/Ntdpz/YT-DW/issues)
+ใช้กับเนื้อหาที่คุณมีสิทธิ์ดาวน์โหลด หากพบปัญหา [แจ้งปัญหาพร้อมข้อความที่โปรแกรมแสดง](https://github.com/Ntdpz/NZN-YT-DW/issues)
 
 ---
 
