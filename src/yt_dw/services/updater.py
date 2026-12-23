@@ -1,5 +1,6 @@
 """Checksum-required Windows update transaction; macOS bundles stay immutable."""
 import hashlib
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ import urllib.request
 
 from yt_dw.services.network import EgressProxy
 
-RELEASES = "https://github.com/Ntdpz/YT-DW/releases"
+RELEASES = "https://github.com/Ntdpz/NZN-YT-DW/releases"
 
 
 def verify_payload(path, expected):
@@ -61,19 +62,23 @@ class RequiredProxy(urllib.request.ProxyHandler):
         return None  # HTTPSHandler retains TLS verification through CONNECT.
 
 
-def update_windows_tool(destination, cancelled, log):
+@contextmanager
+def release_fetcher(cancelled=None):
     with EgressProxy() as proxy:
         opener = urllib.request.build_opener(RequiredProxy({"http": proxy.url, "https": proxy.url}), _Redirect())
 
-        def fetch(url, limit, target=None):
-            request = urllib.request.Request(official_url(url), headers={"User-Agent": "YT-DW", "Accept": "application/octet-stream"})
+        def fetch(url, limit, target=None, *, accept="application/octet-stream", progress=None):
+            request = urllib.request.Request(official_url(url), headers={"User-Agent": "YT-DW", "Accept": accept})
             chunks, size = [], 0
+            deadline = time.monotonic() + 900
             with opener.open(request, timeout=20) as response:
                 official_url(response.url)
                 while True:
-                    if cancelled.is_set():
+                    if cancelled and cancelled.is_set():
                         raise InterruptedError("ยกเลิกการอัปเดต")
-                    chunk = response.read(1024 * 1024)
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("ดาวน์โหลดอัปเดตเกินเวลาที่กำหนด")
+                    chunk = response.read1(1024 * 1024)
                     if not chunk:
                         break
                     size += len(chunk)
@@ -83,7 +88,15 @@ def update_windows_tool(destination, cancelled, log):
                         target.write(chunk)
                     else:
                         chunks.append(chunk)
-            return b"".join(chunks)
+                    if progress:
+                        progress(size)
+            return size if target else b"".join(chunks)
+
+        yield fetch
+
+
+def update_windows_tool(destination, cancelled, log):
+    with release_fetcher(cancelled) as fetch:
 
         metadata = json.loads(fetch("https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest", 1024 * 1024))
         assets = {item["name"]: item for item in metadata["assets"]}

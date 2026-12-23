@@ -18,6 +18,8 @@ from PySide6.QtCore import QStandardPaths
 
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "tests/integration"))
+from app_update_portable import exercise
 
 release = (root / sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "dist" / "release"
 # Python 3.10 has no tomllib; the project version is a single `version = "x.y.z"` line.
@@ -41,6 +43,8 @@ def smoke(executable, name):
     run([executable, "--smoke-test", report, "--smoke-local-media", sample])
     result = json.loads(report.read_text(encoding="utf-8"))
     assert result["connected"] and result["ready"], result
+    assert result["version"] == "v" + version and result["update_helper"], result
+    assert result["update_mode"] == ("portable" if name == "zip" else name), result
     assert result["tools"] == "เครื่องมือพร้อมใช้งาน", result
     assert all(check["exit_code"] == 0 for check in result["tool_checks"].values()), result
     assert Path(result["data_root"]) == executable.parent, result
@@ -66,9 +70,13 @@ if "--portable-only" in sys.argv:
     print("PASS: isolated portable launch, bundled tools, local MP3 cut; ZIP/single/installer are not checked in this mode.")
     sys.exit(0)
 
+checksums = [line.split("  ", 1) for line in (release / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()]
+names = [name for _, name in checksums]
+expected_names = {"YT-DW-Windows-x64.zip", "YT-DW-Single-x64.exe", "YT-DW-Setup-x64.exe"}
+assert len(set(names)) == len(names) and set(names) <= expected_names, names
+assert set(names) == expected_names or "--zip-only" in sys.argv and "YT-DW-Windows-x64.zip" in names, names
 zip_checksum_verified = False
-for line in (release / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines():
-    expected, name = line.split("  ", 1)
+for expected, name in checksums:
     if "--zip-only" in sys.argv and name != "YT-DW-Windows-x64.zip":
         continue
     hasher = hashlib.sha256()
@@ -102,6 +110,10 @@ assert list(single_folder.iterdir()) == [single]
 single_result = smoke(single, "single")
 assert single_result["data_root"] != single_result["resource_root"], single_result
 assert not Path(single_result["resource_root"]).exists(), "One-file extraction was not cleaned up"
+sums = {name: checksum for checksum, name in checksums}
+single_backup = exercise(single_folder, release / single.name, sums[single.name], success=True, mode="single",
+                         executable_name=single.name, bundled_helper=portable / "_internal" / "YT-DW-Updater.exe")
+assert (single_backup / single.name).is_file(), single_backup
 
 # Keep the real user's existing installation intact if this test is reused later.
 registry_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E82FAF1-557E-4875-9853-47B7C33F120B}_is1"
@@ -134,6 +146,12 @@ state = installed / "data" / "settings.json"
 state.parent.mkdir(exist_ok=True)
 state.write_text('{"verification":true}', encoding="utf-8")
 preserved = {path: path.read_bytes() for path in (state, output)}
+setup = "YT-DW-Setup-x64.exe"
+exercise(installed, release / setup, sums[setup], success=True, mode="installer")
+assert all(path.exists() for path in preserved), "Update removed user files"
+assert json.loads(state.read_text(encoding="utf-8"))["verification"] is True
+assert output.read_bytes() == preserved[output]
+preserved[state] = state.read_bytes()  # The relaunched app saves its settings on close.
 run([installed / "unins000.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], 180)
 assert not (installed / "YT-DW.exe").exists() and not shortcut.exists()
 assert all(path.read_bytes() == content for path, content in preserved.items()), "Uninstaller removed user data"
@@ -142,6 +160,6 @@ try:
         raise AssertionError("Uninstall entry remains")
 except FileNotFoundError:
     pass
-summary = {"checksums": True, "zip_launch": True, "single_launch": True, "installer_launch": True, "start_menu_shortcut": True, "mp3_cut": info, "uninstall": True, "user_files_preserved": True, "clean_path": True, "test_directory": str(work)}
+summary = {"checksums": True, "zip_launch": True, "single_launch": True, "single_update": True, "installer_launch": True, "installer_update": True, "start_menu_shortcut": True, "mp3_cut": info, "uninstall": True, "user_files_preserved": True, "clean_path": True, "test_directory": str(work)}
 (work / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(summary, ensure_ascii=False), flush=True)

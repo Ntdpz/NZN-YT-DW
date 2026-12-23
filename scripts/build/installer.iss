@@ -1,4 +1,4 @@
-#define AppVersion "3.2.1"
+#define AppVersion "3.2.3"
 #ifndef ReleaseDirectory
   #define ReleaseDirectory "..\..\dist\release"
 #endif
@@ -8,7 +8,7 @@ AppId={{8E82FAF1-557E-4875-9853-47B7C33F120B}
 AppName=YT-DW
 AppVersion={#AppVersion}
 AppPublisher=Up-Skill
-AppPublisherURL=https://github.com/Ntdpz/YT-DW
+AppPublisherURL=https://github.com/Ntdpz/NZN-YT-DW
 DefaultDirName={localappdata}\Programs\YT-DW
 DefaultGroupName=YT-DW
 DisableProgramGroupPage=yes

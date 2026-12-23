@@ -6,7 +6,7 @@
     "quality_profile": "showcase",
     "viewBox": [
       1180,
-      500
+      580
     ]
   },
   "components": [
@@ -17,7 +17,7 @@
       "sublabel": "Windows / macOS · Qt + HTML",
       "pos": [
         40,
-        135
+        235
       ],
       "size": [
         225,
@@ -31,7 +31,7 @@
       "sublabel": "QWebChannel + คำสั่ง",
       "pos": [
         330,
-        135
+        235
       ],
       "size": [
         225,
@@ -45,7 +45,7 @@
       "sublabel": "พัก / เรียง / ลองใหม่",
       "pos": [
         620,
-        135
+        235
       ],
       "size": [
         225,
@@ -59,7 +59,7 @@
       "sublabel": "QThread งานเบื้องหลัง",
       "pos": [
         910,
-        135
+        235
       ],
       "size": [
         225,
@@ -73,7 +73,7 @@
       "sublabel": "OS process group + proxy",
       "pos": [
         910,
-        250
+        350
       ],
       "size": [
         225,
@@ -87,7 +87,7 @@
       "sublabel": "อ่านลิงก์ · ปิด plugin",
       "pos": [
         620,
-        250
+        350
       ],
       "size": [
         225,
@@ -101,7 +101,7 @@
       "sublabel": "แปลงไฟล์ / JavaScript",
       "pos": [
         330,
-        250
+        350
       ],
       "size": [
         225,
@@ -115,7 +115,7 @@
       "sublabel": "Downloads ของระบบ",
       "pos": [
         40,
-        250
+        350
       ],
       "size": [
         225,
@@ -129,7 +129,7 @@
       "sublabel": "Mac: App Support · Win: data",
       "pos": [
         620,
-        20
+        120
       ],
       "size": [
         225,
@@ -143,7 +143,7 @@
       "sublabel": "profile แยก · ไม่มี bridge",
       "pos": [
         40,
-        20
+        120
       ],
       "size": [
         225,
@@ -157,7 +157,7 @@
       "sublabel": "HTTPS + สื่อจากต้นทาง",
       "pos": [
         40,
-        365
+        465
       ],
       "size": [
         225,
@@ -171,12 +171,28 @@
       "sublabel": "ตรวจ DNS/IP ก่อนเชื่อมต่อ",
       "pos": [
         620,
-        365
+        465
       ],
       "size": [
         225,
         76
       ]
+    },
+    {
+      "id": "app-update",
+      "type": "security",
+      "label": "อัปเดตแอป Windows",
+      "sublabel": "SHA-256 · สลับไฟล์หลังปิดแอป",
+      "pos": [330, 20],
+      "size": [225, 76]
+    },
+    {
+      "id": "github-releases",
+      "type": "cloud",
+      "label": "GitHub Releases",
+      "sublabel": "รุ่นเผยแพร่ · ไฟล์ · SHA256SUMS",
+      "pos": [620, 20],
+      "size": [225, 76]
     }
   ],
   "connections": [
@@ -247,11 +263,11 @@
       "via": [
         [
           10,
-          58
+          158
         ],
         [
           10,
-          403
+          503
         ]
       ]
     },
@@ -267,6 +283,21 @@
       "from": "egress",
       "to": "youtube",
       "label": "public IP เท่านั้น"
+    },
+    {
+      "id": "bridge-app-update",
+      "from": "bridge",
+      "to": "app-update",
+      "label": "ตรวจรุ่น / ยืนยันติดตั้ง",
+      "labelAt": [435, 180]
+    },
+    {
+      "id": "app-update-releases",
+      "from": "app-update",
+      "to": "github-releases",
+      "label": "HTTPS",
+      "fromSide": "right",
+      "toSide": "left"
     }
   ],
   "cards": [
@@ -293,15 +324,17 @@
       "title": "การกู้คืน",
       "items": [
         "เก็บคิวและตำแหน่งที่เลือกใน JSON",
-        "งานค้างเปิดกลับมาในสถานะพัก ไม่เริ่มเครือข่ายเอง"
+        "งานค้างเปิดกลับมาในสถานะพัก",
+        "Portable เปิดไม่สำเร็จ → คืนไฟล์เดิม"
       ]
     },
     {
       "dot": "rose",
       "title": "แยกสิทธิ์",
       "items": [
-        "Windows update: บังคับ SHA256 + backup",
-        "Mac update: ทั้งแอป · signing เป็นขั้นตอนบน Mac"
+        "Installer / Portable ZIP / ไฟล์เดียว เลือกไฟล์ตามรุ่นที่ใช้อยู่",
+        "ตัวช่วยที่มากับแอปรอให้โปรแกรมปิด แล้วติดตั้งและตรวจว่าหน้าหลักพร้อม",
+        "Mac อัปเดตโดยแทนที่ทั้งแอป"
       ]
     }
   ]

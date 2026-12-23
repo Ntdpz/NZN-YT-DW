@@ -2,10 +2,21 @@
 from pathlib import Path
 import os
 import sys
+from PyInstaller.config import CONF
 root = Path(SPECPATH).parents[1]
 macos = sys.platform == 'darwin'
 single = os.environ.get('YT_DW_ONEFILE') == '1'
 datas = [(str(root/'assets/ui'), 'ui'), (str(root/'assets/tokens.css'), '.')]
+if sys.platform == 'win32':
+    work = Path(CONF['workpath'])
+    updater = Analysis([str(root/'scripts/build/update_helper.py')], pathex=[str(root/'src')],
+                       binaries=[], datas=[], hiddenimports=[], hookspath=[], runtime_hooks=[],
+                       excludes=['PySide6', 'unittest'], noarchive=False)
+    updater_exe = EXE(PYZ(updater.pure, name=str(work/'updater.pyz')),
+                      updater.scripts, updater.binaries, updater.datas, [],
+                      name=str(work/'YT-DW-Updater.exe'), console=False,
+                      debug=False, upx=False, strip=False)
+    datas.append((updater_exe.name, '.'))
 if macos:
     datas += [(str(root/'vendor/macos/arm64/tools'), 'tools'),
               (str(root/'THIRD_PARTY.md'), '.'), (str(root/'vendor/macos-dependencies.json'), '.')]
@@ -44,6 +55,6 @@ else:
     if macos:
         app = BUNDLE(coll, name='YT-DW.app', icon=str(root/'build/macos-icon.icns'),
                      bundle_identifier='com.upskill.yt-dw',
-                     info_plist={'CFBundleShortVersionString': '3.2.1', 'CFBundleVersion': '3.2.1',
+                     info_plist={'CFBundleShortVersionString': '3.2.3', 'CFBundleVersion': '3.2.3',
                                  'LSMinimumSystemVersion': '13.0', 'NSHighResolutionCapable': True,
                                  'NSHumanReadableCopyright': 'YT-DW and bundled third-party licenses'})

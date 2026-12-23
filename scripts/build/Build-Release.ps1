@@ -4,7 +4,8 @@ $taskRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location -LiteralPath $taskRoot
 $taskPython = Join-Path $taskRoot '.venv\Scripts\python.exe'
 if (-not $InnoCompiler) {
-    foreach ($taskCandidate in @('build\compiler\inno\ISCC.exe','C:\Program Files\Inno Setup 7\ISCC.exe','C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
+    foreach ($taskCandidate in @('build\compiler\inno\ISCC.exe','C:\Program Files\Inno Setup 7\ISCC.exe','C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+            (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 7\ISCC.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'))) {
         if (Test-Path -LiteralPath $taskCandidate) { $InnoCompiler = (Resolve-Path -LiteralPath $taskCandidate).Path; break }
     }
 }

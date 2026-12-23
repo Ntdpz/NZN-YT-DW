@@ -13,6 +13,7 @@ from PySide6.QtCore import QEventLoop, QTimer
 from PySide6.QtWidgets import QApplication
 from yt_dw.app import Window
 from yt_dw.core.queue import QueueState
+from yt_dw import __version__
 
 
 app = QApplication([])
@@ -173,6 +174,26 @@ for dialog in ("advanced-dialog", "queue-manage", "collection", "job-details", "
 window.resize(1180, 820)
 wait(250)
 print("PASS secondary dialogs at 320px")
+
+assert js('$("app-version").textContent') == f"v{__version__}"
+window.resize(540, 650)
+wait(250)
+js('appUpdate({state:"available",current:"3.2.2",version:"3.3.0",asset:"YT-DW-Windows-x64.zip"})')
+assert js('$("app-update-dialog").open && $("app-update-next").textContent === "v3.3.0"') is True
+assert js('document.activeElement.id') == "app-update-later"
+assert js('$("app-update-dialog").scrollWidth <= $("app-update-dialog").clientWidth') is True
+wait(200)
+window.view.grab().save(str(artifacts / f"ui-app-update-{scheme}.png"))
+js('appUpdate({state:"downloading"});appUpdate({state:"progress",percent:50})')
+assert js('$("app-update-later").disabled && $("app-update-status").textContent.includes("50%")') is True
+js('appUpdate({state:"apply-error",message:"SHA-256 ไม่ตรง"})')
+assert js('document.activeElement.id') == "app-update-apply"
+js('$("app-update-later").click()')
+wait(100)
+assert js('!$("app-update-dialog").open && document.activeElement.id === "app-update-check"') is True
+window.resize(1180, 820)
+wait(250)
+print("PASS app version, update dialog, progress, error and keyboard focus")
 
 assert js('$("url").value="file:///secret";validUrl()') is False
 assert js('$("url").value="https://www.youtube.com/watch?v=test";validUrl()') is True

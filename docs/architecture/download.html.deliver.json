@@ -6,12 +6,12 @@
   "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\download.workflow.json",
   "output": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\download.html",
   "specification": {
-    "sha256": "f0e084cdd3cf34da9d3e1d91ca3877eefb5b8333d2c7344d27a34e495ceadf3a",
-    "bytes": 6423
+    "sha256": "ffd7adc6a4d37564b446172bc4457ba326ea87a7670be89ef4fbb900b6710103",
+    "bytes": 6736
   },
   "artifact": {
-    "sha256": "e6a5c6560d974c5f493a5ba3cc356866b863734beb190fbb73e30e8f078357eb",
-    "bytes": 819822
+    "sha256": "2794ea6f79a66b6c25eddfe4932f4d91786a4d70f8ae6fd7cc68660169bea665",
+    "bytes": 820150
   },
   "validation": {
     "checksPassed": 9,

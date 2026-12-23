@@ -154,6 +154,16 @@ dialog { position: fixed; inset: 0; margin: auto; width: min(700px, calc(100% - 
 dialog[open] { display: flex; flex-direction: column; }
 dialog::backdrop { background: var(--color-overlay); }
 dialog > * { flex-shrink: 0; }
+#app-update-dialog { width: min(480px, calc(100% - 2rem)); gap: var(--space-md); overflow: auto; }
+.update-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin: 0; }
+.update-versions > div { padding: var(--space-sm); border: 1px solid var(--color-control-rule); border-radius: var(--radius-md); }
+.update-versions dt { color: var(--color-muted); font-size: var(--text-sm); }
+.update-versions dd { margin: 0; color: var(--color-ink); font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+.app-update-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
+#app-update-asset, #app-update-status { margin: 0; overflow-wrap: anywhere; }
+#app-update-status[data-error="true"] { color: var(--color-error); }
+@media (max-width: 46rem) { #tools-status { display: none; } }
+@media (max-width: 25rem) { .footer-brand, footer #update { display: none; } }
 .dialog-head, #collection > .activity-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .dialog-head h2 { font-size: 1.5rem; padding-top: var(--space-sm); }
 .dialog-head button { padding-inline: var(--space-sm); }
@@ -279,8 +289,8 @@ pre { font: 400 var(--text-sm)/1.7 var(--font-mono); color: var(--color-log-ink)
   .activity-tools { flex-wrap: wrap; }
   .activity-tools button { padding-inline: var(--space-xs); }
   footer { padding-inline: var(--space-md); }
-  footer > span, #tools-status { display: none; }
-  footer > div { width: 100%; justify-content: flex-end; }
+  footer, footer > div { gap: var(--space-xs); flex-wrap: wrap; }
+  footer .text-button { padding-inline: var(--space-xs); }
   .settings-grid { grid-template-columns: minmax(0, 1fr); }
   dialog { padding: var(--space-lg); }
   .dialog-head h2 { font-size: 1.25rem; }

@@ -29,7 +29,7 @@ with zipfile.ZipFile(archive) as package:
     assert package.testzip() is None, "ZIP CRC verification failed"
     names = set(package.namelist())
     assert not any(name.startswith(("YT-DW/data/", "YT-DW/Downloads/")) for name in names)
-    for required in ("YT-DW/YT-DW.exe", "YT-DW/_internal/ui/player.html", "YT-DW/tools/yt-dlp.exe", "YT-DW/tools/ffmpeg.exe", "YT-DW/tools/ffprobe.exe", "YT-DW/tools/deno.exe", "YT-DW/THIRD_PARTY.md"):
+    for required in ("YT-DW/YT-DW.exe", "YT-DW/_internal/YT-DW-Updater.exe", "YT-DW/_internal/ui/player.html", "YT-DW/tools/yt-dlp.exe", "YT-DW/tools/ffmpeg.exe", "YT-DW/tools/ffprobe.exe", "YT-DW/tools/deno.exe", "YT-DW/THIRD_PARTY.md"):
         assert required in names, required
 
 def digest(path):

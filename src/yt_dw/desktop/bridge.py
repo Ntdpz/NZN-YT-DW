@@ -18,6 +18,8 @@ from yt_dw.services.download_paths import resolve_download_folder
 from yt_dw.resources import DATA
 from yt_dw.services.platform import reveal_command
 from yt_dw.services.updater import RELEASES
+from yt_dw import __version__
+from yt_dw.desktop.app_update import AppUpdate
 
 
 class Bridge(QObject):
@@ -29,6 +31,7 @@ class Bridge(QObject):
         self.worker = None  # Metadata / collection / updater, independent of downloads.
         self.workers = {}
         self.shutting_down = False
+        self.app_update = AppUpdate(self)
         self.state_path = DATA / "settings.json"
         try:
             self.settings = json.loads(self.state_path.read_text(encoding="utf-8"))
@@ -60,8 +63,10 @@ class Bridge(QObject):
             temporary = self.state_path.with_suffix(".tmp")
             temporary.write_text(json.dumps(self.settings, ensure_ascii=False, indent=2), encoding="utf-8")
             temporary.replace(self.state_path)
+            return True
         except OSError as exc:
             self.emit("notice", f"บันทึกคิวไม่ได้: {exc}")
+            return False
 
     @Slot()
     def flush_queue(self):
@@ -79,8 +84,22 @@ class Bridge(QObject):
     def initialize(self):
         self.emit("init", {"folder": self.folder, "history": self.settings.get("history", [])[:100],
                           "platform": sys.platform,
+                          "version": __version__, "appUpdate": self.app_update.supported,
                           "tools": {name: bool(find_tool(name)) for name in ("yt-dlp", "ffmpeg", "ffprobe", "deno")}})
         self.emit("queue", self.queue.snapshot())
+
+    @Slot()
+    def checkAppUpdate(self):
+        self.app_update.check()
+
+    @Slot()
+    def applyAppUpdate(self):
+        self.app_update.apply()
+
+    @Slot()
+    def uiReady(self):
+        if all(find_tool(name) for name in ("yt-dlp", "ffmpeg", "ffprobe", "deno")):
+            self.window.mark_update_ready()
 
     @Slot(str)
     def playPreview(self, payload):
@@ -116,7 +135,7 @@ class Bridge(QObject):
 
     @Slot(str)
     def start(self, payload):
-        if self.worker or self.shutting_down:
+        if self.worker or self.shutting_down or self.app_update.installing:
             return
         try:
             data = json.loads(payload)
@@ -173,7 +192,7 @@ class Bridge(QObject):
 
     @Slot(str)
     def enqueue(self, payload):
-        if self.shutting_down:
+        if self.shutting_down or self.app_update.installing:
             return
         try:
             data = json.loads(payload)
@@ -200,7 +219,7 @@ class Bridge(QObject):
             self.emit("notice", str(exc))
 
     def schedule(self):
-        if self.shutting_down or (self.worker and self.worker.action == "update"):
+        if self.shutting_down or self.app_update.installing or (self.worker and self.worker.action == "update"):
             return
         for job in self.queue.eligible():
             worker = self.worker_class("download", job["request"], self)
@@ -256,6 +275,8 @@ class Bridge(QObject):
 
     @Slot(str)
     def queueControl(self, payload):
+        if self.shutting_down or self.app_update.installing:
+            return
         try:
             data = json.loads(payload)
             action, identifier = data.get("action"), data.get("id")

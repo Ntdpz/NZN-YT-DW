@@ -350,15 +350,48 @@ function friendlyError(message) {
   if (/unsupported url/i.test(message)) return "ลิงก์นี้ยังไม่รองรับ ลองลิงก์หน้าคลิปโดยตรง";
   return String(message || "").slice(0, 500);
 }
+function appUpdate(data) {
+  const check = $("app-update-check"), dialog = $("app-update-dialog");
+  const status = $("app-update-status"), apply = $("app-update-apply"), later = $("app-update-later");
+  const working = ["downloading", "progress"].includes(data.state);
+  const checking = data.state === "checking";
+  const showVersions = working || ["available", "apply-error"].includes(data.state);
+  check.disabled = checking || working;
+  apply.disabled = later.disabled = checking || working;
+  apply.hidden = $("app-update-versions").hidden = $("app-update-asset").hidden = !showVersions;
+  setText("app-update-heading", showVersions ? "พบ YT-DW รุ่นใหม่" : "ตรวจสอบอัปเดต YT-DW");
+  setText("app-update-later", showVersions ? "ไว้ภายหลัง" : "ปิด");
+  status.hidden = data.state === "available";
+  status.dataset.error = String(data.state.endsWith("-error"));
+  if (checking) setText("app-update-status", "กำลังตรวจ GitHub Releases…");
+  else if (data.state === "current") setText("app-update-status", "คุณใช้ YT-DW รุ่นล่าสุดแล้ว");
+  else if (data.state === "check-error") setText("app-update-status", `ตรวจสอบอัปเดตไม่ได้ · ${data.message}`);
+  else if (data.state === "available") {
+    setText("app-update-current", `v${data.current}`);
+    setText("app-update-next", `v${data.version}`);
+    setText("app-update-asset", data.asset);
+  } else {
+    setText("app-update-status", data.state === "apply-error" ? data.message :
+      data.percent === 100 ? "กำลังตรวจ SHA-256 และเตรียมเปิดแอปใหม่…" :
+      `กำลังดาวน์โหลดอัปเดต${data.percent === undefined ? "…" : ` · ${data.percent}%`}`);
+  }
+  if (!dialog.open) dialog.showModal();
+  if (data.state === "apply-error") apply.focus();
+  else if (!checking && !working) later.focus();
+}
 function receive(raw) {
   const { kind: event, data } = JSON.parse(raw);
   if (event === "init") {
     available = Boolean(data.tools["yt-dlp"]); renderFolder(data.folder); lock(false);
+    setText("app-version", `v${data.version}`);
+    if (data.appUpdate) { $("app-update-check").disabled = false; $("app-update-check").removeAttribute("title"); }
     const missing = Object.entries(data.tools).filter(([, exists]) => !exists).map(([name]) => name);
     setText("tools-status", missing.length ? `ขาดเครื่องมือ: ${missing.join(", ")}` : "เครื่องมือพร้อมใช้งาน");
     if (missing.length) notice("กรุณาติดตั้ง YT-DW รุ่นที่รวมเครื่องมือครบ");
     if (data.platform === "darwin") { $("command-open").title = "คำสั่งลัด ⌘K"; $("command-open").querySelector("kbd").textContent = "⌘ K"; setText("update", "ดาวน์โหลดรุ่นใหม่"); }
-  } else if (event === "previewOpened") {
+    backend?.uiReady();
+  } else if (event === "appUpdate") appUpdate(data);
+  else if (event === "previewOpened") {
     document.body.dataset.player = "true"; $("inline-player").hidden = false;
     setText("preview-status", "กำลังเปิดเครื่องเล่น…"); syncPlayerLayout();
   } else if (event === "previewClosed") {
@@ -393,6 +426,11 @@ function receive(raw) {
 $("source-form").addEventListener("submit", event => { event.preventDefault(); start("analyze"); });
 $("download").addEventListener("click", () => start("download"));
 $("update").addEventListener("click", () => start("update"));
+$("app-update-check").addEventListener("click", () => backend?.checkAppUpdate());
+$("app-update-apply").addEventListener("click", () => backend?.applyAppUpdate());
+$("app-update-later").addEventListener("click", () => $("app-update-dialog").close());
+$("app-update-dialog").addEventListener("cancel", event => { if ($("app-update-later").disabled) event.preventDefault(); });
+$("app-update-dialog").addEventListener("close", () => $("app-update-check").focus());
 $("cancel").addEventListener("click", () => backend?.cancel());
 $("choose-folder").addEventListener("click", () => backend?.chooseFolder());
 $("open-folder").addEventListener("click", () => backend?.openFolder());

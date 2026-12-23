@@ -5,6 +5,7 @@ import os
 import sys
 import subprocess
 import time
+import hashlib
 from datetime import datetime
 from pathlib import Path
 
@@ -24,7 +25,9 @@ from yt_dw.services.worker import Worker
 from yt_dw.desktop.bridge import Bridge
 from yt_dw.desktop.player import PreviewPlayer, APP_ID
 from yt_dw.desktop.network import protect_profile
-from yt_dw.resources import DATA
+from yt_dw import __version__
+from yt_dw.resources import DATA, FROZEN
+from yt_dw.services.app_update import STAGE, TOKEN, cleanup_finished, install_mode, is_link
 
 
 class LocalPage(QWebEnginePage):
@@ -56,6 +59,7 @@ class Window(QMainWindow):
         self.view.setUrl(QUrl.fromLocalFile(str(RESOURCE / "ui" / "index.html")))
         self.closing = False
         self.preview_player = None
+        self.update_ready = None
         if sys.platform == "darwin":
             app_menu = self.menuBar().addMenu("YT-DW")
             quit_action = QAction("ออกจาก YT-DW", self)
@@ -97,6 +101,9 @@ class Window(QMainWindow):
             self.showMaximized() if getattr(self, "player_was_maximized", False) else self.showNormal()
 
     def closeEvent(self, event):
+        if self.bridge.app_update.work or self.bridge.app_update.installing:
+            event.ignore()
+            return
         if self.preview_player:
             self.preview_player.stop_playback()
         if self.bridge.worker or self.bridge.workers:
@@ -114,17 +121,62 @@ class Window(QMainWindow):
         else:
             self.close()
 
+    def mark_update_ready(self):
+        if self.update_ready:
+            self.update_ready.write_bytes(__version__.encode("ascii"))
+            self.update_ready = None
+
+
+def windows_update_startup():
+    import ctypes
+    from ctypes import wintypes
+
+    # Keep one writer per installation directory (including renamed single-file builds).
+    key = hashlib.sha256(os.path.normcase(str(ROOT.resolve())).encode("utf-8")).hexdigest()
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateMutexW.argtypes = (ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR)
+    kernel.CreateMutexW.restype = wintypes.HANDLE
+    if not kernel.CreateMutexW(None, False, "Local\\YT-DW-" + key):
+        raise ctypes.WinError(ctypes.get_last_error())
+    if ctypes.get_last_error() == 183:
+        raise RuntimeError("YT-DW เปิดใช้งานอยู่แล้วในโฟลเดอร์นี้")
+    stage = ROOT / STAGE
+    if is_link(stage):
+        raise ValueError("ตำแหน่งอัปเดตไม่ถูกต้อง")
+    handoff = stage / "handoff"
+    if handoff.is_file() and not (stage / "finished").is_file():
+        token = handoff.read_text(encoding="ascii")
+        if not TOKEN.fullmatch(token) or sys.argv[1:] != ["--update-health", token]:
+            raise RuntimeError(f"กำลังอัปเดต YT-DW · หากอัปเดตหยุดกลางทาง ให้ตรวจสอบ {stage}")
+        return stage / (token + ".ready")
+    return None
+
 
 def main():
     started = time.monotonic()
     if os.name == "nt":
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    update_ready = None
+    packaged_windows = os.name == "nt" and FROZEN
+    if packaged_windows:
+        try:
+            update_ready = windows_update_startup()
+        except (OSError, RuntimeError, ValueError) as exc:
+            ctypes.windll.user32.MessageBoxW(None, str(exc), "YT-DW", 0x10)
+            return 1
     app = QApplication(sys.argv)
     app.setApplicationName("YT-DW")
+    app.setApplicationVersion(__version__)
     app.setOrganizationName("Up-Skill")
     window = Window()
+    window.update_ready = update_ready
     window.show()
+    if packaged_windows:
+        timer = QTimer(window)
+        timer.setInterval(2000)
+        timer.timeout.connect(lambda: cleanup_finished(ROOT / STAGE))
+        timer.start()
     if "--smoke-test" in sys.argv:
         destination = Path(sys.argv[sys.argv.index("--smoke-test") + 1])
         def inspect():
@@ -145,6 +197,9 @@ def main():
                 result["state_directory"] = str(DATA)
                 result["resource_root"] = str(RESOURCE)
                 result["download_folder"] = window.bridge.folder
+                if packaged_windows:
+                    result["update_mode"] = install_mode(Path(sys.executable).resolve(), RESOURCE.resolve())
+                    result["update_helper"] = window.bridge.app_update.supported
                 if "--smoke-local-media" in sys.argv:
                     try:
                         source = Path(sys.argv[sys.argv.index("--smoke-local-media") + 1]).resolve(strict=True)
@@ -177,7 +232,7 @@ def main():
                 destination.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
                 window.view.grab().save(str(destination.with_suffix(".png")))
                 app.exit(0 if result.get("connected") and result.get("ready") and not result.get("download_error") and all(check["exit_code"] == 0 for check in result["tool_checks"].values()) else 1)
-            window.page.runJavaScript('JSON.stringify({connected:Boolean(backend),ready:!$("download").disabled,title:document.title,folder:$("folder").textContent,tools:$("tools-status").textContent})', report)
+            window.page.runJavaScript('JSON.stringify({connected:Boolean(backend),ready:!$("download").disabled,title:document.title,folder:$("folder").textContent,tools:$("tools-status").textContent,version:$("app-version").textContent})', report)
         window.page.loadFinished.connect(lambda ok: QTimer.singleShot(100, inspect) if ok else app.exit(1))
         QTimer.singleShot(15000, lambda: app.exit(2))
     return app.exec()

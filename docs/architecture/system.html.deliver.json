@@ -6,12 +6,12 @@
   "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\system.architecture.json",
   "output": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\system.html",
   "specification": {
-    "sha256": "cc8dc12eb42e831c7a1c75d790f518569dbe7723d9cc795bf2dc1452a4e58858",
-    "bytes": 6949
+    "sha256": "fd85a6e4df51eada0f246f7f450e364fe8c4dee473edeaf04f1234748ef32170",
+    "bytes": 8146
   },
   "artifact": {
-    "sha256": "24bdc1092a94e253ee49919b95cf5e6fa91e61046215677aaa2bd1dcc98fb8f3",
-    "bytes": 819433
+    "sha256": "4b45679a339fc7f01a0c228cda98c150710b549e24b4a8ac3b30944ef77c238e",
+    "bytes": 821549
   },
   "validation": {
     "checksPassed": 9,
