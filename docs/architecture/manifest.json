@@ -44,13 +44,13 @@
     "android/scripts/verify_probe.py": "365f8137e33c956858749341c3bd7a08f423338275f4c36e08aee859350a2e99",
     "android/settings.gradle.kts": "1960fcf586f46952b028c234aa948a84fff48842c2da027ff51163b6e43a05c0",
     "android/toolchain-candidate.json": "b6a1057940da812b077a3966237ecf926ad0de7dde78b1edc8fe6a1e374c6d5a",
-    "assets/tokens.css": "ef6c1cb35d0f53874ca0f8746791ed3a4db04ff53303cd0fc149524a76957572",
+    "assets/tokens.css": "3c75734b2181219bd8d1f335daa725bb58b22261c5b82a54351ba06265af0f26",
     "assets/ui/app.ico": "191adce46294dd836fd3d89cae0b283d84834323568ee063377ce60b21110f99",
     "assets/ui/app.js": "04cef6d4b8e841b4210b828a23994bf5fb47d874f4a936eb24721c38e03cc56c",
     "assets/ui/icon.svg": "29fa732a2c08264d3455d1c55c061b7f6cc0c13bb0937a08324ee8e1c3068878",
     "assets/ui/index.html": "e6d1f9dbf39568ecac2831e4622cc117c4e3445801c04cd08db4f97d1f459b82",
     "assets/ui/player.html": "da4bbd73a53ffdd68e2b2a198ae85e530a274a92ad394a2620ce15c40c010ad3",
-    "assets/ui/styles.css": "2e0c2894953497fb6f3dc1abbbbce8943069d48076f4fd093597ede5ed81ac92",
+    "assets/ui/styles.css": "3ed22adfedc2fa580d69e7d973f852acc5e03697f39f11b4f3aa41576213b8a5",
     "pyproject.toml": "08b79d6e334952137218d6c7e658afd4674fc15ec93acb3e51c7009ea5cd91b6",
     "run.py": "9136fcc83748f8acef683090eeed13d7a42c2456c12ef2bbacb33f865a6fd1e0",
     "scripts/build/Build-Release.ps1": "2d1e0a8da82796ce9494f242c2db9270f41546670655f43951a398deaae3e160",
@@ -94,10 +94,10 @@
     "vendor/macos-dependencies.json": "c5f28fa5b812a090c772be2fc83a342d969f051c291fe20fdca5e405edae9afe"
   },
   "artifacts": {
-    "docs/architecture/system.architecture.json": "56585fc62808806b75e63775eb4c5d0545429c0e9f54eb198693ccf473c9d294",
-    "docs/architecture/system.html": "c94ec7306310a7676c32a97aedba23dc48b4499b35ade469a717660303da7892",
-    "docs/architecture/download.workflow.json": "402d041ba5ebddc06059cb3f06d07acb0a65ba7ea2a74eb0a1c6c9229c5304f3",
-    "docs/architecture/download.html": "f216f88e423ca1f9371effd745507ac9bb00a0d7bc20796d710a2ea2f29fcd74",
+    "docs/architecture/system.architecture.json": "cc8dc12eb42e831c7a1c75d790f518569dbe7723d9cc795bf2dc1452a4e58858",
+    "docs/architecture/system.html": "24bdc1092a94e253ee49919b95cf5e6fa91e61046215677aaa2bd1dcc98fb8f3",
+    "docs/architecture/download.workflow.json": "f0e084cdd3cf34da9d3e1d91ca3877eefb5b8333d2c7344d27a34e495ceadf3a",
+    "docs/architecture/download.html": "e6a5c6560d974c5f493a5ba3cc356866b863734beb190fbb73e30e8f078357eb",
     "docs/architecture/android.architecture.json": "3b3361152d4ef49f201ad52d5c02849107271db2de1bc150d7a2f03421df4a92",
     "docs/architecture/android.html": "630032ea6a3452357fce661fcd43b4888ecf6b45d19e9ca2b2217981a5da1e27"
   }

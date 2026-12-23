@@ -6,7 +6,7 @@ Audience: ordinary Windows users, including older listeners. Prioritize reading 
 
 Genre: playful, restrained. Macrostructure: Guided Workbench. Navigation: N1 wordmark/menu. Footer: Ft5 utility statement. Enrichment: none; icons explain actions and clip previews use real metadata.
 
-Theme: Hum adapted for Thai readability. Warm cream background, yellow primary action with dark text, soft cyan queue panel, dark blue secondary actions, dark red errors and dark green success. All colors must reference tokens.css. Yellow is a button surface, never low-contrast text. Selected modes use a dark border and checkmark as well as color.
+The NZN palette uses light lavender surfaces by default and navy with plum surfaces when WebEngine reports a dark color preference. Violet marks primary actions, links, selected formats and progress. Errors use red and success uses green alongside status text. Colors come from local `assets/tokens.css`. Selected formats have a visible border and checkmark in both themes.
 
 Typography: locally bundled Noto Sans Thai for body and headings; Space Grotesk display fallback; JetBrains Mono for diagnostic logs. Main text 18px, supporting text at least 16px, section headings 22px, primary action 22px. Upright headings. No reduction of readable text to fit the window.
 

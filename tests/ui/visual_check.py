@@ -57,10 +57,22 @@ const ctx=document.createElement("canvas").getContext("2d",{willReadFrequently:t
 const root=getComputedStyle(document.documentElement);
 function rgb(name){ctx.clearRect(0,0,1,1);ctx.fillStyle=root.getPropertyValue(name).trim();ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);}
 function luminance(name){return rgb(name).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);}
-return [["--color-ink","--color-surface",4.5],["--color-body","--color-surface",4.5],["--color-muted","--color-paper-2",4.5],["--color-accent-ink","--color-accent",4.5],["--color-accent-ink","--color-accent-soft",4.5],["--color-accent-2","--color-accent-2-soft",4.5],["--color-error","--color-paper",4.5],["--color-success","--color-success-soft",4.5],["--color-log-ink","--color-graphite",4.5],["--color-focus","--color-paper",3],["--color-focus","--color-accent",3],["--color-control-rule","--color-surface",3]].map(([fg,bg,min])=>{let a=luminance(fg),b=luminance(bg);return {fg,bg,min,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
+return [
+  ["--color-ink", "--color-surface", 4.5], ["--color-body", "--color-surface", 4.5],
+  ["--color-muted", "--color-paper-2", 4.5], ["--color-accent-ink", "--color-accent", 4.5],
+  ["--color-ink", "--color-hover", 4.5], ["--color-muted", "--color-accent-soft", 4.5],
+  ["--color-accent-2", "--color-accent-2-soft", 4.5], ["--color-error", "--color-paper", 4.5],
+  ["--color-error", "--color-error-soft", 4.5], ["--color-success", "--color-success-soft", 4.5],
+  ["--color-log-ink", "--color-graphite", 4.5], ["--color-focus", "--color-paper", 3],
+  ["--color-focus", "--color-surface", 3], ["--color-focus", "--color-accent-2-soft", 3],
+  ["--color-control-rule", "--color-surface", 3], ["--color-accent-2", "--color-rule", 3],
+].map(([fg,bg,min])=>{let a=luminance(fg),b=luminance(bg);return {fg,bg,min,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
 })())'''))
 assert all(pair["ratio"] >= pair["min"] for pair in contrast), contrast
-print("PASS: text, accent, status, log, input boundaries and focus contrast")
+scheme = js('matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"')
+assert js('getComputedStyle(document.documentElement).colorScheme') == scheme
+window.view.grab().save(str(artifacts / f"ui-theme-{scheme}.png"))
+print(f"PASS ({scheme}): text, accent, status, log, input boundaries and focus contrast")
 for width in (320, 375, 414, 768, 1180):
     window.resize(width, 900)
     wait(300)
@@ -106,6 +118,7 @@ for width, height in ((540, 650), (768, 650), (1180, 650), (1180, 780), (1180, 8
     wait(300)
     window.view.grab().save(str(artifacts / f"ui-friendly-active-{width}x{height}.png"))
 print("PASS filled preview, options, active queue and error at short window sizes")
+window.view.grab().save(str(artifacts / f"ui-queue-theme-{scheme}.png"))
 js('renderQueue({paused:false,concurrency:2,jobs:[]});notice("");$("preview").dataset.loaded="false";switchPane("controls");setTime("start",0);setTime("end",null);rangeStatus();$("save-thumbnail").checked=false;advancedStatus()')
 
 window.resize(1180, 820)

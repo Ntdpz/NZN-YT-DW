@@ -21,6 +21,7 @@ architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, nat
 | ส่วน | โค้ดต้นทาง | หน้าที่ |
 |---|---|---|
 | หน้าจอ | `assets/ui/index.html`, `app.js`, `styles.css` | ลิงก์ รูปแบบ HH/MM/SS การตั้งค่า playlist/channel และรายการคิว |
+| ธีมเดสก์ท็อป | `assets/ui/index.html`, `assets/tokens.css`, `assets/ui/styles.css` | หน้า local โหลดชุดสี NZN จาก CSS ในเครื่อง ใช้สีม่วง/ลาเวนเดอร์สำหรับปุ่ม ตัวเลือก และความคืบหน้า ตรวจ `prefers-color-scheme` ใน WebEngine เพื่อสลับเป็นพื้นกรมท่าในโหมดมืด ค่าเริ่มต้นคือพื้นลาเวนเดอร์อ่อน ข้อผิดพลาดและงานสำเร็จใช้สีแดงและเขียวควบคู่กับข้อความ |
 | หน้าต่าง | `src/yt_dw/app.py` | เปิด local UI, ผูก WebChannel, จัด lifecycle และ smoke verification |
 | โลโก้เดสก์ท็อป | `assets/ui/icon.svg`, `scripts/dev/make_icon.py`, `assets/ui/app.ico`, `scripts/build/application.spec` | หัวแอปและหน้าต่าง Qt อ่าน SVG ในเครื่อง สคริปต์สร้าง ICO หลายขนาดจาก SVG เดียวกัน แล้ว PyInstaller ฝัง ICO ใน Windows EXE |
 | Bridge | `src/yt_dw/desktop/bridge.py` | ตรวจ request, อ่านข้อมูล, เพิ่ม/เลื่อน/พัก/ต่อ/ลองใหม่/ยกเลิกคิว, save settings |
