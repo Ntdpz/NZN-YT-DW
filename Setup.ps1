@@ -10,5 +10,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Package installation failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Source package installation failed.' }
 & .\.venv\Scripts\python.exe scripts/dev/fetch_tools.py
 if ($LASTEXITCODE -ne 0) { throw 'Native dependency verification failed.' }
-git config core.hooksPath .githooks
 Write-Output 'Setup complete. Open Start.cmd.'

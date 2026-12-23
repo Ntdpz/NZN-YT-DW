@@ -15,24 +15,10 @@ Record which security checks were actually performed and which remain planned.
 Explain that local conversion still requires source/CDN access for downloads and
 YouTube access for inline playback; do not promise offline or anonymous operation.
 
-## Required architecture hook
+## Architecture documentation
 
-When updating or adding functionality, review and update the affected Archify
-specifications in `docs/architecture/` and the behavior/source mapping in its README.
-Explain new paths, states, dependencies or failure handling; do not merely refresh
-hashes. Run:
-
-```powershell
-.venv/Scripts/python.exe scripts/maintenance/architecture.py update
-.venv/Scripts/python.exe scripts/maintenance/architecture.py check
-```
-
-Open both delivered HTML files. For visual/layout changes run Archify `visual-check`
-and inspect its light/dark screenshots. The pre-commit hook checks the staged
-source, specifications and HTML against `manifest.json`; CI repeats the check.
-Install the local hook with `git config core.hooksPath .githooks`.
-The hash check detects stale documents, but cannot prove that a diagram describes
-the behavior correctly. Agents and maintainers must make that semantic review.
+Keep the behavior and source mapping in `docs/architecture/README.md` aligned
+with changes to paths, state, dependencies, and failure handling.
 
 ## Layout and validation
 
@@ -63,7 +49,7 @@ Do not remove codecs or player support just to reduce file size.
    `scripts/build/installer.iss`, and both macOS version fields in
    `scripts/build/application.spec`. The main screen reads the Python version.
    Keep the Inno AppId and the three asset filenames stable.
-2. Run the architecture commands, unit tests, affected Qt and security tests,
+2. Run unit tests and the affected Qt and security tests,
    and record results in the release notes or release verification receipt.
    Run `./Build-Release.ps1` and then
    `.venv/Scripts/python.exe scripts/build/verify_release.py dist/release` and

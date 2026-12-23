@@ -1,15 +1,11 @@
 # NZN-YT-DW · ระบบและการทำงาน
 
-เปิด [ภาพรวมระบบ](system.html) และ [ลำดับดาวน์โหลด](download.html)
-ในเว็บเบราว์เซอร์ หรือเปิดไฟล์ HTML ที่ดาวน์โหลดจาก repository.
-Diagram เป็น HTML ไฟล์เดียว มี zoom, light/dark และ export.
 ชื่อหน้าต่าง Qt และชื่อในรายการแอป Windows คือ NZN-YT-DW ส่วนเวอร์ชันแสดงในเมนูตัวเลือกและใน DisplayVersion ของ Windows.
 Windows ใช้ Inno AppId, ตำแหน่งติดตั้ง และชื่อไฟล์ Release เดิมสำหรับการอัปเดตทับตำแหน่งเดิม.
-เนื้อหาเป็นภาษาไทย; ปุ่มควบคุมของ Archify และ HTML locale ใช้ค่าเริ่มต้นอังกฤษ.
 
-Android แยกใน [ต้นแบบ Android](android.html): ณ 2026-10-02 มีคิว Compose,
+Android แยกใน [ต้นแบบ Android](../../android/README.md): ณ 2026-10-02 มีคิว Compose,
 offline native probe และ instrumented network/media diagnostic ที่ผ่านบน Emu;
-ยังไม่มีเส้นทางดาวน์โหลดที่ผู้ใช้เริ่มจากคิวในแผนภาพ.
+ช่วงนั้นยังไม่มีเส้นทางดาวน์โหลดที่ผู้ใช้เริ่มจากคิว.
 `android/core/src/` → queue state/input/options, `android/app/src/main/java/` →
 Compose/ViewModel/OfflineProbe, `android/scripts/` → SHA/ELF/archive/APK verification.
 offline probe เก็บ synthetic media ใน noBackupFilesDir; network diagnostic
@@ -17,8 +13,6 @@ offline probe เก็บ synthetic media ใน noBackupFilesDir; network diag
 release gate ยังบล็อก license/source, ARM64 physical และ scheduler/security checks.
 SAF/foreground scheduler/network containment ที่ครอบคลุมเป็นงานขั้นต่อไป ดู
 `android/docs/FEASIBILITY.md` และ `android/docs/IMPLEMENTATION.md`.
-architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, native hash pins
-และ build/verification scripts ของ Android พร้อม diagram ทั้งสาม.
 
 | ส่วน | โค้ดต้นทาง | หน้าที่ |
 |---|---|---|
@@ -69,22 +63,12 @@ architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, nat
    แล้วใช้ `--zip-only` ตรวจ checksum แตก ZIP และทดสอบเปิดแอปกับตัดไฟล์ตัวอย่างในเครื่อง.
    Installer per-user และ uninstall เก็บ user data.
 
-## Hook สำหรับคนและ agent
+## การตรวจ macOS ใน CI
 
 `.github/workflows/macos.yml` ใช้ shared build scripts บน native arm64 Mac.
 Manual dispatch เลือก build อย่างเดียวด้วย `run_verification=false` ได้;
 checksum/architecture/minimum OS/license guards ยังทำงาน และ PR ยังทดสอบ.
 ไม่มีการ upload ตัวแอป/DMG/ZIP หรือสร้าง Release; เก็บเฉพาะรายงาน.
-เส้นทาง runtime และการแจกจ่ายใน Diagram ไม่เปลี่ยนจากตัวเลือก build นี้.
-
-`AGENTS.md` กำหนดให้แก้เนื้อหา Diagram ตามฟังก์ชันจริง.
-`scripts/maintenance/architecture.py update` validate และ deliver ด้วย Archify
-ก่อนเขียน manifest. `.githooks/pre-commit` ตรวจ **staged index** และ CI
-ตรวจ checkout. source/spec/HTML ที่เปลี่ยนแต่ manifest ไม่ตรงทำให้ตรวจไม่ผ่าน.
-Hash ยืนยันความใหม่และไฟล์ที่ส่งมอบ; ผู้พัฒนายังต้องตรวจความถูกต้องของเนื้อหา.
-ไฟล์ JSON เป็น source ที่แก้ไข; HTML และ receipt เป็นผลลัพธ์ที่สร้างใหม่.
-สคริปต์ปรับบรรทัด JSON เป็น LF ก่อนผูก checksum เพื่อให้ Windows และ Git index
-ตรงกันแม้แก้ spec ด้วย editor ที่ใช้ CRLF.
 
 ## เส้นทางและขอบเขตใหม่สำหรับ Mac/Security
 
@@ -96,7 +80,6 @@ Hash ยืนยันความใหม่และไฟล์ที่ส
 - `services/app_update.py` → ตรวจ latest stable ของ repository ผ่าน HTTPS/public-IP proxy → จับคู่ registry/รูปแบบแพ็กเกจ → ตรวจ SHA256SUMS และ GitHub digest เมื่อมี → staging ใกล้ตำแหน่งติดตั้ง. ถ้าเครือข่าย, ขนาดไฟล์ หรือ hash ผิด ให้แอปเดิมเปิดอยู่.
 - `scripts/build/update_helper.py` → รอ process เดิมปิดและตรวจ hash ซ้ำ → เรียก Inno กับ path เดิมหรือสลับเฉพาะ EXE/โฟลเดอร์โปรแกรมของ Portable → เปิดใหม่และรอ handshake จาก local UI. Portable เก็บไฟล์เดิมไว้ใน `.yt-dw-backup-*` แล้วคืนไฟล์เมื่อสลับหรือเปิดใหม่ไม่สำเร็จ. `data` และ Downloads อยู่นอกชุดที่สลับ. ถ้ากู้คืนติดสิทธิ์หรือไฟล์ถูกล็อก ให้เก็บ backup และรายงานตำแหน่ง. macOS ใช้การแทนที่ bundle ด้วยตนเอง.
 - `vendor/macos-dependencies.json`, `scripts/dev/macos_dependencies.py` → archive/hash/Mach-O validation → FFmpeg source build → build receipt/codec check → shared PyInstaller spec → .app → Developer ID → notarize/staple → DMG/ZIP/checksum → verification. Mac build/sign/notarize ยังไม่ได้ execute ในรอบนี้.
-- Diagram authored content เป็นภาษาไทย; Archify Viewer controls และ html lang ใช้ English fallback ตาม renderer. สถานะ/receipt/visual inspection ปัจจุบันอยู่ใน MACOS_PREPARATION_RESULTS.md.
 
 Android media replacement: `LocalMediaEngine.kt` เรียก FFmpegKit 7.1.7 JNI ด้วย argument arrays,
 สร้าง session ID ก่อนเริ่มและยกเลิกเฉพาะ session; รอ native completion และ log drain ก่อน parse ffprobe JSON.

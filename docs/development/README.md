@@ -18,18 +18,16 @@ YT-DW/
 ├── scripts/            build/, dev/, maintenance/
 ├── tests/              unit/, ui/, integration/
 ├── docs/               คู่มือผู้ใช้, architecture/, development/
-├── .githooks/          ตรวจ Diagram ก่อน commit
 ├── build/              cache, รายงานทดสอบ, สำรองข้อมูลผู้ใช้
 └── dist/               โปรแกรมและไฟล์แจกจ่าย
 ```
 
 ## เริ่มพัฒนา
 
-Windows 10/11 x64, Python 3.10+ และ Node.js สำหรับสร้าง Diagram
+Windows 10/11 x64 และ Python 3.10+
 
 ```powershell
 ./Setup.ps1
-git config core.hooksPath .githooks
 .venv/Scripts/python.exe run.py
 .venv/Scripts/python.exe -m unittest discover -s tests/unit -v
 ./Build.ps1
@@ -55,9 +53,7 @@ FFmpeg แบบ shared ต้องมี DLL ทั้งชุดข้าง
 ## เปลี่ยนฟังก์ชัน
 
 อ่าน [ภาพรวมและลำดับงาน](../architecture/README.md) และ `AGENTS.md`.
-แก้ JSON ต้นฉบับตามพฤติกรรมจริง แล้วรัน architecture.py update.
-Git hook และ CI ตรวจความใหม่ของ Diagram ด้วย checksum ของ source.
-Archify ต้องติดตั้งใน `.codex/skills/archify` หรือกำหนด `ARCHIFY_HOME`.
+อัปเดตเอกสารตามพฤติกรรมจริงเมื่อเปลี่ยนเส้นทางงาน สถานะ หรือการจัดการข้อผิดพลาด
 
 ## ขนาดและการใช้ทรัพยากร
 

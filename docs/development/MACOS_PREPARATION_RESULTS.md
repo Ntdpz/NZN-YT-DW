@@ -24,7 +24,6 @@ SECURITY.md และ SECURITY_REVIEW.md และตรวจโค้ดก่
 | shared PyInstaller spec Windows | สร้าง portable prototype แล้วเปิด UI และตรวจ version ของเครื่องมือ bundled ได้ |
 | `scripts/build/verify_release.py … --portable-only` | โฟลเดอร์แยกและ PATH เฉพาะเครื่องมือ Windows: เปิดโปรแกรม, tool versions, FFmpeg แปลง MP3 และตัดช่วง local fixture 1–3 วินาทีผ่าน |
 | `compileall`, `git diff --check` | ผ่าน; Git แจ้ง LF normalization ตาม repository ไม่มี whitespace error |
-| Archify update/check | source/spec/HTML manifest ตรงกัน; hook ใช้ `.venv/Scripts` บน Windows และ `.venv/bin` บน Mac, core.hooksPath เป็น `.githooks` |
 
 Security tests ใช้ temporary media/benign marker และ injected fixture policy
 เฉพาะ test process. ไม่มี production CLI/env switch เปิด LAN.
@@ -48,33 +47,6 @@ Windows build ครั้งแรกใช้ PATH ทั่วไปแล้
 - Mac app/DMG/ZIP size, cold/warm startup, process-tree RAM และความเสถียร:
   **ยังไม่ได้วัด**. `verify_macos.py` เตรียมวัด size, readiness และ sampled
   peak process-tree RSS หลายรอบ; ยังต้อง stress test หลายชั่วโมงก่อน optimize.
-
-## Archify delivery
-
-เปิด HTML ทั้งสองใน Codex และอ่านภาพ light/dark จาก artifacts ที่ส่งมอบ.
-Automated browser ตรวจ 1440×900, 1600×1000, 1920×1080, 2048×1320:
-containment ผ่าน; screenshots light/dark ที่ 1440×900 และ 2048×1320.
-ไม่มี labels ทับ nodes/เส้นที่กำกวมจากภาพที่ตรวจ. ภาษาเนื้อหาเป็นไทย;
-Viewer UI และ html lang ใช้ English fallback.
-
-| Diagram | HTML | Deterministic validation | Browser evidence | Visual review | Correction rounds |
-| --- | --- | --- | --- | --- | --- |
-| architecture | [system.html](../architecture/system.html) | 9/9 showcase, 0 errors/warnings | passed | passed | 1: HTTP(S) label เลื่อนตาม diagnostic |
-| workflow | [download.html](../architecture/download.html) | 9/9 showcase, 0 errors/warnings | passed | passed | 0 |
-
-Specification SHA256 / artifact SHA256:
-
-```text
-architecture specification: 56ce74afabc5b22155f3a9051697eb3e71e459a2e0bd3461e114b7172003df6c
-architecture artifact: f9b00473720fd0926998e729041116d624a9a15c41e59d59eda234a5183cfead
-workflow specification: 68066fdd7c8a09e851b898fbdecca63ef35d00e5073a93d530cc3c63d447255c
-workflow artifact: 1bb9d6747319982d05ecbf4854dd0ea5537c07638f60f6eb948e35f2e23ffd70
-```
-
-Receipts เป็น `*.html.deliver.json` และ `*.visual-check.json` ใน docs/architecture.
-Browser receipt รายงาน visualReview=pending ตามแบบของ Archify; ตารางข้างบน
-เป็นผล inspection โดย image-capable reviewer แยกจาก automated receipt.
-ไม่เขียนทับ browser evidence ให้เป็นผล visual review.
 
 ## ยังต้องทำบน Mac / ก่อน release
 

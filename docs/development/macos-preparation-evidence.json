@@ -128,68 +128,6 @@
   "mac_runner_verified": false,
   "S3_fully_resolved": false,
   "windows_full_release_verified": false,
-  "archify": {
-    "system": {
-      "diagram_type": "architecture",
-      "delivery": {
-        "schemaVersion": 1,
-        "ok": true,
-        "command": "deliver",
-        "type": "architecture",
-        "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.architecture.json",
-        "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.html",
-        "specification": {
-          "sha256": "56ce74afabc5b22155f3a9051697eb3e71e459a2e0bd3461e114b7172003df6c",
-          "bytes": 6325
-        },
-        "artifact": {
-          "sha256": "f9b00473720fd0926998e729041116d624a9a15c41e59d59eda234a5183cfead",
-          "bytes": 818647
-        },
-        "validation": {
-          "checksPassed": 9,
-          "checkCount": 9,
-          "compositionProfile": "showcase",
-          "compositionStatus": "pass",
-          "errors": 0,
-          "warnings": 0
-        }
-      },
-      "browser_status": "pass",
-      "visual_review": "passed",
-      "correction_rounds": 1
-    },
-    "download": {
-      "diagram_type": "workflow",
-      "delivery": {
-        "schemaVersion": 1,
-        "ok": true,
-        "command": "deliver",
-        "type": "workflow",
-        "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.workflow.json",
-        "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.html",
-        "specification": {
-          "sha256": "68066fdd7c8a09e851b898fbdecca63ef35d00e5073a93d530cc3c63d447255c",
-          "bytes": 5792
-        },
-        "artifact": {
-          "sha256": "1bb9d6747319982d05ecbf4854dd0ea5537c07638f60f6eb948e35f2e23ffd70",
-          "bytes": 819131
-        },
-        "validation": {
-          "checksPassed": 9,
-          "checkCount": 9,
-          "compositionProfile": "showcase",
-          "compositionStatus": "pass",
-          "errors": 0,
-          "warnings": 0
-        }
-      },
-      "browser_status": "pass",
-      "visual_review": "passed",
-      "correction_rounds": 0
-    }
-  },
   "updater_no_proxy_bypass_tested": true,
   "windows_portable_only_verified": true
 }

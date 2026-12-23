@@ -12,11 +12,6 @@
   Each downloaded and converted the 1–3 second MP3 segment (2.020136 s).
   Installer shortcut, per-user registration and uninstall passed; user files stayed.
 - Single-file archive contains exactly one FFmpeg DLL set under tools/.
-- Archify: both diagrams passed all 9 deterministic checks, showcase composition
-  with 0 errors/warnings, and Chrome measurements at four viewports.
-  Light/dark endpoint screenshots were inspected for readability and overlap.
-- Git freshness hook passed current source and rejected a staged code change
-  without a matching diagram manifest. CI uses the same dependency-free check.
 
 ## Distribution sizes (decimal MB)
 
@@ -148,5 +143,4 @@ Commands are recorded in README.md. Diagnostic screenshots and local test output
 - เทสต์คิวผ่าน Qt และเครื่องมือจริง ครอบคลุมดาวน์โหลดพร้อมกัน พัก จัดลำดับ ยกเลิก ลองใหม่ อ่านรายการคลิป และกู้คืนงานหลังปิดแอป
 - ตรวจ PE เป็น Windows x64 และเปรียบเทียบไอคอนฝังใน EXE ครบ 10 ขนาดตั้งแต่ 16 ถึง 256 px กับ `app.ico` ส่วน SVG ที่บันเดิลตรงกับต้นฉบับ
 - Portable ZIP ผ่าน CRC และ SHA-256 ตรวจรายชื่อไฟล์ใน ZIP แล้วไม่พบโฟลเดอร์ข้อมูลผู้ใช้ แตก ZIP ในโฟลเดอร์ใหม่และเปิดด้วย PATH ที่มีเฉพาะ Windows เครื่องมือในชุดรันได้และตัด MP3 จากไฟล์ตัวอย่างในเครื่องสำเร็จ
-- เปิดแผนภาพระบบและลำดับดาวน์โหลดใน Chrome ผ่าน Archify ทั้งสองแผนภาพผ่านการวัดขนาดเดสก์ท็อปและตรวจภาพธีมสว่างกับธีมมืด
 - การตรวจรอบนี้ครอบคลุมตัวแอป Windows x64 และ Portable ZIP งานตรวจ dependency advisories และ code signing อยู่ในแผนตาม `SECURITY.md`

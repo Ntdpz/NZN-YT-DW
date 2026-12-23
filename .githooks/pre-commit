@@ -1,9 +1,0 @@
-#!/bin/sh
-# Prefer the repository interpreter; CI uses the same dependency-free check.
-if [ -x .venv/Scripts/python.exe ]; then
-  exec .venv/Scripts/python.exe scripts/maintenance/architecture.py check --staged
-fi
-if [ -x .venv/bin/python ]; then
-  exec .venv/bin/python scripts/maintenance/architecture.py check --staged
-fi
-exec python scripts/maintenance/architecture.py check --staged

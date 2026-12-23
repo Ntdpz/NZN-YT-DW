@@ -79,7 +79,6 @@ APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 .venv/Scripts/python.exe -m unittest discover -s android/scripts -p 'test_*.py' -v
 .venv/Scripts/python.exe android/scripts/verify_probe.py android/app/build/outputs/apk/debug/app-debug.apk --sdk C:/Users/admin/AppData/Local/Android/Sdk --java 'D:/Android/Android Studio/jbr/bin/java.exe'
 .venv/Scripts/python.exe android/scripts/tools.py gate
-.venv/Scripts/python.exe scripts/maintenance/architecture.py check
 ```
 
 `gate` ต้องออกด้วย nonzero จน native/license/network/device gates ผ่าน.
@@ -94,7 +93,7 @@ release tasks ถูกบล็อก. กุญแจ debug ใช้ของ
 คิว/foreground notification/MediaStore มีต้นแบบแล้ว แต่ยังไม่ผ่านทุก release gate.
 ดู [ข้อกำหนดคิวร่วม](docs/QUEUE_CONTRACT.md),
 [แผนแยก UI/queue/engine/storage/scheduler](docs/IMPLEMENTATION.md)
-และ [แผนภาพ Android](../docs/architecture/android.html).
+และ [ภาพรวมการทำงานของ Android](../docs/architecture/README.md).
 
 รุ่นจริงและ preview จะยังติดต่อ YouTube/เว็บไซต์/CDN แม้แปลงไฟล์ในมือถือ.
 ไม่รับประกันว่า Android/OEM จะให้โหลดต่อทุกครั้งเมื่อหยุดแอป.
