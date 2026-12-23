@@ -14,7 +14,7 @@
       "id": "desktop",
       "type": "frontend",
       "label": "หน้าจอ NZN-YT-DW",
-      "sublabel": "Windows / macOS · Qt + HTML",
+      "sublabel": "Qt + HTML · ทีละขั้น / คิวจริง",
       "pos": [
         40,
         235

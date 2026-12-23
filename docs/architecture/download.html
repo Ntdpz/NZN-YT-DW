@@ -5178,16 +5178,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path data-edge-from="enqueue" data-edge-to="running" data-edge-label="ไม่พัก + มีช่องว่าง" data-edge-key="2" data-edge-id="enqueue-running" data-composition-points="490,269;490,285;723.2,285;723.2,269" d="M 490 269 L 490 285 L 723.2 285 L 723.2 269" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="failure" data-edge-to="enqueue" data-edge-label="ลองใหม่" data-edge-key="3" data-edge-id="failure-enqueue" data-composition-points="946.8000000000001,393;946.8000000000001,420;490,420;490,269" d="M 946.8000000000001 393 L 946.8000000000001 420 L 490 420 L 490 269" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="link" data-edge-to="options" data-edge-label="เลือกประเภท" data-edge-key="4" data-edge-id="link-options" data-composition-points="172,119;242.8,119" d="M 172 119 L 242.8 119" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="options" data-edge-to="enqueue" data-edge-label="ดาวน์โหลดทันที" data-edge-key="5" data-edge-id="options-enqueue" data-composition-points="366.8,119;490,119;490,217" d="M 366.8 119 L 490 119 L 490 217" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="options" data-edge-to="probe" data-edge-label="อ่านชื่อ / รายการ" data-edge-key="6" data-edge-id="options-probe" data-composition-points="366.8,119;382.8,119;382.8,166;304.8,166;304.8,217" d="M 366.8 119 L 382.8 119 L 382.8 166 L 304.8 166 L 304.8 217" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="probe" data-edge-to="enqueue" data-edge-label="เลือกคลิป" data-edge-key="7" data-edge-id="probe-enqueue" data-composition-points="366.8,243;428,243" d="M 366.8 243 L 428 243" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="options" data-edge-to="enqueue" data-edge-label="ขั้น 3 · ดาวน์โหลด" data-edge-key="5" data-edge-id="options-enqueue" data-composition-points="366.8,119;490,119;490,217" d="M 366.8 119 L 490 119 L 490 217" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="options" data-edge-to="probe" data-edge-label="อ่านชื่อ / รายการ" data-edge-key="6" data-edge-id="options-probe" data-composition-points="304.8,145;304.8,166;382.8,166;382.8,243;366.8,243" d="M 304.8 145 L 304.8 166 L 382.8 166 L 382.8 243 L 366.8 243" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="probe" data-edge-to="enqueue" data-edge-label="เลือกคลิป" data-edge-key="7" data-edge-id="probe-enqueue" data-composition-points="304.8,269;304.8,285;490,285;490,269" d="M 304.8 269 L 304.8 285 L 490 285 L 490 269" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="restore" data-edge-to="enqueue" data-edge-label="ดาวน์โหลดต่อ" data-edge-key="8" data-edge-id="restore-enqueue" data-composition-points="172,367;490,367;490,269" d="M 172 367 L 490 367 L 490 269" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="running" data-edge-to="cancel" data-edge-label="ผู้ใช้ยกเลิก" data-edge-key="9" data-edge-id="running-cancel" data-composition-points="723.2,217;723.2,160;801.2,160;801.2,367;785.2,367" d="M 723.2 217 L 723.2 160 L 801.2 160 L 801.2 367 L 785.2 367" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="running" data-edge-to="convert" data-edge-label="คำสั่งแยก process" data-edge-key="10" data-edge-id="running-convert" data-composition-points="723.2,269;723.2,285;835,285;835,201;946.8000000000001,201;946.8000000000001,217" d="M 723.2 269 L 723.2 285 L 835 285 L 835 201 L 946.8000000000001 201 L 946.8000000000001 217" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-link" data-node-id="link" data-node-label="วางลิงก์" tabindex="0" role="button" aria-label="Focus วางลิงก์, คลิป / หลายลิงก์, ผู้ใช้และหน้าจอ" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="คลิป / หลายลิงก์" data-node-context="ผู้ใช้และหน้าจอ">
-          <title>วางลิงก์ · คลิป / หลายลิงก์ · ผู้ใช้และหน้าจอ</title>
+        <g id="node-link" data-node-id="link" data-node-label="วางลิงก์" tabindex="0" role="button" aria-label="Focus วางลิงก์, ขั้น 1 · ตรวจรูปแบบลิงก์, ผู้ใช้และหน้าจอ" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="ขั้น 1 · ตรวจรูปแบบลิงก์" data-node-context="ผู้ใช้และหน้าจอ">
+          <title>วางลิงก์ · ขั้น 1 · ตรวจรูปแบบลิงก์ · ผู้ใช้และหน้าจอ</title>
           <rect x="48" y="93" width="124" height="52" rx="6" class="c-mask"/>
           <rect x="48" y="93" width="124" height="52" rx="6" class="c-frontend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(54 99) scale(0.6875)">
@@ -5197,11 +5197,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="110" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">วางลิงก์</text>
-          <text data-detail="context" x="110" y="131" class="t-muted" font-size="8" text-anchor="middle">คลิป / หลายลิงก์</text>
+          <text data-detail="context" x="110" y="131" class="t-muted" font-size="8" text-anchor="middle">ขั้น 1 · ตรวจรูปแบบลิงก์</text>
         </g>
 
-        <g id="node-options" data-node-id="options" data-node-label="เลือกสิ่งที่โหลด" tabindex="0" role="button" aria-label="Focus เลือกสิ่งที่โหลด, เพลง / วิดีโอ / ปก, ผู้ใช้และหน้าจอ" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="เพลง / วิดีโอ / ปก" data-node-context="ผู้ใช้และหน้าจอ">
-          <title>เลือกสิ่งที่โหลด · เพลง / วิดีโอ / ปก · ผู้ใช้และหน้าจอ</title>
+        <g id="node-options" data-node-id="options" data-node-label="เลือกสิ่งที่โหลด" tabindex="0" role="button" aria-label="Focus เลือกสิ่งที่โหลด, ขั้น 2 · เลือกไฟล์, ผู้ใช้และหน้าจอ" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="ขั้น 2 · เลือกไฟล์" data-node-context="ผู้ใช้และหน้าจอ">
+          <title>เลือกสิ่งที่โหลด · ขั้น 2 · เลือกไฟล์ · ผู้ใช้และหน้าจอ</title>
           <rect x="242.8" y="93" width="124" height="52" rx="6" class="c-mask"/>
           <rect x="242.8" y="93" width="124" height="52" rx="6" class="c-frontend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(248.8 99) scale(0.6875)">
@@ -5211,7 +5211,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="304.8" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">เลือกสิ่งที่โหลด</text>
-          <text data-detail="context" x="304.8" y="131" class="t-muted" font-size="8" text-anchor="middle">เพลง / วิดีโอ / ปก</text>
+          <text data-detail="context" x="304.8" y="131" class="t-muted" font-size="8" text-anchor="middle">ขั้น 2 · เลือกไฟล์</text>
         </g>
 
         <g id="node-probe" data-node-id="probe" data-node-label="อ่านข้อมูล" tabindex="0" role="button" aria-label="Focus อ่านข้อมูล, URL public / รายการ, คิวและเครื่องมือ" aria-pressed="false" data-node-kind="backend" data-node-sublabel="URL public / รายการ" data-node-context="คิวและเครื่องมือ">
@@ -5333,17 +5333,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="176" y="99" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="207.4" y="109" class="t-muted" font-size="8" text-anchor="middle">เลือกประเภท</text>
         </g>
-        <g data-detail="context" data-edge-from="options" data-edge-to="enqueue" data-edge-label="ดาวน์โหลดทันที" data-edge-key="5" data-edge-id="options-enqueue">
-          <rect x="389.79999999999995" y="99" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="428.4" y="109" class="t-muted" font-size="8" text-anchor="middle">ดาวน์โหลดทันที</text>
+        <g data-detail="context" data-edge-from="options" data-edge-to="enqueue" data-edge-label="ขั้น 3 · ดาวน์โหลด" data-edge-key="5" data-edge-id="options-enqueue">
+          <rect x="380.2" y="99" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="428.4" y="109" class="t-muted" font-size="8" text-anchor="middle">ขั้น 3 · ดาวน์โหลด</text>
         </g>
         <g data-detail="context" data-edge-from="options" data-edge-to="probe" data-edge-label="อ่านชื่อ / รายการ" data-edge-key="6" data-edge-id="options-probe">
           <rect x="298" y="146" width="91.6" height="14" rx="3" class="c-mask"/>
           <text x="343.8" y="156" class="t-muted" font-size="8" text-anchor="middle">อ่านชื่อ / รายการ</text>
         </g>
         <g data-detail="context" data-edge-from="probe" data-edge-to="enqueue" data-edge-label="เลือกคลิป" data-edge-key="7" data-edge-id="probe-enqueue">
-          <rect x="370.79999999999995" y="223" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="397.4" y="233" class="t-muted" font-size="8" text-anchor="middle">เลือกคลิป</text>
+          <rect x="370.79999999999995" y="265" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="397.4" y="275" class="t-muted" font-size="8" text-anchor="middle">เลือกคลิป</text>
         </g>
         <g data-detail="context" data-edge-from="restore" data-edge-to="enqueue" data-edge-label="ดาวน์โหลดต่อ" data-edge-key="8" data-edge-id="restore-enqueue">
           <rect x="297.2" y="347" width="67.6" height="14" rx="3" class="c-mask"/>
@@ -5578,7 +5578,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>ตัวเลือกในแต่ละงาน</h3>
         </div>
         <ul>
-          <li>&bull; รูปแบบ / ความละเอียด / เวลา HH:MM:SS</li>
+          <li>&bull; เมนูตัวเลือก: พรีวิว / เพลย์ลิสต์ / ตั้งค่ารูปแบบและเวลา</li>
           <li>&bull; ภาษาเสียง / track / ภาพปก / ที่เก็บ</li>
           <li>&bull; เพลง: ฝังปกจัตุรัส PNG + ชื่อเพลง/ศิลปิน (ยกเว้น WAV)</li>
           <li>&bull; เพลง: อัลบั้ม/ปีที่ออก/album artist ถ้ามี, ชื่อไฟล์ ศิลปิน - เพลง</li>
@@ -5592,8 +5592,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <ul>
           <li>&bull; queued → running → processing → success</li>
-          <li>&bull; แถบความคืบหน้าสีม่วง · ข้อผิดพลาดสีแดง · สำเร็จสีเขียวทั้งสองโหมด</li>
-          <li>&bull; error / cancelled สามารถลองใหม่ได้</li>
+          <li>&bull; ผลด้านขวา / แท็บผลดาวน์โหลด · แถบรายไฟล์ · ลายเฉียงเมื่อยังไม่มีเปอร์เซ็นต์หรือกำลังแปลง</li>
+          <li>&bull; หน้าจอกลางแสดงทีละขั้น · คิวไม่สลับแท็บเอง</li>
           <li>&bull; Android: ใช้ข้อกำหนดคิวร่วม · ยังไม่เปิดดาวน์โหลด</li>
         </ul>
       </div>

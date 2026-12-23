@@ -104,7 +104,7 @@ js(window.page, '$("player-expand").click()');wait(400)
 assert player.width() < window.width() - 100
 js(page, 'player.playVideo()')
 until(lambda: player.last_report.get("state") == 1)
-js(window.page, '$("advanced-open").click()');wait(400)
+js(window.page, '$("command-open").click();$("advanced-open").click()');wait(400)
 assert not player.isVisible(), "Player must not cover settings dialog"
 until(lambda: js(page, 'player.getPlayerState()') == 2)
 js(window.page, '$("advanced-close").click()');wait(400)
@@ -118,9 +118,11 @@ assert not player.isVisible(), "Switching to queue must hide the video"
 until(lambda: js(page, 'player.getPlayerState()') == 2)
 js(window.page, 'switchPane("controls")');wait(400)
 assert player.isVisible()
+player.timer.stop()
+wait(150)  # Drain any live poll before injecting the synthetic restriction.
 player.update_status('{"error":150}')
-wait(100)
-assert "ไม่อนุญาต" in js(window.page, '$("preview-status").textContent')
+until(lambda: "ไม่อนุญาต" in js(window.page, '$("preview-status").textContent'))
+player.timer.start()
 js(window.page, '$("player-close").click()');wait(500)
 assert not player.isVisible() and not player.timer.isActive()
 assert js(page, 'typeof player') == "undefined", "Closing must destroy video and audio"

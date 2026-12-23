@@ -92,14 +92,13 @@ for width, height in ((540, 650), (768, 650), (960, 650), (1180, 650), (1180, 82
         wait(80)
         diagnostics = json.loads(js('''JSON.stringify((()=>{
 const panel=document.querySelector(document.body.dataset.pane==="activity"?".activity":".controls");
-const ids=document.body.dataset.pane==="activity"?["queue-pause","queue-manage-open","log-open"]:["url","paste","advanced-open","choose-folder","download"];
+const ids=document.body.dataset.pane==="activity"?["queue-manage-open","open-folder"]:["url","paste","next-step"];
 const bounds=panel.getBoundingClientRect();
-return {width:innerWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,panelHeight:panel.clientHeight,panelScroll:panel.scrollHeight,clipped:ids.filter(id=>{const r=$(id).getBoundingClientRect();return r.top<bounds.top || r.bottom>bounds.bottom+1 || r.left<0 || r.right>innerWidth;}),footer:document.querySelector("footer").getBoundingClientRect().bottom};
+return {width:innerWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,panelHeight:panel.clientHeight,panelScroll:panel.scrollHeight,clipped:ids.filter(id=>{const r=$(id).getBoundingClientRect();return r.top<bounds.top || r.bottom>bounds.bottom+1 || r.left<0 || r.right>innerWidth;})};
 })())'''))
         assert diagnostics["pageHeight"] <= diagnostics["height"], diagnostics
         assert diagnostics["panelScroll"] <= diagnostics["panelHeight"] + 1, diagnostics
         assert not diagnostics["clipped"], diagnostics
-        assert diagnostics["footer"] <= diagnostics["height"] + 1, diagnostics
     js('switchPane("controls")')
     wait(150)
     window.view.grab().save(str(artifacts / f"ui-fixed-{width}x{height}.png"))
@@ -124,8 +123,10 @@ js('renderQueue({paused:false,concurrency:2,jobs:[]});notice("");$("preview").da
 
 window.resize(1180, 820)
 wait(250)
-js('$("advanced-open").click()')
+assert js('!$("advanced-open").getClientRects().length && !$("queue-pause").getClientRects().length') is True
+js('$("command-open").click(); $("advanced-open").click()')
 assert js('$("advanced-dialog").open') is True
+assert js('!$("commands").open') is True
 js('$("range-end").click()')
 assert js('$("time-dialog").open') is True
 assert js('$("time-minutes").dataset.value') == "3", "Manual end should suggest clip duration"
@@ -150,9 +151,9 @@ assert js('$("advanced-count").textContent') == "2 ตัวเลือก"
 assert js('options().start') == "00:00:30"
 assert js('options().end') == "00:02:00"
 assert js('options().thumbnail') is True
-js('setTime("start",0);setTime("end",null);rangeStatus();$("save-thumbnail").checked=false;$("log-open").click()')
+js('setTime("start",0);setTime("end",null);rangeStatus();$("save-thumbnail").checked=false;$("queue-manage-open").click();$("log-open").click()')
 assert js('$("job-details").open') is True
-js('$("log-close").click()')
+js('$("log-close").click();$("queue-manage-close").click()')
 print("PASS secondary dialogs and settings retained after closing")
 assert js('kind()') == "audio"
 assert js('$("file-format").value') == "mp3"
@@ -178,6 +179,12 @@ print("PASS secondary dialogs at 320px")
 assert js('$("app-version").textContent') == f"v{__version__}"
 window.resize(540, 650)
 wait(250)
+js('switchPane("controls");receive(JSON.stringify({kind:"enqueued",data:{count:1}}))')
+assert js('document.body.dataset.pane === "controls" && $("notice").textContent.includes("1")') is True
+js('notice("");$("view-controls").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}))')
+assert js('document.activeElement.id === "view-activity" && $("view-controls").tabIndex === -1') is True
+js('$("view-activity").dispatchEvent(new KeyboardEvent("keydown",{key:"Home"}))')
+assert js('document.activeElement.id === "view-controls"') is True
 js('appUpdate({state:"available",current:"3.2.2",version:"3.3.0",asset:"YT-DW-Windows-x64.zip"})')
 assert js('$("app-update-dialog").open && $("app-update-next").textContent === "v3.3.0"') is True
 assert js('document.activeElement.id') == "app-update-later"
@@ -192,14 +199,14 @@ js('appUpdate({state:"apply-error",message:"SHA-256 ไม่ตรง"})')
 assert js('document.activeElement.id') == "app-update-apply"
 js('$("app-update-later").click()')
 wait(100)
-assert js('!$("app-update-dialog").open && document.activeElement.id === "app-update-check"') is True
+assert js('!$("app-update-dialog").open && document.activeElement.id === "command-open"') is True
 window.resize(1180, 820)
 wait(250)
 print("PASS app version, update dialog, progress, error and keyboard focus")
 
 assert js('$("url").value="file:///secret";validUrl()') is False
 assert js('$("url").value="https://www.youtube.com/watch?v=test";validUrl()') is True
-js('openCommands()')
+js('$("command-open").click()')
 assert js('$("commands").open') is True
 js('$("commands").close();document.querySelector("[value=audio]").click()')
 assert js('$("quality").disabled') is True

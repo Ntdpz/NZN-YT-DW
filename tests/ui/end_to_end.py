@@ -73,8 +73,8 @@ try:
     window.bridge.emit("notice", "bridge-check")
     wait(500)
     print("Signal check:", js('JSON.stringify(window.__events)'), js('$("notice").textContent'))
-    run_action('$("url").value=' + json.dumps(url) + ';$("source-form").requestSubmit()', "analyze")
-    run_action('document.querySelector("[value=audio]").click();$("download").click()', "download")
+    run_action('$("url").value=' + json.dumps(url) + ';$("command-open").click();$("analyze").click()', "analyze")
+    run_action('$("next-step").click();document.querySelector("[value=audio]").click();$("next-step").click();$("download").click()', "download")
     badge_value = js('$("state-badge").textContent')
     print("UI state:", repr(badge_value), "log:", js('$("log").textContent')[-600:])
     print("Received events:", js('JSON.stringify(window.__events)'))
@@ -84,7 +84,7 @@ try:
     assert (root / "ui-settings.json").is_file()
     assert js('$("download").getBoundingClientRect().bottom <= innerHeight') is True
     # Select seconds through the real UI controls and verify the delivered cut.
-    cut = run_action('$("advanced-open").click();$("range-start").click();$("wheel-seconds-1").click();$("time-apply").click();$("range-end").click();$("wheel-hours-0").click();$("wheel-minutes-0").click();$("wheel-seconds-3").click();$("time-apply").click();$("advanced-close").click();$("download").click()', "download")
+    cut = run_action('$("command-open").click();$("advanced-open").click();$("range-start").click();$("wheel-seconds-1").click();$("time-apply").click();$("range-end").click();$("wheel-hours-0").click();$("wheel-minutes-0").click();$("wheel-seconds-3").click();$("time-apply").click();$("advanced-close").click();$("download").click()', "download")
     audio = next(path for path in cut["files"] if path.endswith(".mp3"))
     probe = subprocess.run([find_tool("ffprobe"), "-v", "error", "-show_format", "-of", "json", audio], capture_output=True, text=True, encoding="utf-8", check=True)
     seconds = float(json.loads(probe.stdout)["format"]["duration"])

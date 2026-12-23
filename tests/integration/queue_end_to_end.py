@@ -78,7 +78,7 @@ def main():
             wait(1800)
             assert js("Boolean(backend)")
             command("pause")
-            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';$("download").click()')
+            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';setStep(1);$("next-step").click();$("next-step").click();$("download").click()')
             assert js('$("paused-download").open') is True
             assert not window.bridge.queue.jobs, "Paused choice must not enqueue before the user decides"
             js('$("paused-download-add").click()')
@@ -110,7 +110,7 @@ def main():
             window.view.grab().save(str(artifacts / "ui-v2-success.png"))
             print("PASS real queue: two parallel downloads, pause without cancelling, pending reorder, cancel, retry, history, unlocked add", flush=True)
             # Collection reader uses a real generic HTML5 playlist through yt-dlp.
-            js('$("url").value=' + json.dumps(origin + "/list.html") + ';$("browse").click()')
+            js('$("url").value=' + json.dumps(origin + "/list.html") + ';$("command-open").click();$("browse").click()')
             until(lambda: window.bridge.worker is None and bool(js("collectionEntries.length")))
             assert js("collectionEntries.length") == 2
             js('$("collection-all").click()')
@@ -135,7 +135,7 @@ def main():
             # Closing during real downloads cancels workers but persists resumable queued jobs.
             window.bridge.folder = str(root / "recovery")
             command("resume")
-            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';$("download").click()')
+            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';setStep(1);$("next-step").click();$("next-step").click();$("download").click()')
             until(lambda: len(window.bridge.workers) == 2)
             window.close()
             until(lambda: not window.bridge.workers)

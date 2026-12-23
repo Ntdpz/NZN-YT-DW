@@ -3,7 +3,7 @@
 เปิด [ภาพรวมระบบ](system.html) และ [ลำดับดาวน์โหลด](download.html)
 ในเว็บเบราว์เซอร์ หรือเปิดไฟล์ HTML ที่ดาวน์โหลดจาก repository.
 Diagram เป็น HTML ไฟล์เดียว มี zoom, light/dark และ export.
-ชื่อหน้าต่าง Qt และชื่อในรายการแอป Windows คือ NZN-YT-DW ส่วนเวอร์ชันแสดงแยกบนหน้าหลักและใน DisplayVersion ของ Windows.
+ชื่อหน้าต่าง Qt และชื่อในรายการแอป Windows คือ NZN-YT-DW ส่วนเวอร์ชันแสดงในเมนูตัวเลือกและใน DisplayVersion ของ Windows.
 Windows ใช้ Inno AppId, ตำแหน่งติดตั้ง และชื่อไฟล์ Release เดิมสำหรับการอัปเดตทับตำแหน่งเดิม.
 เนื้อหาเป็นภาษาไทย; ปุ่มควบคุมของ Archify และ HTML locale ใช้ค่าเริ่มต้นอังกฤษ.
 
@@ -22,10 +22,10 @@ architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, nat
 
 | ส่วน | โค้ดต้นทาง | หน้าที่ |
 |---|---|---|
-| หน้าจอ | `assets/ui/index.html`, `app.js`, `styles.css` | ลิงก์ รูปแบบ HH/MM/SS การตั้งค่า playlist/channel และรายการคิว |
-| ธีมเดสก์ท็อป | `assets/ui/index.html`, `assets/tokens.css`, `assets/ui/styles.css` | หน้า local โหลดชุดสี NZN จาก CSS ในเครื่อง ใช้สีม่วง/ลาเวนเดอร์สำหรับปุ่ม ตัวเลือก และความคืบหน้า ตรวจ `prefers-color-scheme` ใน WebEngine เพื่อสลับเป็นพื้นกรมท่าในโหมดมืด ค่าเริ่มต้นคือพื้นลาเวนเดอร์อ่อน ข้อผิดพลาดและงานสำเร็จใช้สีแดงและเขียวควบคู่กับข้อความ |
+| หน้าจอ | `assets/ui/index.html`, `app.js`, `styles.css` | หน้าจอกว้างแบ่งเป็นสามคอลัมน์: รางขั้นตอนซ้าย (1 วางลิงก์ → 2 เลือกประเภทไฟล์ → 3 ดาวน์โหลด), พื้นที่กลางแสดงทีละขั้น ตรวจรูปแบบลิงก์ก่อนออกจากขั้น 1 พร้อมปุ่มย้อนกลับ/ถัดไป/ดาวน์โหลดคงที่ด้านล่างและข้อความตอบรับที่เห็นได้ทุกขั้น, และคิวจริงพร้อมความคืบหน้ารายไฟล์ด้านขวา. หน้าจอแคบใช้แท็บ "ดาวน์โหลด"/"ผลดาวน์โหลด" และไม่สลับแท็บเอง. เมนูตัวเลือกรวมพรีวิว เพลย์ลิสต์ ตัวเลือกไฟล์ ที่เก็บ และอัปเดต. ขั้นถัดไปถูกเปิดหลังวางลิงก์ที่ถูกต้องเท่านั้น. |
+| ธีมเดสก์ท็อป (สีเขียว) | `assets/tokens.css`, `assets/ui/styles.css` | โทนเขียวกรมท่าและสีเขียวอ่อน. โหมดมืดตาม `prefers-color-scheme`. ข้อผิดพลาดและงานสำเร็จยังใช้ข้อความควบคู่สี. |
 | หน้าต่าง | `src/yt_dw/app.py` | เปิด local UI, ผูก WebChannel, จัด lifecycle และ smoke verification |
-| โลโก้เดสก์ท็อป | `assets/ui/icon.svg`, `scripts/dev/make_icon.py`, `assets/ui/app.ico`, `scripts/build/application.spec` | หัวแอปและหน้าต่าง Qt อ่าน SVG ในเครื่อง สคริปต์สร้าง ICO หลายขนาดจาก SVG เดียวกัน แล้ว PyInstaller ฝัง ICO ใน Windows EXE |
+| โลโก้เดสก์ท็อป | `assets/ui/icon.svg`, `scripts/dev/make_icon.py`, `assets/ui/app.ico`, `scripts/build/application.spec` | หัวแอปและหน้าต่าง Qt อ่าน SVG โทนเขียวในเครื่อง สคริปต์สร้าง ICO หลายขนาดจาก SVG เดียวกัน แล้ว PyInstaller ฝัง ICO ใน Windows EXE |
 | Bridge | `src/yt_dw/desktop/bridge.py` | ตรวจ request, อ่านข้อมูล, เพิ่ม/เลื่อน/พัก/ต่อ/ลองใหม่/ยกเลิกคิว, save settings |
 | กฎคิว | `src/yt_dw/core/queue.py` | snapshot, สถานะ, ตรวจงานซ้ำ, จำกัด 1–4 worker, restore งานค้างเป็นพัก |
 | Worker | `src/yt_dw/services/worker.py` | QThread สำหรับ metadata/collection/download; Windows update บังคับ SHA256 |
@@ -54,7 +54,7 @@ architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, nat
    ไฟล์ที่เคยโหลดด้วยชื่อเดิมจะไม่ถูกจับโดย `--no-overwrites` จึงอาจได้ไฟล์ซ้ำชื่อใหม่.
    ยังไม่มีเลขแทร็ก เพราะ YouTube ไม่ส่งมาให้.
 3. **ความคืบหน้า**: stdout → parse_event → Qt signal → Bridge → JS.
-   คิวรวม notification ทุก 500 ms; จบงานตรวจไฟล์จริงก่อนรายงานสำเร็จ.
+   คิวรวม notification ทุก 500 ms แถบรายไฟล์แสดงเปอร์เซ็นต์ขณะโหลดและใช้ลายเฉียงคงที่เมื่อรอข้อมูลความคืบหน้า กำลังแปลง หรือกำลังหยุด จบงานตรวจไฟล์จริงก่อนรายงานสำเร็จ ตัวกรอง พักคิว และเครื่องมือดูรายละเอียดอยู่ในจัดการรายการ.
 4. **หยุดและความผิดพลาด**: พักคิวหยุดเริ่มงานใหม่; ยกเลิกฆ่า process tree ของงาน.
    งาน error ลองใหม่ได้. เลื่อนลำดับได้เฉพาะรายการที่ยังรอ.
 5. **บันทึกและกู้คืน**: Windows `data/settings.json`; Mac `~/Library/Application Support/YT-DW/settings.json` เก็บ jobs, paused, concurrency,
