@@ -12,7 +12,7 @@ DIAGRAMS = [('architecture', 'system.architecture.json', 'system.html'),
             ('workflow', 'download.workflow.json', 'download.html'),
             ('architecture', 'android.architecture.json', 'android.html')]
 PATTERNS = ['src/**/*.py', 'assets/ui/*.js', 'assets/ui/*.css', 'assets/ui/index.html',
-            'assets/ui/player.html', 'assets/tokens.css', 'scripts/build/*',
+            'assets/ui/player.html', 'assets/ui/icon.svg', 'assets/ui/app.ico', 'assets/tokens.css', 'scripts/build/*',
             'scripts/dev/*.py', 'scripts/maintenance/*.py', '.githooks/pre-commit',
             '.github/workflows/*.yml', 'pyproject.toml', 'run.py', 'Setup.ps1', 'vendor/*dependencies.json',
             'android/*.kts', 'android/gradle.properties', 'android/gradle/wrapper/*',
@@ -42,7 +42,12 @@ def sources(staged=False):
         paths += [p.relative_to(ROOT).as_posix() for p in (ROOT/'android').glob('*') if p.is_file()]
         paths += ['android/core/build.gradle.kts', 'android/app/build.gradle.kts', 'android/app/src/main/AndroidManifest.xml']
         paths += ['pyproject.toml', 'run.py', 'Setup.ps1']
-    return {name: sha(content(name, staged).replace(b"\r\n", b"\n")) for name in sorted(set(paths)) if relevant(name)}
+    hashes = {}
+    for name in sorted(set(paths)):
+        if relevant(name):
+            data = content(name, staged)
+            hashes[name] = sha(data if name.endswith('.ico') else data.replace(b"\r\n", b"\n"))
+    return hashes
 
 def update():
     home = Path(os.environ.get('ARCHIFY_HOME', Path.home()/'.codex/skills/archify'))

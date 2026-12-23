@@ -3,15 +3,15 @@
   "ok": true,
   "command": "deliver",
   "type": "architecture",
-  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.architecture.json",
-  "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\system.html",
+  "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\system.architecture.json",
+  "output": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\system.html",
   "specification": {
-    "sha256": "b10a442cacc5b5f3c3938710a39741f76c63e33e556c67fbb7f51eee132c2d9b",
-    "bytes": 6412
+    "sha256": "56585fc62808806b75e63775eb4c5d0545429c0e9f54eb198693ccf473c9d294",
+    "bytes": 6764
   },
   "artifact": {
-    "sha256": "c91eff7b2dfb53346ef68bd93cfc48eb50d8236cbb2283f0c85c2cdf3db629e5",
-    "bytes": 818749
+    "sha256": "c94ec7306310a7676c32a97aedba23dc48b4499b35ade469a717660303da7892",
+    "bytes": 819233
   },
   "validation": {
     "checksPassed": 9,

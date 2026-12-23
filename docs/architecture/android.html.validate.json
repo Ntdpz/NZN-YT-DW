@@ -3,7 +3,7 @@
   "ok": true,
   "command": "validate",
   "type": "architecture",
-  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\android.architecture.json",
+  "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\android.architecture.json",
   "checks": [
     {
       "name": "single_svg",

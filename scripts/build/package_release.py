@@ -1,13 +1,17 @@
 """Build a clean portable ZIP and checksum all three Windows distributables."""
+import argparse
 from pathlib import Path
 import hashlib
 import json
 import zipfile
-import sys
 
 root = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("directory", nargs="?", default="dist/release")
+parser.add_argument("--portable-only", action="store_true", help="Package and checksum only the portable ZIP")
+args = parser.parse_args()
 portable = root / "dist" / "YT-DW"
-output = (root / sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "dist" / "release"
+output = (root / args.directory).resolve()
 output.mkdir(parents=True, exist_ok=True)
 archive = output / "YT-DW-Windows-x64.zip"
 files = []
@@ -35,7 +39,7 @@ def digest(path):
             hasher.update(chunk)
     return hasher.hexdigest()
 
-assets = [output / name for name in ("YT-DW-Single-x64.exe", "YT-DW-Windows-x64.zip", "YT-DW-Setup-x64.exe")]
+assets = [archive] if args.portable_only else [output / "YT-DW-Single-x64.exe", archive, output / "YT-DW-Setup-x64.exe"]
 checksums = [(digest(path), path.name) for path in assets]
 (output / "SHA256SUMS.txt").write_text("".join(f"{checksum}  {name}\n" for checksum, name in checksums), encoding="ascii")
 print(json.dumps({"assets": [{"name": path.name, "bytes": path.stat().st_size, "sha256": checksum} for path, (checksum, _) in zip(assets, checksums)], "private_data_included": False}), flush=True)

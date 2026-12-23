@@ -3,8 +3,8 @@
   "ok": true,
   "command": "deliver",
   "type": "workflow",
-  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.workflow.json",
-  "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.html",
+  "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\download.workflow.json",
+  "output": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\download.html",
   "specification": {
     "sha256": "402d041ba5ebddc06059cb3f06d07acb0a65ba7ea2a74eb0a1c6c9229c5304f3",
     "bytes": 6226

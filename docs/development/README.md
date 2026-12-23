@@ -43,6 +43,15 @@ FFmpeg แบบ shared ต้องมี DLL ทั้งชุดข้าง
 ไฟล์ Python entry point `run.py` และคำสั่ง PowerShell ที่ root เป็นทางเข้า
 ที่สั้น; ขั้นตอนจริงอยู่ใน `scripts`.
 
+เมื่อแก้ `assets/ui/icon.svg` ให้สร้าง `assets/ui/app.ico` ใหม่ก่อนบิลด์ Windows ใช้คำสั่งเหล่านี้สำหรับชุด Portable ZIP:
+
+```powershell
+.venv/Scripts/python.exe scripts/dev/make_icon.py
+./Build.ps1
+.venv/Scripts/python.exe scripts/build/package_release.py dist/portable --portable-only
+.venv/Scripts/python.exe scripts/build/verify_release.py dist/portable --zip-only
+```
+
 ## เปลี่ยนฟังก์ชัน
 
 อ่าน [ภาพรวมและลำดับงาน](../architecture/README.md) และ `AGENTS.md`.

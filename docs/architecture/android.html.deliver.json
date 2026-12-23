@@ -3,8 +3,8 @@
   "ok": true,
   "command": "deliver",
   "type": "architecture",
-  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\android.architecture.json",
-  "output": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\android.html",
+  "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\android.architecture.json",
+  "output": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\android.html",
   "specification": {
     "sha256": "3b3361152d4ef49f201ad52d5c02849107271db2de1bc150d7a2f03421df4a92",
     "bytes": 6369

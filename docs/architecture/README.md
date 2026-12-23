@@ -22,6 +22,7 @@ architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, nat
 |---|---|---|
 | หน้าจอ | `assets/ui/index.html`, `app.js`, `styles.css` | ลิงก์ รูปแบบ HH/MM/SS การตั้งค่า playlist/channel และรายการคิว |
 | หน้าต่าง | `src/yt_dw/app.py` | เปิด local UI, ผูก WebChannel, จัด lifecycle และ smoke verification |
+| โลโก้เดสก์ท็อป | `assets/ui/icon.svg`, `scripts/dev/make_icon.py`, `assets/ui/app.ico`, `scripts/build/application.spec` | หัวแอปและหน้าต่าง Qt อ่าน SVG ในเครื่อง สคริปต์สร้าง ICO หลายขนาดจาก SVG เดียวกัน แล้ว PyInstaller ฝัง ICO ใน Windows EXE |
 | Bridge | `src/yt_dw/desktop/bridge.py` | ตรวจ request, อ่านข้อมูล, เพิ่ม/เลื่อน/พัก/ต่อ/ลองใหม่/ยกเลิกคิว, save settings |
 | กฎคิว | `src/yt_dw/core/queue.py` | snapshot, สถานะ, ตรวจงานซ้ำ, จำกัด 1–4 worker, restore งานค้างเป็นพัก |
 | Worker | `src/yt_dw/services/worker.py` | QThread สำหรับ metadata/collection/download; Windows update บังคับ SHA256 |
@@ -61,7 +62,9 @@ architecture hook ครอบคลุม Kotlin, Gradle/wrapper, manifest, nat
 7. **อัปเดต**: Windows Worker อ่าน official HTTPS metadata/checksum, บังคับ SHA256 ก่อน atomic replace และเก็บ unique backup; ไม่เรียก `-U`/plugin. Single EXE ใช้ persistent tool copy. Mac เปิด Releases ให้ผู้ใช้แทนที่ทั้ง .app; ไม่แก้ signed bundle.
 8. **แจกจ่าย**: run.py + src + assets → spec → portable; สำรอง/คืน user data
    ก่อน build. นำ tools พร้อม shared DLL + licenses → single EXE / ZIP / installer.
-   ZIP allowlist ไม่รวมข้อมูลผู้ใช้. Installer per-user และ uninstall เก็บ user data.
+   ZIP allowlist ไม่รวมข้อมูลผู้ใช้. โหมด `--portable-only` สร้าง ZIP และ checksum จากชุด portable
+   แล้วใช้ `--zip-only` ตรวจ checksum แตก ZIP และทดสอบเปิดแอปกับตัดไฟล์ตัวอย่างในเครื่อง.
+   Installer per-user และ uninstall เก็บ user data.
 
 ## Hook สำหรับคนและ agent
 

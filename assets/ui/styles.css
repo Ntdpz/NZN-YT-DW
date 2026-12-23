@@ -11,11 +11,11 @@ button { border: 1px solid var(--color-transparent); border-radius: var(--radius
 button:active:not(:disabled) { transform: translateY(1px); }
 button:disabled, input:disabled, select:disabled { opacity: .5; cursor: not-allowed; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .format-option:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-button svg, .brand svg, .mode-icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+button svg, .mode-icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-md) var(--space-xl); border-bottom: 1px solid var(--color-rule); }
 .brand-group { display: flex; align-items: center; gap: var(--space-lg); min-width: 0; }
 .brand { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-ink); font: 700 1.8rem/1 var(--font-display); white-space: nowrap; }
-.brand svg { color: var(--color-accent-2); }
+.brand img { flex-shrink: 0; }
 .brand-dot { color: var(--color-accent-3); }
 .brand-caption { font-size: var(--text-sm); }
 kbd { font: 400 var(--text-sm)/1 var(--font-mono); padding: var(--space-xs); border: 1px solid var(--color-control-rule); border-radius: 4px; margin-left: var(--space-sm); }

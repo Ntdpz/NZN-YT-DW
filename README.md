@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/ui/icon.svg" width="64" height="64" alt="YT-DW">
+<img src="assets/ui/icon.svg" width="64" height="64" alt="โลโก้ YT-DW รูปนกฮูกกับสัญลักษณ์ตัดคลิป">
 
 <h1>YT-DW</h1>
 

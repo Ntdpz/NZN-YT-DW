@@ -66,13 +66,18 @@ if "--portable-only" in sys.argv:
     print("PASS: isolated portable launch, bundled tools, local MP3 cut; ZIP/single/installer are not checked in this mode.")
     sys.exit(0)
 
+zip_checksum_verified = False
 for line in (release / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines():
     expected, name = line.split("  ", 1)
+    if "--zip-only" in sys.argv and name != "YT-DW-Windows-x64.zip":
+        continue
     hasher = hashlib.sha256()
     with (release / name).open("rb") as stream:
         for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b""):
             hasher.update(chunk)
     assert hasher.hexdigest() == expected, name
+    if name == "YT-DW-Windows-x64.zip":
+        zip_checksum_verified = True
 print("PASS: all release checksums", flush=True)
 
 with zipfile.ZipFile(release / "YT-DW-Windows-x64.zip") as archive:
@@ -84,6 +89,11 @@ media.mkdir()
 sample = media / "sample.mp4"
 run([portable / "tools" / "ffmpeg.exe", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100", "-t", "5", "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", sample])
 zip_result = smoke(portable / "YT-DW.exe", "zip")
+if "--zip-only" in sys.argv:
+    assert zip_checksum_verified, "Portable ZIP checksum missing"
+    (work / "result.json").write_text(json.dumps({"scope": "zip-only", "clean_path": True, "result": zip_result}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("PASS: portable ZIP checksum, extracted launch, bundled tools and local MP3 cut.")
+    sys.exit(0)
 single_folder = work / "ไฟล์เดียว"
 single_folder.mkdir()
 single = single_folder / "YT-DW-Single-x64.exe"

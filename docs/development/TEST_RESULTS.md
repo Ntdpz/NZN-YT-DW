@@ -140,3 +140,13 @@ Commands are recorded in README.md. Diagnostic screenshots and local test output
 - 21 unit tests passed, including relocated Downloads, legacy migration, explicit folder persistence through Bridge save/reload and unchanged pending-job destinations.
 - Source UI MP3 download/cut passed. All three frozen distributions reported the OS Downloads location, loaded successfully with a clean Windows PATH and converted a 1–3 second MP3 segment (2.020136 seconds).
 - Installer shortcut/registry and uninstall preservation checks passed. Five existing portable user files remained byte-identical. Evidence: `build/downloads-release-check.log`, `build/release-verify-422b4bf9/` and `build/downloads-ui-test.log`.
+
+# YT-DW 3.2.1 · โลโก้เดสก์ท็อปและ Portable ZIP
+
+- Unit tests ผ่าน 37 รายการ รวมการกู้คืนคิวและ Downloads ของ Windows ตรวจหน้าจอ Qt จริงที่ความกว้าง 320–1536 px และถ่ายภาพหน้าหลักกับเครื่องเล่นใหม่
+- ตรวจการเล่น YouTube จริง การเลื่อนเวลา หยุด ขยาย และเปิดใหม่ หน้าเครื่องเล่นใช้โปรไฟล์แยกและไม่มี WebChannel ที่เรียก backend ได้ตามการตรวจจากโค้ดและเทสต์
+- เทสต์คิวผ่าน Qt และเครื่องมือจริง ครอบคลุมดาวน์โหลดพร้อมกัน พัก จัดลำดับ ยกเลิก ลองใหม่ อ่านรายการคลิป และกู้คืนงานหลังปิดแอป
+- ตรวจ PE เป็น Windows x64 และเปรียบเทียบไอคอนฝังใน EXE ครบ 10 ขนาดตั้งแต่ 16 ถึง 256 px กับ `app.ico` ส่วน SVG ที่บันเดิลตรงกับต้นฉบับ
+- Portable ZIP ผ่าน CRC และ SHA-256 ตรวจรายชื่อไฟล์ใน ZIP แล้วไม่พบโฟลเดอร์ข้อมูลผู้ใช้ แตก ZIP ในโฟลเดอร์ใหม่และเปิดด้วย PATH ที่มีเฉพาะ Windows เครื่องมือในชุดรันได้และตัด MP3 จากไฟล์ตัวอย่างในเครื่องสำเร็จ
+- เปิดแผนภาพระบบและลำดับดาวน์โหลดใน Chrome ผ่าน Archify ทั้งสองแผนภาพผ่านการวัดขนาดเดสก์ท็อปและตรวจภาพธีมสว่างกับธีมมืด
+- การตรวจรอบนี้ครอบคลุมตัวแอป Windows x64 และ Portable ZIP งานตรวจ dependency advisories และ code signing อยู่ในแผนตาม `SECURITY.md`

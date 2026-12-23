@@ -3,7 +3,7 @@
   "ok": true,
   "command": "validate",
   "type": "workflow",
-  "input": "D:\\Up-Skill\\YT-DW\\docs\\architecture\\download.workflow.json",
+  "input": "E:\\up-skill\\NZN-YT-DW\\docs\\architecture\\download.workflow.json",
   "checks": [
     {
       "name": "single_svg",
