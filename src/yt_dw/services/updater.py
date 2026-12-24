@@ -14,6 +14,7 @@ import urllib.request
 from yt_dw.services.network import EgressProxy
 
 RELEASES = "https://github.com/Ntdpz/NZN-YT-DW/releases"
+TOOL_LATEST = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
 
 
 def verify_payload(path, expected):
@@ -95,10 +96,25 @@ def release_fetcher(cancelled=None):
         yield fetch
 
 
-def update_windows_tool(destination, cancelled, log):
-    with release_fetcher(cancelled) as fetch:
+def tool_release(fetch):
+    metadata = json.loads(fetch(TOOL_LATEST, 1024 * 1024, accept="application/vnd.github+json"))
+    if not isinstance(metadata, dict) or metadata.get("draft") is not False or metadata.get("prerelease") is not False:
+        raise ValueError("ข้อมูลรุ่น yt-dlp ไม่ถูกต้อง")
+    tool_version(metadata.get("tag_name"))
+    return metadata
 
-        metadata = json.loads(fetch("https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest", 1024 * 1024))
+
+def tool_version(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d{1,4})?", value, flags=re.ASCII):
+        raise ValueError("อ่านหมายเลขรุ่น yt-dlp ไม่ได้")
+    parts = tuple(map(int, value.split(".")))
+    return (*parts, 0) if len(parts) == 3 else parts
+
+
+def update_windows_tool(destination, cancelled, log, *, metadata=None):
+    with release_fetcher(cancelled) as fetch:
+        if metadata is None:
+            metadata = tool_release(fetch)
         assets = {item["name"]: item for item in metadata["assets"]}
         asset, checksums = assets["yt-dlp.exe"], assets["SHA2-256SUMS"]
         sums = fetch(checksums["browser_download_url"], 1024 * 1024).decode("utf-8")

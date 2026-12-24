@@ -200,6 +200,14 @@ assert js('document.activeElement.id') == "app-update-apply"
 js('$("app-update-later").click()')
 wait(100)
 assert js('!$("app-update-dialog").open && document.activeElement.id === "command-open"') is True
+assert js('!$("update") && $("app-update-check").textContent === "ตรวจสอบอัปเดต"') is True
+js('appUpdate({state:"check-error",message:"app unavailable",tool:{current:"2026.08.19",version:"2026.12.12",newer:true,available:true}})')
+assert js('$("app-update-apply").dataset.action === "tool" && $("tool-update-status").textContent.includes("2026.12.12")') is True
+js('appUpdate({state:"tool-installing",tool:{available:true}})')
+assert js('$("app-update-apply").hidden && $("app-update-later").disabled') is True
+js('appUpdate({state:"current",tool:{current:"2026.12.12",version:"2026.12.12"},toolMessage:"อัปเดต yt-dlp แล้ว"})')
+assert js('$("app-update-apply").hidden && !$("app-update-later").disabled') is True
+js('$("app-update-later").click()')
 window.resize(1180, 820)
 wait(250)
 print("PASS app version, update dialog, progress, error and keyboard focus")

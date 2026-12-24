@@ -7,7 +7,7 @@ let metadataDuration = 0;
 let queue = { jobs: [], paused: false, concurrency: 2 };
 const activeStates = ["running", "processing", "cancelling"];
 const stateNames = { queued: "รอคิว", running: "กำลังโหลด", processing: "กำลังแปลง", cancelling: "กำลังหยุด", success: "เสร็จแล้ว", error: "ไม่สำเร็จ", cancelled: "ยกเลิกแล้ว" };
-const labels = { analyze: "กำลังอ่านข้อมูลคลิป", collection: "กำลังอ่านรายการคลิป", update: "กำลังอัปเดต" };
+const labels = { analyze: "กำลังอ่านข้อมูลคลิป", collection: "กำลังอ่านรายการคลิป" };
 const formats = { video: ["mp4", "mkv", "webm"], audio: ["mp3", "m4a", "aac", "wav", "flac", "opus", "vorbis", "alac"], thumbnail: ["thumbnail"] };
 function setText(id, value) { $(id).textContent = value; }
 function renderFolder(path) {
@@ -28,7 +28,6 @@ function bytes(value) { const n = Number(value); return !Number.isFinite(n) || n
 function lock(value) {
   busy = value;
   for (const id of ["analyze", "browse", "collection-read"]) $(id).disabled = value || !available;
-  $("update").disabled = value || !available || queue.jobs.some(j => activeStates.includes(j.state));
   $("download").disabled = !available;
   $("choose-folder").disabled = !available;
   $("cancel").hidden = !value; $("cancel").disabled = false;
@@ -178,7 +177,10 @@ function start(next) {
   if (next === "download") { const values = urls(); if (values) requestDownload(values.map(url => ({ url, title: url === metadataUrl ? metadataTitle : url }))); else { switchPane("controls"); setStep(1); $("url").focus(); } return; }
   if (busy) return;
   if (next === "analyze") setStep(1);
-  if (next !== "update") { const values = urls(true); if (!values) { $("url").focus(); return; } if (metadataUrl !== values[0]) metadataDuration = 0; metadataUrl = values[0]; }
+  const values = urls(true);
+  if (!values) { $("url").focus(); return; }
+  if (metadataUrl !== values[0]) metadataDuration = 0;
+  metadataUrl = values[0];
   notice(""); backend.start(JSON.stringify({ action: next, url: metadataUrl }));
 }
 function renderMetadata(info) {
@@ -261,7 +263,6 @@ function renderQueue(data) {
   if (!busy) {
     badge(data.paused ? "หยุดพักอยู่" : running.length ? "กำลังทำงาน" : pending ? "รอคิว" : errors ? "มีรายการไม่สำเร็จ" : data.jobs.length ? "เสร็จแล้ว" : "ยังไม่มีรายการ", running.length ? "busy" : errors ? "error" : "");
   }
-  $("update").disabled = busy || !available || running.length > 0;
   const filter = $("queue-filter").value;
   const visible = data.jobs.filter(j => filter === "all" || filter === "active" && activeStates.includes(j.state) || filter === "error" && ["error", "cancelled"].includes(j.state) || j.state === filter);
   const list = $("queue-list");
@@ -353,18 +354,31 @@ function appUpdate(data) {
   const progress = $("app-update-progress");
   const working = ["downloading", "progress"].includes(data.state);
   const checking = data.state === "checking";
+  const toolWorking = data.state === "tool-installing";
+  const tool = data.tool || {};
+  const toolStatus = $("tool-update-status");
+  const toolText = tool.error ? `yt-dlp: ตรวจสอบไม่ได้ · ${tool.error}` :
+    tool.version ? `yt-dlp: ${tool.current ? tool.current + (tool.newer ? " → " + tool.version : " · รุ่นล่าสุด") : "รุ่นล่าสุด " + tool.version}` : "";
+  const deferred = data.state === "available" && tool.available && !data.manual;
+  setText("tool-update-status", data.toolMessage ||
+    (toolWorking ? "กำลังอัปเดต yt-dlp…" :
+      deferred ? toolText + " · ตรวจอีกครั้งหลังอัปเดตแอป" : toolText));
+  toolStatus.hidden = !toolStatus.textContent;
   progress.hidden = !working || data.percent === 100;
   if (data.state === "progress") progress.value = data.percent;
   else progress.removeAttribute("value");
   const showVersions = working || ["available", "apply-error"].includes(data.state);
-  check.disabled = checking || working;
-  apply.disabled = later.disabled = checking || working;
-  apply.hidden = $("app-update-versions").hidden = $("app-update-asset").hidden = !showVersions;
-  setText("app-update-heading", showVersions ? "พบ NZN-YT-DW รุ่นใหม่" : "ตรวจสอบอัปเดต NZN-YT-DW");
+  check.disabled = checking || working || toolWorking;
+  apply.disabled = later.disabled = check.disabled;
+  $("app-update-versions").hidden = $("app-update-asset").hidden = !showVersions;
+  apply.dataset.action = showVersions && !data.manual ? "app" : tool.available ? "tool" : showVersions ? "manual" : "";
+  apply.hidden = !apply.dataset.action || toolWorking;
+  setText("app-update-apply", {app: "อัปเดตแอปและเปิดใหม่", tool: "อัปเดต yt-dlp", manual: "เปิดหน้าดาวน์โหลด"}[apply.dataset.action] || "อัปเดต");
+  setText("app-update-heading", showVersions ? "พบ NZN-YT-DW รุ่นใหม่" : "ตรวจสอบอัปเดต");
   setText("app-update-later", showVersions ? "ไว้ภายหลัง" : "ปิด");
-  status.hidden = data.state === "available";
+  status.hidden = data.state === "available" || toolWorking;
   status.dataset.error = String(data.state.endsWith("-error"));
-  if (checking) setText("app-update-status", "กำลังตรวจ GitHub Releases…");
+  if (checking) setText("app-update-status", "กำลังตรวจรุ่นของ NZN-YT-DW และ yt-dlp…");
   else if (data.state === "current") setText("app-update-status", "คุณใช้ NZN-YT-DW รุ่นล่าสุดแล้ว");
   else if (data.state === "check-error") setText("app-update-status", `ตรวจสอบอัปเดตไม่ได้ · ${data.message}`);
   else if (data.state === "available") {
@@ -379,18 +393,18 @@ function appUpdate(data) {
   }
   if (!dialog.open) dialog.showModal();
   if (data.state === "apply-error") apply.focus();
-  else if (!checking && !working) later.focus();
+  else if (!checking && !working && !toolWorking) later.focus();
 }
 function receive(raw) {
   const { kind: event, data } = JSON.parse(raw);
   if (event === "init") {
     available = Boolean(data.tools["yt-dlp"]); renderFolder(data.folder); lock(false);
     setText("app-version", `v${data.version}`);
-    if (data.appUpdate) { $("app-update-check").disabled = false; $("app-update-check").removeAttribute("title"); }
+    $("app-update-check").disabled = false;
     const missing = Object.entries(data.tools).filter(([, exists]) => !exists).map(([name]) => name);
     setText("tools-status", missing.length ? `ขาดเครื่องมือ: ${missing.join(", ")}` : "เครื่องมือพร้อมใช้งาน");
     if (missing.length) notice("กรุณาติดตั้ง NZN-YT-DW รุ่นที่รวมเครื่องมือครบ");
-    if (data.platform === "darwin") { $("command-open").title = "คำสั่งลัด ⌘K"; setText("update", "ดาวน์โหลดรุ่นใหม่"); }
+    if (data.platform === "darwin") { $("command-open").title = "คำสั่งลัด ⌘K"; }
     backend?.uiReady();
   } else if (event === "appUpdate") appUpdate(data);
   else if (event === "previewOpened") {
@@ -420,16 +434,19 @@ function receive(raw) {
       notice("");
       if (data.action === "analyze" && data.url === $("url").value.trim()) { metadataUrl = data.url; renderMetadata(data.metadata); }
       if (data.action === "collection") renderCollection(data.metadata, data.limit);
-      if (data.action === "update") notice("ตรวจสอบและอัปเดตตัวดาวน์โหลดแล้ว", "info");
     } else if (data.state === "error") { notice(friendlyError(data.message)); log(data.message); if (data.action === "collection") setText("collection-info", friendlyError(data.message)); }
     else { notice("หยุดอ่านข้อมูลแล้ว", "info"); if (action === "collection") setText("collection-info", "หยุดอ่านรายการแล้ว กดอ่านรายการเพื่อลองใหม่"); }
   }
 }
 $("source-form").addEventListener("submit", event => { event.preventDefault(); $("commands").close(); switchPane("controls"); start("analyze"); });
 $("download").addEventListener("click", () => start("download"));
-$("update").addEventListener("click", () => { $("commands").close(); switchPane("controls"); start("update"); });
 $("app-update-check").addEventListener("click", () => backend?.checkAppUpdate());
-$("app-update-apply").addEventListener("click", () => backend?.applyAppUpdate());
+$("app-update-apply").addEventListener("click", () => {
+  const update = $("app-update-apply").dataset.action;
+  if (update === "app") backend?.applyAppUpdate();
+  else if (update === "tool") backend?.applyToolUpdate();
+  else if (update === "manual") backend?.openAppReleases();
+});
 $("app-update-later").addEventListener("click", () => $("app-update-dialog").close());
 $("app-update-dialog").addEventListener("cancel", event => { if ($("app-update-later").disabled) event.preventDefault(); });
 $("app-update-dialog").addEventListener("close", () => ($("commands").open ? $("app-update-check") : $("command-open")).focus());
@@ -570,7 +587,7 @@ renderTimeChoices();
 formatChanged();
 renderQueue(queue);
 if (typeof qt !== "undefined" && typeof QWebChannel !== "undefined") new QWebChannel(qt.webChannelTransport, channel => { backend = channel.objects.backend; backend.message.connect(receive); backend.initialize(); });
-else { setText("folder", "เปิดแอป NZN-YT-DW เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "update", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }
+else { setText("folder", "เปิดแอป NZN-YT-DW เพื่อดาวน์โหลด"); setText("tools-status", "โหมดดูตัวอย่างหน้าจอ"); for (const id of ["analyze", "browse", "paste", "choose-folder", "open-folder", "queue-pause", "stop-all", "retry-all", "clear-queue", "concurrency", "collection-read"]) $(id).disabled = true; }
 
 // Command key on Mac; existing Ctrl shortcuts remain available on Windows.
 document.addEventListener("keydown", event => { if (event.metaKey && event.key === "Enter" && !document.querySelector("dialog[open]")) { event.preventDefault(); start("download"); } });

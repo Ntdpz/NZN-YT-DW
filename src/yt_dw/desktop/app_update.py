@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import uuid
 
@@ -14,8 +15,9 @@ from yt_dw import __version__
 from yt_dw.resources import FROZEN, RESOURCE
 from yt_dw.services.app_update import (HELPER, MANAGED, STAGE, install_mode, release_for,
                                        stage_release)
-from yt_dw.services.platform import terminate_tree
-from yt_dw.services.updater import release_fetcher
+from yt_dw.services.downloader import find_tool, updatable_tool
+from yt_dw.services.platform import FLAGS, terminate_tree
+from yt_dw.services.updater import release_fetcher, tool_release, tool_version, update_windows_tool
 
 
 class UpdateWork(QThread):
@@ -40,6 +42,9 @@ class AppUpdate(QObject):
         self.executable = Path(sys.executable).resolve()
         self.helper = RESOURCE / HELPER
         self.work = self.release = self.mode = None
+        self.tool_offer = None
+        self.tool_status = {}
+        self.app_check_error = None
         self.installing = False
 
     @property
@@ -47,18 +52,42 @@ class AppUpdate(QObject):
         return sys.platform == "win32" and FROZEN and self.helper.is_file()
 
     def tell(self, state, **data):
-        self.bridge.emit("appUpdate", {"state": state, **data})
+        self.bridge.emit("appUpdate", {"state": state, "tool": self.tool_status, "manual": not self.supported, **data})
 
     def check(self):
-        if not self.supported or self.work or self.installing or self.bridge.shutting_down:
+        if self.work or self.installing or self.bridge.shutting_down:
             return
         self.release = None
+        self.tool_offer = None
+        self.tool_status = {}
+        self.app_check_error = None
         self.tell("checking")
 
         def operation(_):
-            mode = install_mode(self.executable, RESOURCE.resolve())
+            mode = None
+            release = None
+            app_error = None
             with release_fetcher() as fetch:
-                return mode, release_for(__version__, mode, fetch)
+                try:
+                    mode = install_mode(self.executable, RESOURCE.resolve()) if self.supported else "portable"
+                    release = release_for(__version__, mode, fetch)
+                except Exception as exc:
+                    app_error = str(exc)
+                try:
+                    metadata = tool_release(fetch)
+                    local = find_tool("yt-dlp")
+                    current = subprocess.run(
+                        [local, "--ignore-config", "--no-plugin-dirs", "--version"],
+                        capture_output=True, text=True, check=True, timeout=10, creationflags=FLAGS,
+                    ).stdout.strip() if local else ""
+                    latest = metadata["tag_name"]
+                    newer = bool(current) and tool_version(latest) > tool_version(current)
+                    status = {"current": current, "version": latest, "newer": newer}
+                    offer = metadata if newer and sys.platform == "win32" else None
+                    status["available"] = offer is not None
+                except Exception as exc:
+                    status, offer = {"error": str(exc)}, None
+            return mode, release, app_error, status, offer
 
         self.start(operation, self.checked)
 
@@ -78,11 +107,42 @@ class AppUpdate(QObject):
         if error:
             self.tell("check-error", message=error)
             return
-        self.mode, self.release = result
+        self.mode, self.release, self.app_check_error, self.tool_status, self.tool_offer = result
+        self.show_result()
+
+    def show_result(self, tool_message=None):
         if self.release:
-            self.tell("available", current=__version__, version=self.release.version, asset=self.release.asset)
+            self.tell("available", current=__version__, version=self.release.version, asset=self.release.asset,
+                      toolMessage=tool_message)
+        elif self.app_check_error:
+            self.tell("check-error", message=self.app_check_error, toolMessage=tool_message)
         else:
-            self.tell("current")
+            self.tell("current", toolMessage=tool_message)
+
+    def apply_tool(self):
+        if not self.tool_offer or self.work or self.installing or self.bridge.shutting_down:
+            return
+        if self.bridge.worker or self.bridge.workers:
+            self.show_result(tool_message="รอให้งานที่กำลังทำอยู่เสร็จก่อนอัปเดต yt-dlp")
+            return
+        metadata = self.tool_offer
+        self.installing = True
+        self.tell("tool-installing")
+
+        def install(_):
+            update_windows_tool(updatable_tool("yt-dlp"), threading.Event(), lambda _: None, metadata=metadata)
+
+        self.start(install, self.tool_installed)
+
+    @Slot()
+    def tool_installed(self):
+        _, error = self.outcome()
+        self.installing = False
+        if not error:
+            self.tool_status.update(current=self.tool_status["version"], newer=False, available=False)
+            self.tool_offer = None
+        self.show_result(tool_message=error or "อัปเดต yt-dlp แล้ว")
+        self.bridge.schedule()
 
     def apply(self):
         if not self.supported or self.work or not self.release or self.installing or self.bridge.shutting_down:

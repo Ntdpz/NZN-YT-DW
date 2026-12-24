@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from yt_dw.services import network
 from yt_dw.services.downloader import base_command, compact_collection, compact_metadata, validate_url
 from yt_dw.services.platform import data_directory, reveal_command
-from yt_dw.services.updater import install_verified, verify_payload, official_url, RequiredProxy
+from yt_dw.services.updater import install_verified, verify_payload, official_url, RequiredProxy, update_windows_tool
 
 
 class SecurityTests(unittest.TestCase):
@@ -77,6 +77,33 @@ class SecurityTests(unittest.TestCase):
         for url in ("http://github.com/x", "https://github.com.evil/x", "https://user@github.com/x", "https://github.com:99/x"):
             with self.assertRaises(ValueError):
                 official_url(url)
+
+    def test_tool_update_requests_release_json_and_downloads_binary(self):
+        asset = "https://github.com/yt-dlp/yt-dlp/releases/download/test/yt-dlp.exe"
+        sums = "https://github.com/yt-dlp/yt-dlp/releases/download/test/SHA2-256SUMS"
+        payload = b"test updater payload"
+        digest = hashlib.sha256(payload).hexdigest()
+
+        def fetch(url, limit, target=None, *, accept="application/octet-stream"):
+            if url == "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest":
+                self.assertEqual(accept, "application/vnd.github+json")
+                return json.dumps({"tag_name": "2026.12.12", "draft": False, "prerelease": False, "assets": [
+                    {"name": "yt-dlp.exe", "browser_download_url": asset, "digest": "sha256:" + digest},
+                    {"name": "SHA2-256SUMS", "browser_download_url": sums},
+                ]}).encode("utf-8")
+            self.assertEqual(accept, "application/octet-stream")
+            if url == sums:
+                return f"{digest}  yt-dlp.exe\n".encode("ascii")
+            self.assertEqual(url, asset)
+            return target.write(payload)
+
+        with tempfile.TemporaryDirectory() as folder, patch("yt_dw.services.updater.release_fetcher") as release:
+            release.return_value.__enter__.return_value = fetch
+            destination = Path(folder) / "yt-dlp.exe"
+            destination.write_bytes(b"old tool")
+            update_windows_tool(destination, threading.Event(), lambda _: None)
+            self.assertEqual(destination.read_bytes(), payload)
+            self.assertEqual(next(Path(folder).glob("*.backup")).read_bytes(), b"old tool")
 
     def test_update_proxy_cannot_be_bypassed_by_no_proxy(self):
         with patch.dict("os.environ", {"NO_PROXY": "*", "no_proxy": "*"}), network.EgressProxy() as proxy:

@@ -40,13 +40,14 @@
 </div></main>
 
 <dialog id="app-update-dialog" aria-labelledby="app-update-heading">
-  <h2 id="app-update-heading">พบ NZN-YT-DW รุ่นใหม่</h2>
+  <h2 id="app-update-heading">ตรวจสอบอัปเดต</h2>
   <dl id="app-update-versions" class="update-versions">
     <div><dt>เวอร์ชันปัจจุบัน</dt><dd id="app-update-current"></dd></div>
     <div><dt>เวอร์ชันใหม่</dt><dd id="app-update-next"></dd></div>
   </dl>
   <p class="helper" id="app-update-asset"></p>
   <p id="app-update-status" class="helper" role="status" hidden></p>
+  <p id="tool-update-status" class="helper" role="status" hidden></p>
   <progress id="app-update-progress" max="100" aria-label="ความคืบหน้าการดาวน์โหลดอัปเดต" hidden></progress>
   <div class="app-update-actions">
     <button id="app-update-later" type="button" class="quiet" autofocus>ไว้ภายหลัง</button>
@@ -68,7 +69,7 @@
     <section aria-label="เกี่ยวกับโปรแกรม">
       <h3>โปรแกรม <span id="app-version" class="version" aria-label="เวอร์ชันปัจจุบัน">—</span></h3>
       <p id="tools-status" class="helper">กำลังตรวจเครื่องมือ</p>
-      <button id="update" class="text-button">อัปเดตโปรแกรมโหลด</button><button id="app-update-check" type="button" class="text-button" aria-haspopup="dialog" title="ใช้ได้ใน NZN-YT-DW รุ่น Windows ที่ติดตั้งหรือแตกไฟล์แล้ว" disabled>Check for updates</button>
+      <button id="app-update-check" type="button" class="text-button" aria-haspopup="dialog" disabled>ตรวจสอบอัปเดต</button>
     </section>
   </div>
 </dialog>

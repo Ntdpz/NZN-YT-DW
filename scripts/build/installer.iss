@@ -1,4 +1,4 @@
-#define AppVersion "3.3.0"
+#define AppVersion "3.3.1"
 #ifndef ReleaseDirectory
   #define ReleaseDirectory "..\..\dist\release"
 #endif

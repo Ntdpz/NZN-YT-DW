@@ -28,7 +28,7 @@ class Bridge(QObject):
     def __init__(self, window, worker_class):
         super().__init__(window)
         self.window, self.worker_class = window, worker_class
-        self.worker = None  # Metadata / collection / updater, independent of downloads.
+        self.worker = None  # Metadata / collection, independent of downloads.
         self.workers = {}
         self.shutting_down = False
         self.app_update = AppUpdate(self)
@@ -97,6 +97,14 @@ class Bridge(QObject):
         self.app_update.apply()
 
     @Slot()
+    def applyToolUpdate(self):
+        self.app_update.apply_tool()
+
+    @Slot()
+    def openAppReleases(self):
+        QDesktopServices.openUrl(QUrl(RELEASES))
+
+    @Slot()
     def uiReady(self):
         if all(find_tool(name) for name in ("yt-dlp", "ffmpeg", "ffprobe", "deno")):
             self.window.mark_update_ready()
@@ -143,19 +151,9 @@ class Bridge(QObject):
             if action == "download":
                 self.enqueue(payload)
                 return
-            if action not in ("analyze", "collection", "update"):
+            if action not in ("analyze", "collection"):
                 raise ValueError("คำสั่งไม่ถูกต้อง")
-            if action == "update":
-                if sys.platform == "darwin":
-                    if not QDesktopServices.openUrl(QUrl(RELEASES)):
-                        raise ValueError("เปิดหน้าดาวน์โหลดไม่สำเร็จ")
-                    self.emit("notice", "ดาวน์โหลดรุ่นใหม่แล้วแทนที่ YT-DW ใน Applications · คิวและไฟล์ยังอยู่")
-                    return
-                if self.workers:
-                    raise ValueError("พักคิวและรอให้งานที่กำลังดาวน์โหลดจบก่อนอัปเดต")
-                request = {}
-            else:
-                request = {"url": validate_url(data.get("url", ""))}
+            request = {"url": validate_url(data.get("url", ""))}
             if action == "collection":
                 limit = int(data.get("limit", 100))
                 if not 1 <= limit <= 500:
@@ -219,7 +217,7 @@ class Bridge(QObject):
             self.emit("notice", str(exc))
 
     def schedule(self):
-        if self.shutting_down or self.app_update.installing or (self.worker and self.worker.action == "update"):
+        if self.shutting_down or self.app_update.installing:
             return
         for job in self.queue.eligible():
             worker = self.worker_class("download", job["request"], self)

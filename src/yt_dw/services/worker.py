@@ -1,10 +1,8 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-import sys
 from PySide6.QtCore import QThread, Signal
-from yt_dw.services.downloader import ProcessRunner, base_command, compact_metadata, compact_collection, download_command, updatable_tool, parse_event, validate_url
-from yt_dw.services.updater import update_windows_tool
+from yt_dw.services.downloader import ProcessRunner, base_command, compact_metadata, compact_collection, download_command, parse_event, validate_url
 
 class Worker(QThread):
     event = Signal(str, object)
@@ -25,13 +23,6 @@ class Worker(QThread):
                 args = base_command() + ["--dump-single-json", "--skip-download", "--", validate_url(self.request["url"])]
             elif self.action == "collection":
                 args = [a for a in base_command() if a != "--no-playlist"] + ["--yes-playlist", "--flat-playlist", "--dump-single-json", "--skip-download", "--playlist-end", str(self.request["limit"]), "--", self.request["url"]]
-            elif self.action == "update":
-                if sys.platform != "win32":
-                    raise ValueError("อัปเดตทั้งแอปจากหน้าดาวน์โหลด YT-DW")
-                update_windows_tool(updatable_tool("yt-dlp"), self.runner.cancelled,
-                                    lambda line: self.event.emit("log", line))
-                self.outcome.emit({"state": "success"})
-                return
             else:
                 args = download_command(**self.request)
 
