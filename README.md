@@ -1,149 +1,106 @@
 <div align="center">
-
-<img src="assets/ui/icon.svg" width="64" height="64" alt="โลโก้ YT-DW รูปนกฮูกสีเขียว">
-
-<h1>NZN-YT-DW</h1>
-
-<p><strong>โหลดเพลง วิดีโอ และภาพปก จากลิงก์ที่คุณเลือก</strong><br>
-โปรแกรมภาษาไทยสำหรับ Windows ตัวหนังสืออ่านง่าย พร้อมเครื่องเล่นวิดีโอในหน้าหลัก</p>
-
-<p>
-<a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Single-x64.exe"><strong>ดาวน์โหลดแบบไฟล์เดียว</strong></a> &nbsp; · &nbsp;
-<a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Windows-x64.zip"><strong>ดาวน์โหลด ZIP</strong></a> &nbsp; · &nbsp;
-<a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Setup-x64.exe"><strong>ดาวน์โหลด Installer</strong></a>
-</p>
-
-<p><strong>หน้าจอสีเขียวและขั้นตอนใหม่เริ่มใน v3.3.0</strong> · <a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest">ตรวจรุ่นที่เผยแพร่ล่าสุด</a></p>
-
-<p><a href="docs/USER_GUIDE.md">คู่มือการใช้งาน</a></p>
-
-<p><sub>Windows 10 / 11 · 64 บิต &nbsp; · &nbsp; มีทั้งไฟล์เดียว ZIP และตัวติดตั้ง</sub></p>
-
+  <p><strong>English</strong> · <a href="README.th.md" lang="th">ภาษาไทย</a></p>
+  <img src="assets/cover.png" width="100%" alt="NZN-YT-DW" />
+  <h1>NZN-YT-DW</h1>
+  <p><strong>Download audio, video, and thumbnails from the links you choose</strong><br />Windows 10 / 11 x64 · Thai-language interface</p>
+  <p>
+    <a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest"><img src="https://img.shields.io/github/v/release/Ntdpz/NZN-YT-DW?style=for-the-badge&amp;label=Version&amp;color=ff6b6b" alt="Latest version" /></a>
+    <a href="https://github.com/Ntdpz/NZN-YT-DW/releases"><img src="https://img.shields.io/github/downloads/Ntdpz/NZN-YT-DW/total?style=for-the-badge&amp;label=Downloads&amp;color=1dd1a1" alt="Total downloads" /></a>
+  </p>
+  <a href="https://github.com/Ntdpz/NZN-YT-DW/releases/latest"><img src="assets/btn-download-nzn.png" height="80" alt="Download the latest version" /></a>
+  <p><a href="https://github.com/Ntdpz/NZN-YT-DW/releases">View all releases</a> · <a href="docs/USER_GUIDE.md">User guide (Thai)</a></p>
 </div>
-
-![หน้าวางลิงก์ของ YT-DW ในธีมเขียว แถบสามขั้นอยู่ซ้ายและรายการดาวน์โหลดอยู่ขวา](docs/assets/yt-dw-nzn-home-light.png)
-
-ภาพจากซอร์สปัจจุบัน หน้าจอกลางแสดงทีละขั้น มีปุ่มหลักขนาดใหญ่ แถบด้านซ้ายบอกว่าตอนนี้อยู่ขั้นไหน และด้านขวาแสดงความคืบหน้าของแต่ละไฟล์ โปรแกรมเลือกโหมดสว่างหรือมืดตามการตั้งค่าสีของระบบ
-
-<details>
-<summary>ดูภาพหน้าหลักโหมดมืด</summary>
-
-![หน้าวางลิงก์ของ YT-DW ในธีมเขียวโหมดมืด](docs/assets/yt-dw-nzn-home-dark.png)
-
-</details>
-
-## macOS กำลังพัฒนา
-
-กำลังเตรียมรุ่น Apple Silicon สำหรับ macOS 13 ขึ้นไป ใช้ core และ UI เดียวกับ Windows.
-ยังไม่มี DMG/ZIP ที่สร้างและทดสอบบน Mac สำเร็จ รุ่น Intel จะเพิ่มภายหลัง.
-เป้าหมายคือเปิดใช้ได้โดยไม่ติดตั้ง Python พร้อม Downloads ของ Mac และคิวที่เก็บแยกจากแอป.
-ดู [คู่มือ Mac และสถานะ](docs/MACOS_USER_GUIDE.md) หรือ [แผน build/test/sign](docs/development/MACOS.md).
-
-## ทำอะไรได้บ้าง
-
-| สิ่งที่ต้องการ | YT-DW ช่วยคุณได้ |
-| --- | --- |
-| **เพลง วิดีโอ หรือภาพปก** | บันทึก MP3, MP4, JPG และเลือกรูปแบบอื่นได้ |
-| **หลายคลิปในครั้งเดียว** | วางหลายลิงก์ จัดคิว และโหลดพร้อมกันได้ 1–4 งาน |
-| **เพลย์ลิสต์และช่อง** | เลือกเฉพาะคลิปที่ต้องการ หรือเลือกทั้งหมดที่แสดง |
-| **เฉพาะท่อนที่ชอบ** | เลือกเวลาเริ่มและสิ้นสุดจากวงล้อ HH : MM : SS โดยไม่ต้องพิมพ์ |
-| **ดูก่อนดาวน์โหลด** | เล่นคลิป YouTube ในหน้าหลัก หยุด เลื่อนเวลา และขยายภาพได้ |
-| **เพลงพร้อมปกแบบ YouTube Music** | ฝังปกจัตุรัส ชื่อเพลง ศิลปิน อัลบั้ม และปีที่ออกลงในไฟล์ ตั้งชื่อไฟล์เป็น ศิลปิน - ชื่อเพลง |
-| **ตัวเลือกเพิ่มเติม** | เลือกความละเอียด ภาษาเสียง แทร็กเสียง และบันทึกภาพปกเพิ่ม |
-
-เมื่อหน้าต่างแคบ ใช้แท็บ **ดาวน์โหลด / ผลดาวน์โหลด** โปรแกรมจะคงแท็บเดิมเมื่อเริ่มดาวน์โหลด
-
-<details>
-<summary>ดูรูปแบบไฟล์ที่รองรับ</summary>
-
-- วิดีโอ: **MP4, MKV, WebM**
-- เสียง: **MP3, M4A, AAC, WAV, FLAC, Opus, OGG/Vorbis, ALAC**
-- ภาพปก: **JPG**
-- ความละเอียด: ดีที่สุด, 4K, 1440p, 1080p, 720p, 480p, 360p ตามที่ต้นทางมี
-
-</details>
-
-## ดาวน์โหลดและเปิดใช้งาน
-
-เลือกเพียงแบบเดียว ทุกแบบมีเครื่องมือพร้อมใช้งาน ไม่ต้องติดตั้ง Python หรือ FFmpeg เพิ่ม
-
-| แบบดาวน์โหลด | วิธีเปิดใช้ |
-| --- | --- |
-| **[ไฟล์เดียว .exe](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Single-x64.exe)** | บันทึกไว้ใน Documents หรือ Desktop แล้วดับเบิลคลิก เปิดครั้งแรกอาจใช้เวลาสักครู่ |
-| **[ZIP แบบพกพา](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Windows-x64.zip)** | แตกไฟล์ เปิดโฟลเดอร์ YT-DW แล้วดับเบิลคลิก YT-DW.exe ย้ายโปรแกรมได้ทั้งโฟลเดอร์ |
-| **[ตัวติดตั้ง Installer](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Setup-x64.exe)** | เปิดไฟล์ กด Next → Install แล้วเปิด YT-DW จาก Start Menu ถอนการติดตั้งผ่าน Settings ของ Windows ได้ |
-
-โปรแกรมเก็บไฟล์ที่โหลดในโฟลเดอร์ **Downloads ของ Windows** เป็นค่าเริ่มต้น ในหน้าจอใหม่เปลี่ยนได้จาก **ตัวเลือก → เปลี่ยนที่เก็บไฟล์** ไฟล์เพลงและวิดีโอของคุณจะยังอยู่หลังถอนการติดตั้ง
-
-[ดูทุกรุ่นและบันทึกการอัปเดต](https://github.com/Ntdpz/NZN-YT-DW/releases)
-
-## อัปเดตแอป Windows
-
-ใน v3.2.3 ดูเวอร์ชันและปุ่มอัปเดตที่ด้านล่างหน้าหลัก ตั้งแต่ v3.3.1 เปิด **ตัวเลือก → ตรวจสอบอัปเดต** เพื่อเช็กรุ่นล่าสุดของทั้ง YT-DW และ yt-dlp จาก GitHub ในครั้งเดียว เมื่อพบรุ่นใหม่ แอปจะแสดงเวอร์ชันเดิมและเวอร์ชันใหม่พร้อมชื่อไฟล์ตามรูปแบบที่ใช้อยู่ กด **Update & restart** เพื่อดาวน์โหลด ตรวจ SHA-256 แล้วอัปเดตที่ตำแหน่งเดิมและเปิดแอปใหม่ รุ่น Portable จะคืนไฟล์เดิมหากเปิดรุ่นใหม่ไม่สำเร็จ
-
-หากรุ่นที่ใช้อยู่ยังไม่มีปุ่ม **Check for updates** ให้เลือกดาวน์โหลดไฟล์ Windows จากลิงก์ด้านบนเพื่ออัปเดตครั้งแรก ตรวจรุ่นที่เผยแพร่ได้ที่ [GitHub Releases](https://github.com/Ntdpz/NZN-YT-DW/releases/latest)
-
-## ใช้งานหน้าจอใหม่ใน 3 ขั้นตอน
-
-1. **วางลิงก์** จาก YouTube แล้วกด **ถัดไป** หากโหลดหลายคลิปให้วางหนึ่งลิงก์ต่อบรรทัด
-2. **เลือกไฟล์** เป็นเพลง MP3 วิดีโอ หรือภาพปก แล้วกด **ถัดไป**
-3. **ตรวจชนิดไฟล์และที่เก็บ** แล้วกด **ดาวน์โหลด** ดูแถบความคืบหน้าที่ด้านขวาหรือในแท็บ **ผลดาวน์โหลด**
-
-อยากฟังเฉพาะบางท่อน? เปิด **ตัวเลือก → ตั้งค่าเพิ่มเติม → เริ่มที่ / สิ้นสุดที่** แล้วเลื่อนหรือแตะวงล้อ **HH : MM : SS** ไม่มี AM/PM ค่าเริ่มต้นโหลดเต็มคลิป ตั้งแต่ **00:00:00 จนจบ** กด **ล้างค่า** เพื่อคืนตัวเลือกเพิ่มเติมเป็นค่าเริ่มต้น
-
-อยากได้เพลงที่มีปกและชื่อศิลปินไว้ฟังในเครื่อง? เลือก **เพลง** แล้วเปิด **ตัวเลือก → ตั้งค่าเพิ่มเติม** เลือก MP3, M4A, FLAC หรือ Opus แล้วติ๊ก **ฝังปกและข้อมูลเพลงลงในไฟล์ แบบ YouTube Music** ใช้ลิงก์จาก music.youtube.com จะได้ศิลปิน อัลบั้ม และปีที่ออกครบที่สุด ลิงก์คลิปทั่วไปจะใช้ชื่อช่องเป็นศิลปินและอาจไม่มีอัลบั้ม WAV ฝังปกไม่ได้ ไฟล์ที่ได้ฟังแบบ offline ได้ แต่ตอนดาวน์โหลดยังต้องใช้อินเทอร์เน็ต
-
-อยากดูก่อนโหลด? กด **ตัวเลือก → ดูตัวอย่างคลิป → เล่นวิดีโอ** แล้วกดเล่นในเครื่องเล่น เครื่องเล่นอยู่ในหน้าเดิม กด **ขยาย / ย่อ** หรือ **ปิดวิดีโอ** ได้
-
-![เครื่องเล่น YouTube ในหน้าหลัก YT-DW ธีมเขียวโหมดมืด](docs/assets/yt-dw-nzn-player-dark.png)
-
-## คำถามที่พบบ่อย
-
-**กดดาวน์โหลดแล้วขึ้น “รอคิว” ทำอย่างไร?**  
-ถ้าด้านบนแสดง **หยุดพักอยู่** ให้เปิด **จัดการรายการ → ดาวน์โหลดต่อ** หลังเปิดโปรแกรมใหม่ งานค้างจะพักไว้จนกว่าคุณจะสั่งเริ่ม
-
-**ไฟล์ที่โหลดอยู่ที่ไหน?**  
-ค่าเริ่มต้นอยู่ในโฟลเดอร์ **Downloads ของ Windows** (ตามตำแหน่งที่ตั้งไว้ใน Windows) กด **เปิดที่เก็บไฟล์** ในแผงผลดาวน์โหลด หรือเปิด **ตัวเลือก → เปลี่ยนที่เก็บไฟล์**
-
-**โหลดทั้งช่องหรือเพลย์ลิสต์ได้ไหม?**  
-ได้ เปิด **ตัวเลือก → เพลย์ลิสต์ / ช่อง** แล้วเลือกคลิป ระบบอ่านรายการแรกได้ครั้งละ 50–500 คลิป ไม่ได้อ่านทุกคลิปในช่องโดยอัตโนมัติ
-
-**ทำไมบางคลิปโหลดหรือเล่นไม่ได้?**  
-คลิปส่วนตัว ถูกลบ ต้องล็อกอิน หรือจำกัดการเข้าถึงอาจโหลดไม่ได้ เครื่องเล่นในโปรแกรมรองรับ YouTube ที่อนุญาตให้ฝังวิดีโอเท่านั้น การดาวน์โหลดจากเว็บอื่นขึ้นอยู่กับเว็บที่เครื่องมือรองรับ
-
-**เลือก 4K แล้วจะได้ 4K ทุกคลิปไหม?**  
-ได้ไม่เกินความละเอียดที่ต้นทางมี การเลือก WAV หรือ FLAC ก็ไม่เพิ่มคุณภาพเหนือเสียงต้นฉบับ
-
-**ต้องใช้อินเทอร์เน็ตไหม?**  
-ต้องใช้ในการอ่านลิงก์ ดาวน์โหลด และเล่นคลิป YouTube ส่วนไฟล์ที่ดาวน์โหลดแล้วเปิดใช้จากเครื่องได้
-
-**ไฟล์ถูกส่งไปเว็บแปลงไฟล์ไหม?**  
-การแปลงเสียงและวิดีโอทำในเครื่องด้วย FFmpeg ไม่ต้องอัปโหลดไปเว็บแปลงไฟล์ การอ่านข้อมูล ดาวน์โหลด ภาพปก และเครื่องเล่นยังเชื่อมต่อเว็บต้นทางหรือ CDN ที่เกี่ยวข้อง
-
-ใช้กับเนื้อหาที่คุณมีสิทธิ์ดาวน์โหลด หากพบปัญหา [แจ้งปัญหาพร้อมข้อความที่โปรแกรมแสดง](https://github.com/Ntdpz/NZN-YT-DW/issues)
 
 ---
 
+## Screenshots
+
+<div align="center">
+  <a href="docs/assets/yt-dw-nzn-home-light.png"><img src="docs/assets/yt-dw-nzn-home-light.png" width="240" alt="Link entry in light mode" /></a>
+  <a href="docs/assets/yt-dw-nzn-home-dark.png"><img src="docs/assets/yt-dw-nzn-home-dark.png" width="240" alt="Link entry in dark mode" /></a>
+  <a href="docs/assets/yt-dw-nzn-player-dark.png"><img src="docs/assets/yt-dw-nzn-player-dark.png" width="240" alt="Inline YouTube player" /></a>
+</div>
+
+The main screen guides you through three steps. The results panel shows each download's progress. On narrow windows, use the **ดาวน์โหลด** (Download) and **ผลดาวน์โหลด** (Results) tabs. The app follows the system light or dark theme.
+
+## Features
+
+- **Choose what to save.** Download video, audio, or a JPG thumbnail. Pick an available resolution or audio track, or use the time picker to save a segment.
+- **Queue multiple videos.** Paste several links or select items from a playlist or channel. Run 1–4 jobs at once. Pending jobs stay paused after reopening the app until you resume the queue.
+- **Preview and tag media.** Watch embeddable YouTube videos in the app. For supported audio formats, embed square artwork and available song metadata from YouTube Music links.
+
 <details>
-<summary><strong>ข้อมูลทางเทคนิคและสำหรับผู้พัฒนา</strong></summary>
+<summary>Supported formats and resolutions</summary>
 
-Python + PySide6 / Qt WebEngine สำหรับหน้าต่างโปรแกรม และ yt-dlp + FFmpeg + Deno สำหรับดาวน์โหลดและแปลงไฟล์ รุ่น Windows ที่ดาวน์โหลดมีเครื่องมือพร้อมใช้งาน
-
-- [วิธีรันจาก source และสร้างไฟล์ Windows](docs/development/README.md)
-- [ภาพรวมระบบและลำดับการทำงาน](docs/architecture/README.md)
-- [คู่มือการใช้งานฉบับเต็ม](docs/USER_GUIDE.md)
-- [ผลการทดสอบ](docs/development/TEST_RESULTS.md)
-- [เครื่องมือภายนอกและเงื่อนไขการใช้งาน](THIRD_PARTY.md)
-- [Security และความเป็นส่วนตัว](SECURITY.md)
+| Output | Options |
+| --- | --- |
+| Video | MP4, MKV, WebM |
+| Audio | MP3, M4A, AAC, WAV, FLAC, Opus, OGG/Vorbis, ALAC |
+| Thumbnail | JPG |
+| Resolution | Best available, 4K, 1440p, 1080p, 720p, 480p, 360p, subject to the source |
 
 </details>
 
-# Android prototype
+## Download and install on Windows
 
-Android แยกที่ [android/](android/README.md) ใช้ Kotlin/Compose. APK ทดลอง
-วาง/แชร์ลิงก์, เลือก MP4/MP3/คุณภาพ, เก็บคิวและเริ่มทีละงานผ่าน foreground
-service พร้อม notification ยกเลิกได้. รวม MP4/แปลง MP3 ในมือถือและบันทึก
-MediaStore; ผลที่ยืนยันเป็น Emu x86_64/16 KB ยังไม่ใช่มือถือ ARM64 จริง.
-ยังต้องตรวจ licenses/source, security/device matrix, SAF และ Android target
-ก่อนแจกทั่วไป. ดู [ผลทดสอบ](android/docs/RESULTS.md) และ
-[ผลตรวจเครื่องมือ](android/docs/FEASIBILITY.md).
+Choose one package for Windows 10 or 11 x64. Each includes the required runtime and media tools.
+
+| Package | Setup |
+| --- | --- |
+| [Installer EXE](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Setup-x64.exe) | Run the installer, choose **Next → Install**, then open YT-DW from Start. |
+| [Portable ZIP](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Windows-x64.zip) | Extract the ZIP and run `YT-DW.exe` in the extracted folder. Move the whole folder to relocate the app. |
+| [Single-file EXE](https://github.com/Ntdpz/NZN-YT-DW/releases/latest/download/YT-DW-Single-x64.exe) | Save the EXE to Documents or Desktop and open it. The first launch may take a moment. |
+
+Files go to your Windows **Downloads** folder by default. To change it, open **ตัวเลือก → เปลี่ยนที่เก็บไฟล์** (Options → Change download folder).
+
+### macOS and Android
+
+- **macOS** support for Apple Silicon on macOS 13 or later is in development. A tested DMG or ZIP is pending. See the [macOS guide](docs/MACOS_USER_GUIDE.md) and [build, test, and signing plan](docs/development/MACOS.md).
+- **Android** is a separate [Kotlin/Compose prototype](android/README.md). It accepts pasted or shared links, queues MP4 and MP3 jobs, and saves output through MediaStore. The recorded checks cover an x86_64 emulator with 16 KB pages. Physical ARM64 device verification and distribution checks are pending. See the [Android test results](android/docs/RESULTS.md) and [tool feasibility notes](android/docs/FEASIBILITY.md).
+
+## Update the Windows app
+
+In v3.3.1, go to **ตัวเลือก → ตรวจสอบอัปเดต** (Options → Check for updates) to check YT-DW and yt-dlp. The app shows the current and available versions and offers the package that matches your installation. Choose **Update & restart** to download the package, verify its SHA-256 checksum, and restart in place. The portable ZIP edition restores its previous app files if the new version fails to launch.
+
+In v3.2.3, the update control is at the bottom of the main screen. For a build without an update control, use the matching Windows download above.
+
+## Use YT-DW
+
+1. Paste a YouTube link into **วางลิงก์** (Paste link), one link per line for multiple videos, and choose **ถัดไป** (Next).
+2. Choose audio, video, or a thumbnail, then select **ถัดไป**.
+3. Review the format and destination, then choose **ดาวน์โหลด** (Download).
+
+To trim a download, open **ตัวเลือก → ตั้งค่าเพิ่มเติม → เริ่มที่ / สิ้นสุดที่** (Options → Advanced settings → Start / End). Set the times with the HH:MM:SS wheels. By default, the app saves the full clip.
+
+To embed artwork and song information, choose audio, select MP3, M4A, FLAC, or Opus under advanced settings, and enable **ฝังปกและข้อมูลเพลงลงในไฟล์ แบบ YouTube Music**. YouTube Music links generally provide more complete artist, album, and release-year information. Standard video links may use the channel name as the artist and omit album information.
+
+To preview, open **ตัวเลือก → ดูตัวอย่างคลิป → เล่นวิดีโอ** (Options → Preview clip → Play video). You can expand, collapse, or close the player from the main screen.
+
+## Frequently asked questions
+
+- **Why is a job still queued?** If the queue is paused, open **จัดการรายการ → ดาวน์โหลดต่อ** (Manage queue → Resume downloads).
+- **Can I download an entire playlist or channel?** Open **ตัวเลือก → เพลย์ลิสต์ / ช่อง** (Options → Playlist / Channel) and select entries from the first 50–500 items retrieved.
+- **Why will a video fail to play or download?** Download availability depends on site support and access to the content. The inline player requires a YouTube video that allows embedding.
+- **Where does conversion happen?** FFmpeg converts files on your device. Reading links and downloading media or thumbnails requires access to the source or its CDN. The inline player requires access to YouTube. Saved files can be opened locally.
+
+Use YT-DW with content you have permission to download.
+
+## Documentation
+
+- [Full user guide (Thai)](docs/USER_GUIDE.md)
+- [Run from source and build for Windows](docs/development/README.md)
+- [Architecture](docs/architecture/README.md)
+- [Test results](docs/development/TEST_RESULTS.md)
+- [Third-party tools and license notices](THIRD_PARTY.md)
+- [Security and privacy](SECURITY.md)
+
+## Feedback
+
+Report a bug or suggest a feature on GitHub. For bugs, include your app version and the message shown in the app. · [GitHub Issues](https://github.com/Ntdpz/NZN-YT-DW/issues)
+
+---
+
+<div align="center">
+  <a href="https://github.com/Ntdpz"><img src="assets/signature-nzn.png" height="65" alt="NZN" /></a>
+  <p><strong>Developed by NZN</strong></p>
+</div>
