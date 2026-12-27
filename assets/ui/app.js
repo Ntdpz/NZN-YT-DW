@@ -4,6 +4,7 @@ let backend = null, available = false, busy = false, logLines = [], action = "";
 let metadataUrl = "", metadataTitle = "", selectedJob = "", collectionSource = "", collectionEntries = [];
 let pausedEntries = null, resumeAfterEnqueue = false;
 let metadataDuration = 0;
+let previewTimer, pendingPreview = "";
 let queue = { jobs: [], paused: false, concurrency: 2 };
 const activeStates = ["running", "processing", "cancelling"];
 const stateNames = { queued: "รอคิว", running: "กำลังโหลด", processing: "กำลังแปลง", cancelling: "กำลังหยุด", success: "เสร็จแล้ว", error: "ไม่สำเร็จ", cancelled: "ยกเลิกแล้ว" };
@@ -15,9 +16,9 @@ function renderFolder(path) {
   setText("folder", path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || path);
 }
 function downloadLabel() {
-  const item = { audio: "เพลง", video: "วิดีโอ", thumbnail: "ภาพปก" }[kind()];
-  setText("download-label", `ดาวน์โหลด${item}`);
-  setText("chosen", `${item} · ${$("file-format").selectedOptions[0]?.textContent || ""}`);
+  const format = kind() === "thumbnail" ? "ภาพปก" : $("file-format").value.toUpperCase();
+  setText("download-label", queue.paused || queue.jobs.some(job => activeStates.includes(job.state) || job.state === "queued")
+    ? `เพิ่ม ${format} เข้าคิว` : `ดาวน์โหลด ${format}`);
 }
 function element(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; }
 function notice(text, state = "error") { setText("notice", text); $("notice").hidden = !text; $("notice").dataset.state = state; }
@@ -44,7 +45,6 @@ function urls(single = false) {
   setText("url-help", okay ? `${values.length} ลิงก์ · บรรทัดละหนึ่งลิงก์` : single && values.length > 1 ? "ดูชื่อคลิปหรือเพลย์ลิสต์ครั้งละหนึ่งลิงก์" : !values.length ? "ยังไม่มีลิงก์ · คัดลอกลิงก์แล้วกดวาง" : values.length > 500 ? "เพิ่มได้ครั้งละไม่เกิน 500 ลิงก์" : "ลิงก์ไม่ถูกต้อง · คัดลอกลิงก์จากหน้าคลิปอีกครั้ง");
   return okay ? values : null;
 }
-function validUrl() { return Boolean(urls()); }
 function kind() { return document.querySelector('[name="mode"]:checked').value; }
 const timeSelections = { start: 0, end: null };
 const draftTime = { hours: 0, minutes: 0, seconds: 0 };
@@ -174,20 +174,45 @@ function requestDownload(entries) {
 }
 function start(next) {
   if (!backend) return;
-  if (next === "download") { const values = urls(); if (values) requestDownload(values.map(url => ({ url, title: url === metadataUrl ? metadataTitle : url }))); else { switchPane("controls"); setStep(1); $("url").focus(); } return; }
+  if (next === "download") { const values = urls(); if (values) requestDownload(values.map(url => ({ url, title: url === metadataUrl && metadataTitle ? metadataTitle : url }))); else $("url").focus(); return; }
   if (busy) return;
-  if (next === "analyze") setStep(1);
   const values = urls(true);
   if (!values) { $("url").focus(); return; }
-  if (metadataUrl !== values[0]) metadataDuration = 0;
-  metadataUrl = values[0];
-  notice(""); backend.start(JSON.stringify({ action: next, url: metadataUrl }));
+  clearTimeout(previewTimer); previewTimer = undefined;
+  pendingPreview = "";
+  notice(""); backend.start(JSON.stringify({ action: next, url: values[0] }));
+}
+function tryAutoPreview() {
+  if (!available || busy || !pendingPreview || pendingPreview !== $("url").value.trim()) return;
+  start("analyze");
+}
+function sourceChanged() {
+  clearTimeout(previewTimer); previewTimer = undefined;
+  pendingPreview = "";
+  const value = $("url").value.trim();
+  if ($("url").getAttribute("aria-invalid") === "true") urls();
+  if (metadataUrl && metadataUrl === value) return;
+  if (document.body.dataset.player) backend?.stopPreview();
+  metadataUrl = ""; metadataTitle = ""; metadataDuration = 0;
+  renderTimeChoices(); rangeStatus();
+  setText("video-title", "คลิปของคุณจะแสดงที่นี่");
+  setText("video-meta", "");
+  const image = $("thumbnail");
+  image.onload = image.onerror = null;
+  image.hidden = true; image.removeAttribute("src");
+  $("thumbnail-placeholder").hidden = false;
+  $("play-preview").hidden = true;
+  if ($("audio-track").value.startsWith("track:")) $("audio-track").value = "";
+  if (value.length > 8192 || !youtubeClip(value)) return;
+  pendingPreview = value;
+  previewTimer = setTimeout(() => {
+    previewTimer = undefined;
+    tryAutoPreview();
+  }, 350);
 }
 function renderMetadata(info) {
-  $("preview").dataset.loaded = "true";
   metadataTitle = info.title;
   $("play-preview").hidden = !youtubeClip(metadataUrl);
-  $("preview").dataset.playable = String(!$("play-preview").hidden);
   metadataDuration = Number(info.duration) || 0;
   renderTimeChoices(); rangeStatus();
   setText("video-title", info.title); setText("video-meta", [info.author, info.duration ? duration(info.duration) : "", info.source].filter(Boolean).join(" · "));
@@ -210,13 +235,14 @@ function renderMetadata(info) {
 function youtubeClip(value) {
   try {
     const url = new URL(value), host = url.hostname.toLowerCase();
+    if (!/^https?:\/\//i.test(value) || url.username || url.password || /[\s\\]/.test(value)) return false;
     let id = "";
     if (host === "youtu.be") id = url.pathname.replace(/^\/+|\/+$/g, "");
     else if (host === "youtube.com" || host.endsWith(".youtube.com")) id = url.searchParams.get("v") || (/^\/(shorts|embed|live)\//.test(url.pathname) ? url.pathname.split("/")[2] : "");
     return /^[A-Za-z0-9_-]{11}$/.test(id);
   } catch (_) { return false; }
 }
-$("preview").addEventListener("click", () => {
+$("play-preview").addEventListener("click", () => {
   if (backend && !document.body.dataset.player && metadataUrl === $("url").value.trim() && youtubeClip(metadataUrl)) backend.playPreview(JSON.stringify({url: metadataUrl, title: metadataTitle}));
 });
 let playerLayoutPending = false;
@@ -226,7 +252,9 @@ function syncPlayerLayout() {
   requestAnimationFrame(() => {
     playerLayoutPending = false;
     const slot = $("player-slot"), rect = slot.getBoundingClientRect();
-    const visible = Boolean(document.body.dataset.player) && slot.getClientRects().length > 0 && !document.querySelector("dialog[open]") && !document.hidden;
+    const expanded = document.body.dataset.expanded === "true";
+    const top = expanded ? 0 : document.querySelector("main").getBoundingClientRect().top;
+    const visible = Boolean(document.body.dataset.player) && rect.height >= 200 && rect.top >= top - 1 && rect.bottom <= innerHeight + 1 && !document.querySelector("dialog[open]") && !document.hidden;
     backend.previewLayout(JSON.stringify({visible, x:rect.x, y:rect.y, width:rect.width, height:rect.height, viewport:innerWidth}));
   });
 }
@@ -239,8 +267,9 @@ $("player-close").addEventListener("click", () => backend?.stopPreview());
 $("player-expand").addEventListener("click", () => { if (document.body.dataset.expanded === "true") backend?.exitPreviewFullscreen(); playerExpanded(document.body.dataset.expanded !== "true"); });
 document.addEventListener("keydown", event => { if (event.key === "Escape" && document.body.dataset.expanded === "true") { backend?.exitPreviewFullscreen(); playerExpanded(false); } });
 new ResizeObserver(syncPlayerLayout).observe($("player-slot"));
-new MutationObserver(syncPlayerLayout).observe(document.body, {subtree:true,attributes:true,attributeFilter:["open","hidden","data-pane","data-player","data-expanded"]});
+new MutationObserver(syncPlayerLayout).observe(document.body, {subtree:true,attributes:true,attributeFilter:["open","hidden","data-player","data-expanded"]});
 window.addEventListener("resize", syncPlayerLayout);
+document.querySelector("main").addEventListener("scroll", syncPlayerLayout, { passive: true });
 document.addEventListener("visibilitychange", syncPlayerLayout);
 function control(action, id = "", value = undefined) { if (["pause", "resume", "clear"].includes(action)) notice(""); backend?.queueControl(JSON.stringify({ action, id, value })); }
 function jobButton(text, action, id) { const button = element("button", "job-action", text); button.addEventListener("click", () => control(action, id)); return button; }
@@ -259,10 +288,13 @@ function renderQueue(data) {
   setText("queue-help", data.paused ? "พักรายการอยู่ · กดดาวน์โหลดต่อเพื่อเริ่มรายการที่รอ" : "หยุดพักจะให้รายการที่เริ่มแล้วโหลดต่อจนเสร็จ");
   const running = data.jobs.filter(j => activeStates.includes(j.state));
   const pending = data.jobs.filter(j => j.state === "queued").length;
-  const errors = data.jobs.some(j => j.state === "error");
-  if (!busy) {
-    badge(data.paused ? "หยุดพักอยู่" : running.length ? "กำลังทำงาน" : pending ? "รอคิว" : errors ? "มีรายการไม่สำเร็จ" : data.jobs.length ? "เสร็จแล้ว" : "ยังไม่มีรายการ", running.length ? "busy" : errors ? "error" : "");
-  }
+  const errors = data.jobs.filter(j => j.state === "error").length;
+  const completed = data.jobs.filter(j => j.state === "success").length;
+  const summary = `กำลังทำ ${running.length} · รอ ${pending} · เสร็จ ${completed}${errors ? ` · ไม่สำเร็จ ${errors}` : ""}`;
+  if ($("queue-summary").textContent !== summary) setText("queue-summary", summary);
+  setText("queue-jump-count", running.length + pending);
+  badge(data.paused ? "หยุดพักอยู่" : running.length ? "กำลังทำงาน" : pending ? "รอคิว" : errors ? "มีรายการไม่สำเร็จ" : completed ? "เสร็จแล้ว" : "", running.length ? "busy" : errors ? "error" : completed ? "success" : "");
+  $("state-badge").hidden = !$("state-badge").textContent;
   const filter = $("queue-filter").value;
   const visible = data.jobs.filter(j => filter === "all" || filter === "active" && activeStates.includes(j.state) || filter === "error" && ["error", "cancelled"].includes(j.state) || j.state === filter);
   const list = $("queue-list");
@@ -291,7 +323,7 @@ function renderQueue(data) {
     const title = row.querySelector(".job-title");
     title.title = job.title;
     title.textContent = job.title === r.url ? (job.files?.length ? job.files[0].split(/[\\/]/).pop() : `รายการที่ ${data.jobs.findIndex(j => j.id === job.id) + 1} · ${new URL(r.url).hostname}`) : job.title;
-    row.querySelector(".job-meta").textContent = [r.mode === "vorbis" ? "OGG" : r.mode.toUpperCase(), r.mode === "thumbnail" ? "ภาพปก" : r.quality === "best" ? "ดีที่สุด" : r.quality + "p", r.start || r.end ? `${r.start || "0"}–${r.end || "จบ"}` : "", r.language || r.track, r.embed ? "ฝังปก" : "", r.thumbnail ? (r.embed ? "+ PNG" : "+ JPG") : ""].filter(Boolean).join(" · ");
+    row.querySelector(".job-meta").textContent = [r.mode === "thumbnail" ? "ภาพปก JPG" : r.mode === "vorbis" ? "OGG" : r.mode.toUpperCase(), formats.video.includes(r.mode) ? (r.quality === "best" ? "ดีที่สุด" : r.quality + "p") : "", r.start || r.end ? `${r.start || "0"}–${r.end || "จบ"}` : "", r.language || r.track, r.embed ? "ฝังปก" : "", r.thumbnail ? (r.embed ? "+ PNG" : "+ JPG") : ""].filter(Boolean).join(" · ");
     const bar = row.querySelector(".job-track");
     const hasProgress = job.state === "running" && Number.isFinite(job.progress) && job.progress > 0;
     const percent = hasProgress ? Math.round(job.progress) : 0;
@@ -310,7 +342,7 @@ function renderQueue(data) {
       if (job.state === "queued") actions.append(jobButton("ขึ้น ↑", "up", job.id), jobButton("ลง ↓", "down", job.id), jobButton("ยกเลิก", "cancel", job.id));
       else if (["running", "processing"].includes(job.state)) actions.append(jobButton("ยกเลิก", "cancel", job.id));
       else if (["error", "cancelled"].includes(job.state)) actions.append(jobButton("ลองใหม่", "retry", job.id), jobButton("นำออก", "remove", job.id));
-      else if (job.state === "success") { const open = element("button", "job-action", "ดูไฟล์"); open.addEventListener("click", () => backend?.revealFile(job.files[0])); actions.append(open, jobButton("นำออก", "remove", job.id)); }
+      else if (job.state === "success") { const open = element("button", "job-action", "แสดงไฟล์"); open.addEventListener("click", () => backend?.revealFile(job.files[0])); actions.append(open, jobButton("นำออก", "remove", job.id)); }
     }
   });
   if (selectedJob) { const job = data.jobs.find(j => j.id === selectedJob); if (job) jobDetail(job); else selectedJob = ""; }
@@ -406,12 +438,15 @@ function receive(raw) {
     if (missing.length) notice("กรุณาติดตั้ง NZN-YT-DW รุ่นที่รวมเครื่องมือครบ");
     if (data.platform === "darwin") { $("command-open").title = "คำสั่งลัด ⌘K"; }
     backend?.uiReady();
+    if (!previewTimer) tryAutoPreview();
   } else if (event === "appUpdate") appUpdate(data);
   else if (event === "previewOpened") {
     document.body.dataset.player = "true"; $("inline-player").hidden = false;
+    $("inline-player").scrollIntoView({ block: "nearest" });
     setText("preview-status", "กำลังเปิดเครื่องเล่น…"); syncPlayerLayout();
   } else if (event === "previewClosed") {
-    delete document.body.dataset.player; $("inline-player").hidden = true; playerExpanded(false); $("play-preview").focus();
+    delete document.body.dataset.player; $("inline-player").hidden = true; playerExpanded(false);
+    if (!$("play-preview").hidden) $("play-preview").focus();
   } else if (event === "previewExpanded") playerExpanded(data);
   else if (event === "previewStatus") {
     setText("preview-status", data.text); $("preview-status").title = data.text; $("preview-status").dataset.error = String(data.error);
@@ -423,22 +458,43 @@ function receive(raw) {
   }
   else if (event === "folder") renderFolder(data);
   else if (event === "clipboard") { $("url").value = data.trim(); $("url").dispatchEvent(new Event("input")); $("url").focus(); }
-  else if (event === "started") { action = data.action; selectedJob = ""; logLines = []; lock(true); badge(labels[action], "busy"); notice(labels[action], "info"); log(labels[action]); }
+  else if (event === "started") {
+    action = data.action; selectedJob = ""; logLines = []; lock(true);
+    if (action === "analyze" && data.url === $("url").value.trim() && !metadataTitle) setText("video-title", "กำลังอ่านข้อมูลคลิป…");
+    notice(labels[action], "info"); log(labels[action]);
+  }
   else if (event === "log") log(data);
   else if (event === "cancelling") { $("cancel").disabled = true; notice("กำลังหยุดอ่านข้อมูล", "info"); }
   else if (event === "notice") { resumeAfterEnqueue = false; notice(data); }
   else if (event === "job-result" && data.state === "error") notice(friendlyError(data.message));
   else if (event === "result") {
     lock(false); renderQueue(queue);
+    if (data.action === "analyze" && data.url !== $("url").value.trim()) {
+      notice("");
+      if (!previewTimer) tryAutoPreview();
+      return;
+    }
     if (data.state === "success") {
       notice("");
       if (data.action === "analyze" && data.url === $("url").value.trim()) { metadataUrl = data.url; renderMetadata(data.metadata); }
       if (data.action === "collection") renderCollection(data.metadata, data.limit);
-    } else if (data.state === "error") { notice(friendlyError(data.message)); log(data.message); if (data.action === "collection") setText("collection-info", friendlyError(data.message)); }
-    else { notice("หยุดอ่านข้อมูลแล้ว", "info"); if (action === "collection") setText("collection-info", "หยุดอ่านรายการแล้ว กดอ่านรายการเพื่อลองใหม่"); }
+    } else if (data.state === "error") {
+      const message = friendlyError(data.message);
+      notice(message); log(data.message);
+      if (data.action === "analyze" && data.url === $("url").value.trim() && !metadataTitle) {
+        setText("video-title", "อ่านข้อมูลคลิปไม่สำเร็จ");
+        setText("video-meta", message);
+      }
+      if (data.action === "collection") setText("collection-info", message);
+    } else {
+      notice("หยุดอ่านข้อมูลแล้ว", "info");
+      if (data.action === "analyze" && data.url === $("url").value.trim() && !metadataTitle) setText("video-title", "หยุดอ่านข้อมูลแล้ว");
+      if (action === "collection") setText("collection-info", "หยุดอ่านรายการแล้ว กดอ่านรายการเพื่อลองใหม่");
+    }
+    if (!previewTimer) tryAutoPreview();
   }
 }
-$("source-form").addEventListener("submit", event => { event.preventDefault(); $("commands").close(); switchPane("controls"); start("analyze"); });
+$("source-form").addEventListener("submit", event => { event.preventDefault(); $("commands").close(); start("analyze"); });
 $("download").addEventListener("click", () => start("download"));
 $("app-update-check").addEventListener("click", () => backend?.checkAppUpdate());
 $("app-update-apply").addEventListener("click", () => {
@@ -454,11 +510,11 @@ $("cancel").addEventListener("click", () => backend?.cancel());
 $("choose-folder").addEventListener("click", () => { $("commands").close(); backend?.chooseFolder(); });
 $("open-folder").addEventListener("click", () => backend?.openFolder());
 $("paste").addEventListener("click", () => backend?.paste());
-$("url").addEventListener("input", () => { if ($("url").getAttribute("aria-invalid") === "true") urls(); if (metadataUrl !== $("url").value.trim()) { if (document.body.dataset.player) backend?.stopPreview(); $("preview").dataset.loaded = "false"; metadataTitle = ""; metadataDuration = 0; renderTimeChoices(); rangeStatus(); setText("video-title", "คลิปของคุณจะแสดงที่นี่"); setText("video-meta", "วางลิงก์ด้านบน แล้วกดดูชื่อคลิป"); $("thumbnail").hidden = true; $("thumbnail").removeAttribute("src"); $("thumbnail-placeholder").hidden = false; if ($("audio-track").value.startsWith("track:")) $("audio-track").value = ""; } });
+$("url").addEventListener("input", sourceChanged);
 for (const radio of document.querySelectorAll('[name="mode"]')) radio.addEventListener("change", formatChanged);
 $("file-format").addEventListener("change", () => { embedStatus(); qualityHelp(); advancedStatus(); downloadLabel(); });
 for (const id of ["embed-cover", "save-thumbnail"]) $(id).addEventListener("change", embedStatus);
-$("advanced-open").addEventListener("click", () => { $("commands").close(); switchPane("controls"); $("advanced-dialog").showModal(); });
+$("advanced-open").addEventListener("click", () => { $("commands").close(); $("advanced-dialog").showModal(); });
 $("advanced-close").addEventListener("click", () => $("advanced-dialog").close());
 function advancedStatus() {
   const settings = options();
@@ -480,31 +536,17 @@ for (const [id, resume] of [["paused-download-start", true], ["paused-download-a
   if (!pausedEntries) return;
   if (addJobs(pausedEntries, resume)) $("paused-download").close();
 });
-function switchPane(pane) {
-  document.body.dataset.pane = pane;
-  for (const name of ["controls", "activity"]) {
-    const tab = $(`view-${name}`);
-    tab.setAttribute("aria-selected", String(name === pane));
-    tab.tabIndex = name === pane ? 0 : -1;
-  }
-}
-$("view-controls").addEventListener("click", () => switchPane("controls"));
-$("view-activity").addEventListener("click", () => switchPane("activity"));
-for (const id of ["view-controls", "view-activity"]) $(id).addEventListener("keydown", event => {
-  if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-    event.preventDefault();
-    const pane = event.key === "Home" ? "controls" : event.key === "End" ? "activity" : document.body.dataset.pane === "activity" ? "controls" : "activity";
-    switchPane(pane); $(pane === "activity" ? "view-activity" : "view-controls").focus();
-  }
+$("queue-jump").addEventListener("click", () => {
+  $("activity-heading").focus({ preventScroll: true });
+  $("activity-pane").scrollIntoView({ block: "start" });
 });
-switchPane("controls");
 $("queue-pause").addEventListener("click", () => control(queue.paused ? "resume" : "pause"));
 $("stop-all").addEventListener("click", () => control("stop-all"));
 $("retry-all").addEventListener("click", () => control("retry-all"));
 $("clear-queue").addEventListener("click", () => control("clear"));
 $("concurrency").addEventListener("change", () => control("concurrency", "", Number($("concurrency").value)));
 $("queue-filter").addEventListener("change", () => renderQueue(queue));
-$("browse").addEventListener("click", () => { $("commands").close(); switchPane("controls"); setStep(1);
+$("browse").addEventListener("click", () => { $("commands").close();
   const values = urls(true); if (!values) { $("url").focus(); return; }
   if (collectionSource !== values[0]) { collectionEntries = []; $("collection-list").replaceChildren(); setText("collection-heading", "เลือกคลิปจาก Playlist / ช่อง"); selectionChanged(); }
   collectionSource = values[0]; $("collection").showModal(); readCollection();
@@ -560,29 +602,6 @@ $("time-apply").addEventListener("click", () => {
   $("advanced-feedback").hidden = true;
   rangeStatus(); advancedStatus(); $("time-dialog").close();
 });
-let currentStep = 1, reachedStep = 1;
-function setStep(step, focus = false) {
-  if (step > currentStep && currentStep === 1 && !urls()) {
-    $("url").focus();
-    return;
-  }
-  currentStep = step; reachedStep = Math.max(reachedStep, step);
-  document.querySelector(".stage-body").scrollTop = 0;
-  for (const panel of document.querySelectorAll("[data-step-panel]")) panel.hidden = Number(panel.dataset.stepPanel) !== step;
-  for (const button of document.querySelectorAll(".step")) {
-    const number = Number(button.dataset.step);
-    button.disabled = number > reachedStep;
-    if (number === step) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current");
-  }
-  $("back").hidden = step === 1;
-  $("next-step").hidden = step === 3;
-  $("download").hidden = step !== 3;
-  if (focus) { const heading = document.querySelector(`[data-step-panel="${step}"] h2`); heading.tabIndex = -1; heading.focus(); }
-}
-for (const button of document.querySelectorAll(".step")) button.addEventListener("click", () => setStep(Number(button.dataset.step), true));
-$("back").addEventListener("click", () => setStep(currentStep - 1, true));
-$("next-step").addEventListener("click", () => setStep(currentStep + 1, true));
-setStep(1);
 renderTimeChoices();
 formatChanged();
 renderQueue(queue);

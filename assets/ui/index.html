@@ -6,35 +6,28 @@
 </head><body>
 <header class="topbar">
   <h1 class="brand"><img src="icon.svg" width="32" height="32" alt="">NZN-YT-DW</h1>
-  <button class="outline" id="command-open" aria-haspopup="dialog" title="คำสั่งลัด Ctrl+K">ตัวเลือก</button>
+  <div class="top-actions"><button class="outline" id="queue-jump" type="button">ดูคิว <span id="queue-jump-count">0</span></button><button class="outline" id="command-open" aria-haspopup="dialog" title="คำสั่งลัด Ctrl+K">ตั้งค่า</button></div>
 </header>
 <main>
-<div class="view-tabs" role="tablist" aria-label="ส่วนของโปรแกรม"><button id="view-controls" role="tab" aria-selected="true" aria-controls="controls-pane">ดาวน์โหลด</button><button id="view-activity" role="tab" aria-selected="false" aria-controls="activity-pane">ผลดาวน์โหลด</button></div>
-<div class="workbench"><section id="controls-pane" class="controls" aria-label="ขั้นตอนดาวน์โหลด">
-<nav class="steps-rail" aria-label="ขั้นตอนดาวน์โหลด"><ol>
-<li><button type="button" class="step" data-step="1" aria-current="step"><span class="num">1</span><span>วางลิงก์</span></button></li>
-<li><button type="button" class="step" data-step="2" disabled><span class="num">2</span><span>เลือกไฟล์</span></button></li>
-<li><button type="button" class="step" data-step="3" disabled><span class="num">3</span><span>ดาวน์โหลด</span></button></li>
-</ol></nav>
-<div class="stage"><div class="stage-body">
-<section class="step-panel" id="panel-1" data-step-panel="1"><h2 id="source-heading"><label for="url">วางลิงก์จาก YouTube</label></h2><form id="source-form" novalidate>
+<section class="source" aria-labelledby="source-heading"><h2 id="source-heading"><label for="url">ลิงก์ YouTube</label></h2><form id="source-form" novalidate>
 <div class="source-input"><textarea id="url" rows="2" placeholder="วางลิงก์ YouTube ที่นี่" aria-describedby="url-help" autocomplete="off" spellcheck="false" required></textarea><button type="button" id="paste" class="paste-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12h8M8 16h6"/></svg>วางลิงก์</button></div>
-<p class="helper" id="url-help" aria-live="polite">คัดลอกลิงก์จาก YouTube แล้วกดวางลิงก์</p></form>
-<div class="video-preview" id="preview"><div class="thumbnail" id="thumbnail-placeholder"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="24" rx="3"/><path d="m17 14 10 6-10 6z"/></svg></div><img id="thumbnail" width="320" height="180" alt="ภาพตัวอย่างคลิป" hidden><div class="preview-info"><h3 id="video-title">คลิปของคุณจะแสดงที่นี่</h3><p id="video-meta">วางลิงก์ด้านบน แล้วกดดูชื่อคลิป</p></div><button type="button" class="outline preview-play" id="play-preview" hidden><span aria-hidden="true">▶</span> เล่นวิดีโอ</button></div>
+<p class="helper" id="url-help" aria-live="polite">วางลิงก์คลิปเพื่อดูพรีวิวอัตโนมัติ</p></form></section>
+<div class="workbench"><section id="controls-pane" class="controls" aria-label="พรีวิวและตัวเลือกดาวน์โหลด">
+<h2>พรีวิว</h2>
+<div class="video-preview" id="preview"><div class="thumbnail" id="thumbnail-placeholder" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="5" y="8" width="30" height="24" rx="3"/><path d="m17 14 10 6-10 6z"/></svg></div><img id="thumbnail" width="320" height="180" alt="ภาพตัวอย่างคลิป" hidden><div class="preview-info" role="status"><h3 id="video-title">คลิปของคุณจะแสดงที่นี่</h3><p id="video-meta"></p></div><button type="button" class="outline preview-play" id="play-preview" hidden><span aria-hidden="true">▶</span> เล่นวิดีโอ</button></div>
 <section id="inline-player" class="inline-player" aria-label="เครื่องเล่นวิดีโอ" hidden><div id="player-slot" class="player-slot"></div><div class="player-toolbar"><p id="preview-status" role="status">กำลังเปิดเครื่องเล่น…</p><button type="button" class="outline" id="player-expand">ขยาย</button><button type="button" class="outline" id="player-close">ปิดวิดีโอ</button></div></section>
-</section>
-<section class="step-panel" id="panel-2" data-step-panel="2" hidden><h2 id="format-heading">อยากเก็บไฟล์แบบไหน?</h2><fieldset><legend class="sr-only">สิ่งที่ต้องการดาวน์โหลด</legend><div class="format-options">
+<section class="format-panel"><h2>รูปแบบไฟล์</h2><fieldset><legend class="sr-only">สิ่งที่ต้องการดาวน์โหลด</legend><div class="format-options">
 <label class="format-option"><input type="radio" name="mode" value="audio" checked><span><strong>เพลง</strong><small>MP3</small></span><span class="radio-mark" aria-hidden="true"></span></label>
 <label class="format-option"><input type="radio" name="mode" value="video"><span><strong>วิดีโอ</strong><small>MP4</small></span><span class="radio-mark" aria-hidden="true"></span></label>
 <label class="format-option"><input type="radio" name="mode" value="thumbnail"><span><strong>ภาพปก</strong><small>JPG</small></span><span class="radio-mark" aria-hidden="true"></span></label>
 </div></fieldset>
 </section>
-<section class="step-panel" id="panel-3" data-step-panel="3" hidden><h2 id="summary-heading">พร้อมดาวน์โหลด</h2><div class="summary"><strong id="chosen">เพลง · MP3</strong><div class="folder-row"><span class="folder-label">เก็บไฟล์ที่</span><p id="folder">กำลังเตรียม…</p></div></div></section>
-</div>
+<div class="folder-row"><span class="folder-label">บันทึกที่</span><p id="folder">กำลังเตรียม…</p><button class="outline" id="choose-folder" type="button">เปลี่ยนโฟลเดอร์</button></div>
 <div class="source-feedback"><button class="cancel" id="cancel" hidden>หยุดอ่านข้อมูล</button><div id="notice" class="notice" role="status" hidden></div></div>
-<div class="step-footer"><button class="quiet" id="back" type="button" hidden>ย้อนกลับ</button><button class="primary" id="next-step" type="button">ถัดไป</button><button id="download" class="primary" type="button" disabled hidden><span id="download-label">ดาวน์โหลดเพลง</span></button></div>
-</div></section>
-<aside id="activity-pane" class="activity" aria-labelledby="activity-heading"><div class="activity-head"><h2 id="activity-heading">รายการดาวน์โหลด</h2><span class="badge" id="state-badge">พร้อมเริ่ม</span></div>
+<button id="download" class="primary" type="button" disabled><span id="download-label">ดาวน์โหลด MP3</span></button>
+</section>
+<aside id="activity-pane" class="activity" aria-labelledby="activity-heading"><div class="activity-head"><h2 id="activity-heading" tabindex="-1">รายการดาวน์โหลด</h2><span class="badge" id="state-badge">พร้อมเริ่ม</span></div>
+<p id="queue-summary" role="status"></p>
 <div id="queue-list" aria-label="รายการคิว"></div>
 <div class="activity-tools"><button class="quiet" id="open-folder">เปิดที่เก็บไฟล์</button><button class="quiet" id="queue-manage-open">จัดการรายการ</button></div></aside>
 </div></main>
@@ -64,7 +57,7 @@
   <div class="command-options">
     <section aria-label="คลิปและไฟล์">
       <h3>คลิปและไฟล์</h3>
-      <button class="quiet" type="submit" form="source-form" id="analyze">ดูตัวอย่างคลิป</button><button class="quiet" type="button" id="browse">เพลย์ลิสต์ / ช่อง</button><button id="advanced-open" class="quiet advanced-open">ตั้งค่าเพิ่มเติม <span id="advanced-count" class="badge" hidden></span></button><button class="quiet" id="choose-folder" aria-label="เปลี่ยนที่เก็บไฟล์">เปลี่ยนที่เก็บไฟล์</button>
+      <button class="quiet" type="submit" form="source-form" id="analyze">อ่านข้อมูลคลิปอีกครั้ง</button><button class="quiet" type="button" id="browse">เพลย์ลิสต์ / ช่อง</button><button id="advanced-open" class="quiet advanced-open">ตั้งค่าเพิ่มเติม <span id="advanced-count" class="badge" hidden></span></button>
     </section>
     <section aria-label="เกี่ยวกับโปรแกรม">
       <h3>โปรแกรม <span id="app-version" class="version" aria-label="เวอร์ชันปัจจุบัน">—</span></h3>

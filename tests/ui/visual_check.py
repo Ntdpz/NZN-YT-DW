@@ -77,32 +77,20 @@ print(f"PASS ({scheme}): text, accent, status, log, input boundaries and focus c
 for width in (320, 375, 414, 768, 1180):
     window.resize(width, 900)
     wait(300)
-    diagnostics = json.loads(js('JSON.stringify({width:innerWidth,scroll:document.documentElement.scrollWidth,fonts:document.fonts.status,wrapped:Array.from(document.querySelectorAll("button")).filter(b=>b.offsetHeight>0 && getComputedStyle(b).whiteSpace!=="nowrap").map(b=>b.id)})'))
+    diagnostics = json.loads(js('JSON.stringify({width:innerWidth,scroll:document.documentElement.scrollWidth,fonts:document.fonts.status,wrapped:Array.from(document.querySelectorAll("main button")).filter(b=>b.offsetHeight>0 && b.getBoundingClientRect().right>innerWidth).map(b=>b.id)})'))
     assert diagnostics["scroll"] <= diagnostics["width"], diagnostics
     assert not diagnostics["wrapped"], diagnostics
     window.view.grab().save(str(artifacts / f"ui-{width}.png"))
     print("PASS viewport", diagnostics)
 
-# Fixed shell must fit controls, including the application's smallest window.
+# Both panels stay in the same scrollable workbench at every supported size.
 for width, height in ((540, 650), (768, 650), (960, 650), (1180, 650), (1180, 820), (1280, 720), (1536, 864), (320, 900)):
     window.resize(width, height)
     wait(250)
-    for pane in ("controls", "activity"):
-        js('switchPane(' + json.dumps(pane) + ')')
-        wait(80)
-        diagnostics = json.loads(js('''JSON.stringify((()=>{
-const panel=document.querySelector(document.body.dataset.pane==="activity"?".activity":".controls");
-const ids=document.body.dataset.pane==="activity"?["queue-manage-open","open-folder"]:["url","paste","next-step"];
-const bounds=panel.getBoundingClientRect();
-return {width:innerWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,panelHeight:panel.clientHeight,panelScroll:panel.scrollHeight,clipped:ids.filter(id=>{const r=$(id).getBoundingClientRect();return r.top<bounds.top || r.bottom>bounds.bottom+1 || r.left<0 || r.right>innerWidth;})};
-})())'''))
-        assert diagnostics["pageHeight"] <= diagnostics["height"], diagnostics
-        assert diagnostics["panelScroll"] <= diagnostics["panelHeight"] + 1, diagnostics
-        assert not diagnostics["clipped"], diagnostics
-    js('switchPane("controls")')
-    wait(150)
-    window.view.grab().save(str(artifacts / f"ui-fixed-{width}x{height}.png"))
-    print("PASS fixed shell", width, height)
+    assert js('["url","paste","preview","download","queue-manage-open","open-folder"].every(id => $(id).getClientRects().length)') is True
+    assert js('document.querySelector("main").scrollWidth <= document.querySelector("main").clientWidth') is True
+    window.view.grab().save(str(artifacts / f"ui-workbench-{width}x{height}.png"))
+    print("PASS one-page workbench", width, height)
 
 # Check realistic content, errors and active settings at the minimum size too.
 js('$("url").value="https://example.com/video";renderMetadata({title:"เพลงตัวอย่างที่มีชื่อยาวสำหรับตรวจหน้าจอ",author:"ผู้ร้อง",source:"YouTube",duration:180});setTime("start",30);setTime("end",120);rangeStatus();$("save-thumbnail").checked=true;advancedStatus()')
@@ -110,16 +98,12 @@ js('renderQueue({paused:false,concurrency:2,jobs:[{id:"layout",title:"เพล�
 for width, height in ((540, 650), (768, 650), (1180, 650), (1180, 780), (1180, 820), (1280, 800)):
     window.resize(width, height)
     wait(300)
-    for pane in ("controls", "activity"):
-        js('switchPane(' + json.dumps(pane) + ')')
-        wait(100)
-        diagnostics = json.loads(js('''JSON.stringify((()=>{const panel=document.querySelector(document.body.dataset.pane==="activity"?".activity":".controls");return {width:innerWidth,height:innerHeight,panelHeight:panel.clientHeight,panelScroll:panel.scrollHeight};})())'''))
-        assert diagnostics["panelScroll"] <= diagnostics["panelHeight"] + 1, diagnostics
+    assert js('getComputedStyle($("activity-pane")).display !== "none" && $("queue-list").textContent.includes("50%")') is True
     wait(300)
     window.view.grab().save(str(artifacts / f"ui-friendly-active-{width}x{height}.png"))
 print("PASS filled preview, options, active queue and error at short window sizes")
 window.view.grab().save(str(artifacts / f"ui-queue-theme-{scheme}.png"))
-js('renderQueue({paused:false,concurrency:2,jobs:[]});notice("");$("preview").dataset.loaded="false";switchPane("controls");setTime("start",0);setTime("end",null);rangeStatus();$("save-thumbnail").checked=false;advancedStatus()')
+js('renderQueue({paused:false,concurrency:2,jobs:[]});notice("");$("url").value="";sourceChanged();setTime("start",0);setTime("end",null);rangeStatus();$("save-thumbnail").checked=false;advancedStatus()')
 
 window.resize(1180, 820)
 wait(250)
@@ -179,8 +163,8 @@ print("PASS secondary dialogs at 320px")
 assert js('$("app-version").textContent') == f"v{__version__}"
 window.resize(540, 650)
 wait(250)
-js('switchPane("controls");receive(JSON.stringify({kind:"enqueued",data:{count:1}}))')
-assert js('document.body.dataset.pane === "controls" && $("notice").textContent.includes("1")') is True
+js('receive(JSON.stringify({kind:"enqueued",data:{count:1}}))')
+assert js('$("activity-pane").getClientRects().length > 0 && $("notice").textContent.includes("1")') is True
 js('notice("");$("view-controls").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}))')
 assert js('document.activeElement.id === "view-activity" && $("view-controls").tabIndex === -1') is True
 js('$("view-activity").dispatchEvent(new KeyboardEvent("keydown",{key:"Home"}))')
@@ -212,8 +196,8 @@ window.resize(1180, 820)
 wait(250)
 print("PASS app version, update dialog, progress, error and keyboard focus")
 
-assert js('$("url").value="file:///secret";validUrl()') is False
-assert js('$("url").value="https://www.youtube.com/watch?v=test";validUrl()') is True
+assert js('$("url").value="file:///secret";Boolean(urls())') is False
+assert js('$("url").value="https://www.youtube.com/watch?v=test";Boolean(urls())') is True
 js('$("command-open").click()')
 assert js('$("commands").open') is True
 js('$("commands").close();document.querySelector("[value=audio]").click()')
@@ -228,7 +212,7 @@ assert js('document.querySelector(".job-track").getAttribute("aria-valuenow")') 
 window.view.grab().save(str(artifacts / "ui-progress.png"))
 js('receive(JSON.stringify({kind:"queue",data:{paused:true,concurrency:2,jobs:[]}}))')
 assert js('!$("download").disabled && $("cancel").hidden') is True
-js('receive(JSON.stringify({kind:"result",data:{action:"analyze",state:"error",message:"ERROR: Unsupported URL"}}))')
+js('receive(JSON.stringify({kind:"result",data:{action:"analyze",url:$("url").value,state:"error",message:"ERROR: Unsupported URL"}}))')
 assert js('$("notice").textContent.includes("รองรับ")') is True
 window.view.grab().save(str(artifacts / "ui-error.png"))
 js('document.querySelector("[value=thumbnail]").click()')

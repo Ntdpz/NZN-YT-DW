@@ -92,9 +92,10 @@ js(page, 'player.pauseVideo()')
 until(lambda: player.last_report.get("state") == 2)
 window.grab().save(str(artifacts / "video-player.png"))
 for width, height in ((320,900),(375,900),(414,900),(540,650),(768,650),(1180,650),(1180,820)):
-    window.setMinimumSize(0,0); window.resize(width,height); wait(500)
+    window.setMinimumSize(0,0); window.resize(width,height); wait(250)
+    js(window.page, '$("inline-player").scrollIntoView({block:"nearest"})'); wait(250)
     result = json.loads(js(window.page, '''JSON.stringify({height:innerHeight,scroll:document.documentElement.scrollHeight,panel:$("controls-pane").clientHeight,content:$("controls-pane").scrollHeight,slot:$("player-slot").getBoundingClientRect().toJSON(),button:$("download").getBoundingClientRect().toJSON()})'''))
-    assert result["scroll"] <= result["height"] and result["content"] <= result["panel"] + 1, result
+    assert result["scroll"] <= result["height"], result
     assert player.isVisible() and player.height() >= 200, result
     window.grab().save(str(artifacts / f"inline-player-{width}x{height}.png"))
 window.resize(1180,820);wait(400)
@@ -110,13 +111,14 @@ until(lambda: js(page, 'player.getPlayerState()') == 2)
 js(window.page, '$("advanced-close").click()');wait(400)
 assert player.isVisible()
 assert js(page, 'player.getPlayerState()') == 2, "Closing settings must not autoplay"
-window.resize(768,650);wait(400)
+window.resize(768,650);wait(250)
+js(window.page, '$("inline-player").scrollIntoView({block:"nearest"})');wait(250)
 js(page, 'player.playVideo()')
 until(lambda: player.last_report.get("state") == 1)
-js(window.page, 'switchPane("activity")');wait(400)
-assert not player.isVisible(), "Switching to queue must hide the video"
+js(window.page, '$("queue-jump").click()');wait(400)
+assert not player.isVisible(), "Scrolling to the queue must hide the video"
 until(lambda: js(page, 'player.getPlayerState()') == 2)
-js(window.page, 'switchPane("controls")');wait(400)
+js(window.page, '$("inline-player").scrollIntoView({block:"nearest"})');wait(400)
 assert player.isVisible()
 player.timer.stop()
 wait(150)  # Drain any live poll before injecting the synthetic restriction.
@@ -126,7 +128,7 @@ player.timer.start()
 js(window.page, '$("player-close").click()');wait(500)
 assert not player.isVisible() and not player.timer.isActive()
 assert js(page, 'typeof player') == "undefined", "Closing must destroy video and audio"
-js(window.page, '$("thumbnail").click()')
+js(window.page, '$("play-preview").click()')
 until(lambda: player.isVisible() and player.last_report.get("ready"))
 js(window.page, '$("player-close").click()');wait(300)
 assert window.bridge.queue.jobs == [] and window.bridge.worker is None
@@ -134,4 +136,4 @@ js(window.page, '''metadataUrl="https://example.com/video";renderMetadata({title
 assert js(window.page, '$("play-preview").hidden')
 window.close(); wait(300)
 (artifacts / "preview-playback.json").write_text(json.dumps({"video_id":"983bBbJx0Mk","start":start,"end":end,"playing":True,"seek":True,"pause":True,"isolated":True,"closed_audio":True},indent=2),encoding="utf-8")
-print("PASS: live inline Soda Pop playback, sound enabled, seek, pause, expand, no main scrolling, dialogs, close/reopen, restricted-video message and isolated WebChannel")
+print("PASS: live inline Soda Pop playback, sound enabled, seek, pause, expand, queue scrolling, dialogs, close/reopen, restricted-video message and isolated WebChannel")

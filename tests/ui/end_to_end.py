@@ -74,7 +74,7 @@ try:
     wait(500)
     print("Signal check:", js('JSON.stringify(window.__events)'), js('$("notice").textContent'))
     run_action('$("url").value=' + json.dumps(url) + ';$("command-open").click();$("analyze").click()', "analyze")
-    run_action('$("next-step").click();document.querySelector("[value=audio]").click();$("next-step").click();$("download").click()', "download")
+    run_action('document.querySelector("[value=audio]").click();$("download").click()', "download")
     badge_value = js('$("state-badge").textContent')
     print("UI state:", repr(badge_value), "log:", js('$("log").textContent')[-600:])
     print("Received events:", js('JSON.stringify(window.__events)'))

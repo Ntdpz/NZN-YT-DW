@@ -55,6 +55,6 @@ else:
     if macos:
         app = BUNDLE(coll, name='YT-DW.app', icon=str(root/'build/macos-icon.icns'),
                      bundle_identifier='com.upskill.yt-dw',
-                     info_plist={'CFBundleShortVersionString': '3.3.1', 'CFBundleVersion': '3.3.1',
+                     info_plist={'CFBundleShortVersionString': '3.4.0', 'CFBundleVersion': '3.4.0',
                                  'LSMinimumSystemVersion': '13.0', 'NSHighResolutionCapable': True,
                                  'NSHumanReadableCopyright': 'YT-DW and bundled third-party licenses'})

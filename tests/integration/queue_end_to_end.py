@@ -78,7 +78,7 @@ def main():
             wait(1800)
             assert js("Boolean(backend)")
             command("pause")
-            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';setStep(1);$("next-step").click();$("next-step").click();$("download").click()')
+            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';$("download").click()')
             assert js('$("paused-download").open') is True
             assert not window.bridge.queue.jobs, "Paused choice must not enqueue before the user decides"
             js('$("paused-download-add").click()')
@@ -135,7 +135,7 @@ def main():
             # Closing during real downloads cancels workers but persists resumable queued jobs.
             window.bridge.folder = str(root / "recovery")
             command("resume")
-            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';setStep(1);$("next-step").click();$("next-step").click();$("download").click()')
+            js('$("url").value=' + json.dumps("\n".join(origin + "/" + n for n in ("a.mp4", "b.mp4", "c.mp4"))) + ';$("download").click()')
             until(lambda: len(window.bridge.workers) == 2)
             window.close()
             until(lambda: not window.bridge.workers)
